@@ -104,6 +104,19 @@ git lfs pull                                # if cloned before installing LFS
 `git lfs ls-files` lists the 78 tracked paths (73 distinct objects, ~261 MB). The LFS
 migration rewrote Git history, so commits created before it have new SHAs.
 
+## Repository governance
+
+Agent sessions are governed by the root [`AGENTS.md`](AGENTS.md), which defines hard
+invariants (LFS discipline, no history rewrites, `make verify`, least privilege, licensing,
+naming) and the delivery loop: `spec → small PR → verify + CI → ADR → handoff`. Plugin-local
+`AGENTS.md` / `CLAUDE.md` files apply only inside their own subtree.
+
+Irreversible or high-stakes decisions are recorded as ADRs in
+[`docs/decisions/`](docs/decisions/); that log is append-only. [`ADR-001`](docs/decisions/001-zed-ollama-agent-integration.md)
+is the recovered record of the original Zed/Ollama inference decision. The architecture
+reference for the wider ecosystem is
+[`docs/future_technology_stack_profile.md`](docs/future_technology_stack_profile.md).
+
 ## Local setup notes
 
 - `.DS_Store`, the hook log, and `.simple-workflow/` / `.skipper/` scratch are ignored
