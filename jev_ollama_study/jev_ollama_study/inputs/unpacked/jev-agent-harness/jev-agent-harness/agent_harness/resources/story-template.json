@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "id": "STORY-001",
+  "title": "",
+  "template_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "problem_statement": "",
+  "goals": [
+    ""
+  ],
+  "objectives": [
+    ""
+  ],
+  "question_answers": {
+    "Q4": {
+      "answer": "",
+      "evidence_reference": ""
+    },
+    "Q16": {
+      "answer": "",
+      "evidence_reference": ""
+    }
+  },
+  "success_criteria": [
+    {
+      "id": "SC-001",
+      "outcome": "",
+      "metric": {
+        "name": "",
+        "population": "",
+        "comparator": ">=",
+        "target": 0,
+        "unit": "",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 1,
+        "unit": "days",
+        "anchor": ""
+      },
+      "measurement": "",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-002",
+      "outcome": "",
+      "metric": {
+        "name": "",
+        "population": "",
+        "comparator": ">=",
+        "target": 0,
+        "unit": "",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 1,
+        "unit": "days",
+        "anchor": ""
+      },
+      "measurement": "",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-003",
+      "outcome": "",
+      "metric": {
+        "name": "",
+        "population": "",
+        "comparator": ">=",
+        "target": 0,
+        "unit": "",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 1,
+        "unit": "days",
+        "anchor": ""
+      },
+      "measurement": "",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-004",
+      "outcome": "",
+      "metric": {
+        "name": "",
+        "population": "",
+        "comparator": ">=",
+        "target": 0,
+        "unit": "",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 1,
+        "unit": "days",
+        "anchor": ""
+      },
+      "measurement": "",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    }
+  ],
+  "plan": [
+    ""
+  ],
+  "tasks": [
+    {
+      "id": "T001",
+      "description": "",
+      "phase": "implement",
+      "criterion_ids": [
+        "SC-001",
+        "SC-002",
+        "SC-003",
+        "SC-004"
+      ],
+      "scenario_ids": [
+        "AC-001"
+      ],
+      "depends_on": []
+    }
+  ],
+  "breakdown": {
+    "inventory": [],
+    "assessments": [],
+    "fallback_reason": ""
+  },
+  "acceptance_scenarios": [
+    {
+      "id": "AC-001",
+      "criterion_ids": [
+        "SC-001",
+        "SC-002",
+        "SC-003",
+        "SC-004"
+      ],
+      "given": "",
+      "when": "",
+      "then": "",
+      "verification": ""
+    }
+  ]
+}

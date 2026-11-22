@@ -1,0 +1,26 @@
+{
+  "name": "company-context",
+  "displayName": "company-context.md",
+  "version": "0.3.0",
+  "description": "Interview that builds company-context.md - a business-context file for any AI tool or agent. One question at a time, template-based, for small businesses, agencies, SaaS teams and solo consultants. English and Polish.",
+  "author": {
+    "name": "30Elevate",
+    "url": "https://30elevate.com"
+  },
+  "homepage": "https://github.com/30Elevate/company-context",
+  "repository": "https://github.com/30Elevate/company-context",
+  "privacyPolicyUrl": "https://30elevate.com/en/privacy-policy",
+  "supportUrl": "https://github.com/30Elevate/company-context/issues",
+  "license": "MIT",
+  "keywords": [
+    "business-context",
+    "context-file",
+    "context-engineering",
+    "smb",
+    "small-business",
+    "agents",
+    "claude",
+    "claude-skills",
+    "polish"
+  ]
+}

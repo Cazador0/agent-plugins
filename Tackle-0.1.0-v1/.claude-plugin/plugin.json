@@ -1,0 +1,16 @@
+{
+  "name": "tackle",
+  "description": "A superpowers-inspired skill framework: proportionate design, planning, testing, debugging, review and verification skills for coding agents",
+  "version": "0.1.0",
+  "author": {
+    "name": "MorganOnGitHub",
+    "url": "https://github.com/MorganOnGitHub"
+  },
+  "homepage": "https://github.com/MorganOnGitHub/tackle",
+  "repository": "https://github.com/MorganOnGitHub/tackle",
+  "documentationUrl": "https://github.com/MorganOnGitHub/tackle#readme",
+  "supportUrl": "https://github.com/MorganOnGitHub/tackle/issues",
+  "privacyPolicyUrl": "https://github.com/MorganOnGitHub/tackle/blob/main/PRIVACY.md",
+  "license": "MIT",
+  "keywords": ["skills", "workflow", "testing", "debugging", "review", "planning"]
+}

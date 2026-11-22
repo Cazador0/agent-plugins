@@ -1,0 +1,23 @@
+{
+  "name": "spec-drift",
+  "displayName": "Spec Drift Detector",
+  "version": "1.0.0",
+  "description": "Detects drift between a session's initial requirements and the final implementation. Extracts a requirement checklist at the start of a task, then compares it against the actual files to report missing, changed, silently-failed, or hardcoded items.",
+  "author": {
+    "name": "bh102",
+    "url": "https://github.com/h102-log"
+  },
+  "homepage": "https://github.com/h102-log/spec-drift-detector-plan",
+  "repository": "https://github.com/h102-log/spec-drift-detector-plan",
+  "license": "MIT",
+  "keywords": [
+    "spec",
+    "drift",
+    "requirements",
+    "validation",
+    "checklist",
+    "completion",
+    "static-analysis"
+  ],
+  "hooks": "./hooks/hooks.json"
+}

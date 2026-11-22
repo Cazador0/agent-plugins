@@ -1,0 +1,19 @@
+{
+  "name": "dialecta",
+  "version": "1.0.0",
+  "description": "N-agent milestone-saga framework for shipping complex multi-system features. Configurable agent roster (default 3 = reviewer ⇄ implementer ⇄ UI agent; user can override). Starts with a dedicated PRD agent in a separate terminal for clarifying questions, then generates paste-ready prompts for the working roster. Includes file/marker contracts, monitors, optional localhost UI viewer with highlight→ask, and the full PA1–PA11 / Rule 1 / symmetric-concerns protocol playbook.",
+  "author": {
+    "name": "Vamsi",
+    "email": "vamsi.chaudhary@dashverse.ai"
+  },
+  "license": "MIT",
+  "keywords": [
+    "milestone",
+    "saga",
+    "multi-agent",
+    "reviewer",
+    "implementer",
+    "prd",
+    "workflow"
+  ]
+}

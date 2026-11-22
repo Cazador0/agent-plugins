@@ -1,0 +1,11 @@
+{
+  "name": "prompt-coach",
+  "description": "A Claude Code subagent that reviews your rough request, learns your project, keeps a living project brief, and writes a best-practice prompt with context, scope, and verification.",
+  "version": "1.2.0",
+  "author": {
+    "name": "Sathiya"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/msathiyakeerthi/claude-code-prompt-coach",
+  "keywords": ["prompt-engineering", "subagent", "best-practices", "productivity"]
+}

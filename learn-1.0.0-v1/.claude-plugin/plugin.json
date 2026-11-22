@@ -1,0 +1,10 @@
+{
+  "name": "learn",
+  "description": "Teaching-first pair programming — ensures developers understand every line written and why",
+  "version": "1.0.0",
+  "author": {
+    "name": "varma"
+  },
+  "license": "MIT",
+  "keywords": ["teaching", "learning", "pair-programming", "explanations", "tutor"]
+}

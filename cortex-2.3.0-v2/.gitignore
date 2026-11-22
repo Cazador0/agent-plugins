@@ -1,0 +1,43 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+
+# Credentials (never commit these)
+.credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.env
+.env.*
+MASTER.env
+credentials.json
+secrets.json
+token.json
+service-account.json
+api_keys.json
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Large data files (uncomment if needed)
+# data/*.csv
+# data/*.xlsx
+
+# Temporary files
+*.tmp
+*.temp

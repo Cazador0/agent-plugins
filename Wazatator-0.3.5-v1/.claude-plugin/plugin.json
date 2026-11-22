@@ -1,0 +1,19 @@
+{
+  "name": "wazatator",
+  "displayName": "Wazatator",
+  "version": "0.3.5",
+  "description": "Test and improve Agent Skills with real Claude Code sessions: scaffold eval suites, measure what a skill adds, catch trigger collisions, and keep only fixes that pass a regression gate",
+  "author": {
+    "name": "Engineering Software Lab (ESL)",
+    "email": "daniel.l@eswlab.com",
+    "url": "https://eswlab.com"
+  },
+  "homepage": "https://zuwasi.github.io/Public-html-pages/wazatator/",
+  "repository": "https://github.com/zuwasi/wazatator-plugin",
+  "documentationUrl": "https://github.com/zuwasi/wazatator#readme",
+  "supportUrl": "https://github.com/zuwasi/wazatator-plugin/issues",
+  "privacyPolicyUrl": "https://eswlab.com/privacy-policy/",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["skills", "evals", "testing", "benchmark", "agent-skills", "skill-quality"]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "citellm",
+  "displayName": "CiteLLM",
+  "version": "0.1.1",
+  "description": "Answers from your PDFs, cited to the exact passage and highlighted in an interactive viewer.",
+  "author": {
+    "name": "Superdocs",
+    "url": "https://citellm.com"
+  },
+  "homepage": "https://citellm.com",
+  "repository": "https://github.com/superdocsio/citellm-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "pdf",
+    "citations",
+    "evidence",
+    "fact-checking",
+    "highlights"
+  ],
+  "icon": "./logo.png",
+  "documentationUrl": "https://citellm.com/claude",
+  "supportUrl": "https://citellm.com/claude",
+  "privacyPolicyUrl": "https://citellm.com/privacy",
+  "termsOfServiceUrl": "https://citellm.com/terms",
+  "mcpServers": {
+    "citellm": {
+      "type": "http",
+      "url": "https://mcp.citellm.com/mcp"
+    }
+  }
+}

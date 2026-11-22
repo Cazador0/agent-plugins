@@ -1,0 +1,1131 @@
+{
+  "kind": "openplanr-host-package-content",
+  "schemaVersion": "1.0.0",
+  "protocolVersion": "1.8.0",
+  "host": "claude-code",
+  "skillCount": 30,
+  "roleCount": 9,
+  "files": [
+    {
+      "path": ".claude-plugin/icon.svg",
+      "digest": "sha256:75fac2fbc96f8b3599c6aafc8cc61a46e1c1e65b9533e1b5cba6add060e2a734"
+    },
+    {
+      "path": ".claude-plugin/plugin.json",
+      "digest": "sha256:f2850c567da9de551ab8f99dc48cc3f5344ef7ef52835fbfc45e1480c9eb4832"
+    },
+    {
+      "path": "agents/planr-backend.md",
+      "digest": "sha256:820702b23d204ae7cf138bb972a43a9e23868d98970b6c7caf9ba980809a9ede"
+    },
+    {
+      "path": "agents/planr-database.md",
+      "digest": "sha256:9322833b948d96a0bbf8b5adb577e5c4e6e8765228992f2c206c690890447f65"
+    },
+    {
+      "path": "agents/planr-designer.md",
+      "digest": "sha256:b1904484c8c4ee12ac6ecdad723b5985321c84e7f780d898774e185e94f596cc"
+    },
+    {
+      "path": "agents/planr-devops.md",
+      "digest": "sha256:7661e865d41bea1a1d96db961b02f61cd2b769819346020aa75c0f423cb765d2"
+    },
+    {
+      "path": "agents/planr-documentation.md",
+      "digest": "sha256:1e6ac787349e7852d90e0ac069f216cf4f6681d6bb0da2193b73f582ce8176f4"
+    },
+    {
+      "path": "agents/planr-entity-scaffold.md",
+      "digest": "sha256:b26cd113aef079e591ae11a90d052a827b6ef7544709a2c35d2f6d18f69f3a69"
+    },
+    {
+      "path": "agents/planr-frontend.md",
+      "digest": "sha256:d35b3114935f81808c51f635a7de617d4c951b35ad5f10c0fee318b1dd5ee393"
+    },
+    {
+      "path": "agents/planr-qa.md",
+      "digest": "sha256:ea6adf72cf5dd7667d31b0dc9501646ed7211d85392efe826beefb52edc0b938"
+    },
+    {
+      "path": "agents/planr-specification.md",
+      "digest": "sha256:c3c69f000b6a3d046a20d145901018850f12183223a8f7fc4dfa3c9b80ff90f9"
+    },
+    {
+      "path": "CONNECTORS.md",
+      "digest": "sha256:0b2062a01690bbb6b5e9688663fc3c38e8128361c9ddedea149b5bccd4620296"
+    },
+    {
+      "path": "LICENSE",
+      "digest": "sha256:ff4ad7d960f2a89a51b5db88e1efb1a3b77e6c28e1c4fee27cbd35f6a5b3debb"
+    },
+    {
+      "path": "README.md",
+      "digest": "sha256:db9965aaa457d7d8deb499cf4b61acd171ea80d1b748710f0e3d29c6d06e96a7"
+    },
+    {
+      "path": "references/agents/shared/modes/default/backend.md",
+      "digest": "sha256:4b66eeee51f3b2ae3b9a5b5a0e2577d83f01b1595a75e57afa995d93027574b0"
+    },
+    {
+      "path": "references/agents/shared/modes/default/designer.md",
+      "digest": "sha256:28482f133488fecfa3609e40e2e1380da926a0cabc58503df163dca2263c3bf5"
+    },
+    {
+      "path": "references/agents/shared/modes/default/devops.md",
+      "digest": "sha256:a86f5ea4f1534080d503d05fcfd55f997d62b3644f847e106bf4e15b60ec414c"
+    },
+    {
+      "path": "references/agents/shared/modes/default/doc-gen.md",
+      "digest": "sha256:aeb15b50c5d59c1986d5723ec03f9824fb47375d963ccf12a6bcde1afa13392e"
+    },
+    {
+      "path": "references/agents/shared/modes/default/frontend.md",
+      "digest": "sha256:74f389d9bbd613105f013a0fc39175e210267cdfc33f266c44eb77143aea5500"
+    },
+    {
+      "path": "references/agents/shared/modes/default/qa.md",
+      "digest": "sha256:183acf372041a9f30a9e26350bdbcfd92ef273bdbfd0ebf34204d1b0f6de5489"
+    },
+    {
+      "path": "references/agents/shared/modes/default/specification.md",
+      "digest": "sha256:40443d5ec0ea1e3c9317ba2c2af35a1f1878ba81c3aaf118720b1ad154b4b2b6"
+    },
+    {
+      "path": "references/agents/shared/modes/shared/contract-create-modify-preserve.md",
+      "digest": "sha256:f7f5300710291cbe0b3486a82575dfcf8d2289e3cc4672c384fd27a0fffb9818"
+    },
+    {
+      "path": "references/agents/shared/modes/shared/design-craft-rubric.md",
+      "digest": "sha256:0f576a6b42e521468f6df0e5b0ad155ed8660a3400f1bf55f123a1ef52350e43"
+    },
+    {
+      "path": "references/agents/shared/modes/shared/design-principles.md",
+      "digest": "sha256:416c5a03c3312ba43d70c9ed06a3a9a0de9599b6572148cf26e9b20ac9b50f71"
+    },
+    {
+      "path": "references/agents/shared/modes/shared/design-spec-template.md",
+      "digest": "sha256:27f56097c80534593ac58fae670a179378727b6fbf050b4ebc8cf8b750a1fadd"
+    },
+    {
+      "path": "references/agents/shared/modes/shared/task-context-resolution.md",
+      "digest": "sha256:8fcbe891f340f273d7afa6989032ebaa55ef7256b15b688e0a034f10b6b33831"
+    },
+    {
+      "path": "references/agents/shared/modes/shared/verification-and-recovery-backend.md",
+      "digest": "sha256:e54bb4f977e2e09f78d4532e29fb502c4ed1690dbf7dd5bf5eb49dc22917a048"
+    },
+    {
+      "path": "references/agents/shared/modes/shared/verification-and-recovery-frontend.md",
+      "digest": "sha256:8c956bdd3d8d550f2d81e984dec4144cb1cc7ce734f65a01a8e88a724dc5ce4c"
+    },
+    {
+      "path": "references/agents/shared/modes/spec-driven/backend.md",
+      "digest": "sha256:e0b261710599448da86cc82ed91f7acd4a996f11f08db0df86468612295762ec"
+    },
+    {
+      "path": "references/agents/shared/modes/spec-driven/designer.md",
+      "digest": "sha256:8039bdf85f9fd903e5ac39614553648e22393f4ba15c5df86b64fa30c20b1bf1"
+    },
+    {
+      "path": "references/agents/shared/modes/spec-driven/devops.md",
+      "digest": "sha256:73b1e2edc33a41001b36b994d16af0a907b01c6b4e8133165e320175c590b0ac"
+    },
+    {
+      "path": "references/agents/shared/modes/spec-driven/doc-gen.md",
+      "digest": "sha256:b24f6306119bd26f877bf8b01214c2eaa04383e038694c2bbf6bb82b740f71d9"
+    },
+    {
+      "path": "references/agents/shared/modes/spec-driven/frontend.md",
+      "digest": "sha256:474472953a30a22a4fa0fec373e5d3d1d5b626298804c864cd5ce8784b20f68e"
+    },
+    {
+      "path": "references/agents/shared/modes/spec-driven/qa.md",
+      "digest": "sha256:775b6c6381619266f4eccae17f66651fa00b6dcef2ee43a147a2ec0622733eb0"
+    },
+    {
+      "path": "references/agents/shared/modes/spec-driven/specification.md",
+      "digest": "sha256:fd260b20a5481a1096bbfa3200ebec737f1e4bfcb17cc5285f913b98110ce3b8"
+    },
+    {
+      "path": "references/pipeline/stacks/backend/nestjs.md",
+      "digest": "sha256:e421a49ded7a9be54378b31e65bb1498bbcfbe7a04e0a774af751ecb1afcb2c2"
+    },
+    {
+      "path": "references/pipeline/stacks/database/mongodb.md",
+      "digest": "sha256:43935b168953c5eb012da95c38f5ebdada239eca26b2b2dc6f57521ac403fa2e"
+    },
+    {
+      "path": "references/pipeline/stacks/database/prisma.md",
+      "digest": "sha256:4e105ff26c5d8e9936498011133fd57a9c07797c0bd2a160adbfae8d15e3698e"
+    },
+    {
+      "path": "references/pipeline/stacks/devops/docker-compose.md",
+      "digest": "sha256:be42a185a970128bcc1683e6e3853d1be9d499bf78ee1767990eed75e9dfa671"
+    },
+    {
+      "path": "references/pipeline/stacks/frontend/nextjs.md",
+      "digest": "sha256:3bc3f31b58feacd7bd9737c44e1d2c3a2b06e320f9cda42e2950614301bc2560"
+    },
+    {
+      "path": "runtime/design/scripts/design-artifact-shell.mjs",
+      "digest": "sha256:ad0847534820913466f36c64b3d53eb0e6a19c0d9d958f859de07e12043698a4"
+    },
+    {
+      "path": "runtime/design/scripts/design-chunked-workspace-client.mjs",
+      "digest": "sha256:62cde6a075bc3899903023d57894f1ab9ad044fd7f12903391cdc5bb52e1838c"
+    },
+    {
+      "path": "runtime/design/scripts/design-compression.mjs",
+      "digest": "sha256:bd24b7138444ecb94304dc07aa8f46903e49526337f63ba95fe25e5d5cbc3803"
+    },
+    {
+      "path": "runtime/design/scripts/design-document.mjs",
+      "digest": "sha256:b1d0a2fba2521073c5c48e93a2b95eac56156d4e16c974c4cb6abbad63667afc"
+    },
+    {
+      "path": "runtime/design/scripts/design-encrypted-workspace-client.mjs",
+      "digest": "sha256:e2eb4feb72574514589cd139ee9b6689e3eaa01cc6b40d7480b1ebecffcb6f1d"
+    },
+    {
+      "path": "runtime/design/scripts/design-entities.mjs",
+      "digest": "sha256:8f12c305fa2beb929aa7e3df81ea6081a65da357c35f9ff8a4ced05492bab56d"
+    },
+    {
+      "path": "runtime/design/scripts/design-handoff.mjs",
+      "digest": "sha256:cb7ea9d78e3bd628e1d3dbdc7e78c4b20285744b9140787723ab8549f4b82708"
+    },
+    {
+      "path": "runtime/design/scripts/design-loopback-server.mjs",
+      "digest": "sha256:842179f1011e1e3ba8d8a5f10ee28d55bc03bf9ec957942c7b7d29604cef3b2e"
+    },
+    {
+      "path": "runtime/design/scripts/design-owner-custody.mjs",
+      "digest": "sha256:8361262f71332911d3a0145365b55f64056faf085b420c8c48bf278673b10292"
+    },
+    {
+      "path": "runtime/design/scripts/design-parse5-parser.mjs",
+      "digest": "sha256:a9bfeecae4d31155a6935455c82ea8348da25f8585216b531d00c6599b8196e4"
+    },
+    {
+      "path": "runtime/design/scripts/design-parse5-tokenizer.mjs",
+      "digest": "sha256:f655474fb8d0bed732f01ace5b67102f849b73cb40831a57f1fb7b61180fbde9"
+    },
+    {
+      "path": "runtime/design/scripts/design-resource-pack.mjs",
+      "digest": "sha256:c739cb9615dbc288a75f59c1d5c28705ddbc521001b68c57d8ed802809179bbc"
+    },
+    {
+      "path": "runtime/design/scripts/design-review.mjs",
+      "digest": "sha256:943d2fc37557f50df80ee00036e3ca844b022b7db373158578a2b3d72373b7a0"
+    },
+    {
+      "path": "runtime/design/scripts/design-runtime-home.mjs",
+      "digest": "sha256:c338765d9f5746bf375377bdd25e94490ac31985bab0b0335e49f9faadb5c08b"
+    },
+    {
+      "path": "runtime/design/scripts/design-runtime-support-e34c388a8e59.mjs",
+      "digest": "sha256:6f9b75516c4c4e9468a3d27ba521664604547940a5a76e8d81425b3603a5ea4a"
+    },
+    {
+      "path": "runtime/design/scripts/design-sandbox-guards.mjs",
+      "digest": "sha256:f079cc28de5815ae4c32ca33602a9d3e2ac83b38626c948c19d80ad0cd1a14b2"
+    },
+    {
+      "path": "runtime/design/scripts/design-share.mjs",
+      "digest": "sha256:688580ad2ecf3e4a32ea62ec8309fd1d7578ca5ebb05802d5010d95becdeb796"
+    },
+    {
+      "path": "runtime/design/scripts/design-shared-artifact-support-dependencies-design-support-protocol-contracts-3d9b1a86.mjs",
+      "digest": "sha256:de162f68cf148497b7d8ec197680f2c04fadd534efc724a0bb456f40360ff2d7"
+    },
+    {
+      "path": "runtime/design/scripts/design-shared-artifact-support-protocol-contracts-ea2cd15e.mjs",
+      "digest": "sha256:1a0cf2ce5972809aff34280840519f566c6449107f58bcaf2c66277b97ab19bc"
+    },
+    {
+      "path": "runtime/design/scripts/design-shared-protocol-contracts-31a760fc.mjs",
+      "digest": "sha256:215096cb7b59f2ec0daff6d4dd229b30ae2c0d5ab2f6fb96539f02dfd1c428b7"
+    },
+    {
+      "path": "runtime/design/scripts/design-shared-protocol-contracts-75a938cc.mjs",
+      "digest": "sha256:4e2b9ecb58c1a196b008ad253956c17462d7220603d0b97fcc26ce6eef812a7c"
+    },
+    {
+      "path": "runtime/design/scripts/design-upload-spool.mjs",
+      "digest": "sha256:4b3a5ff929e23d1a5eabb80d715e5d64e04d673336edf3b37f384f711a90df71"
+    },
+    {
+      "path": "runtime/design/scripts/design.mjs",
+      "digest": "sha256:1f5087c48b63469ca3bc50eb9e15e5b18768586eb071f23ea562ff59516b29c1"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/notices/THIRD_PARTY_NOTICES.txt",
+      "digest": "sha256:66a4b5b0ce31ce6c5a5ea43c17dea76a48df6a1bcf5c2cd6b187b2b6c210143c"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/lib/artifact/ui/studio-shell.css",
+      "digest": "sha256:b616c94f27575a9b354f53bc697a0f168aa8e17fd54ecec75c92504a17b547d3"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources.json",
+      "digest": "sha256:d8afa31f819d5c76026a4c7f99991e981d28d047dd7f1414aacb886e08d4367f"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources/01-module-runtime.js",
+      "digest": "sha256:786246dd87e5f241aa8d1c595f702b81ecab9d11b5fd21403a4497e98cda4a58"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources/02-artifact-review-ui.js",
+      "digest": "sha256:3a85052fa26098c06fcdaf07fe1529430d3f654f5b71b959c0267bd40278be86"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources/03-protocol-contracts.js",
+      "digest": "sha256:3494e8e8cd50ff596dc2c00cc4c02f6dd2f016de50e0fb1c284ac03b6470b19d"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources/04-compression.js",
+      "digest": "sha256:58a41e8799739a88cb3e547ae75d2f9ce2e60ba5f6051439111d0e44bbc6d33c"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources/05-artifact-sharing.js",
+      "digest": "sha256:863949c596240144db5d8b47584e322b0979bb463b9aebae4b0e3e520829f700"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources/06-artifact-review-ui.js",
+      "digest": "sha256:afe05b9eb07ce7aa6eb305fd495640e81608f3941b6f4f56f3cf77d9fb633143"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources/07-artifact-sharing.js",
+      "digest": "sha256:cd5a797af4a0a9f08fdb0bc3e0d25867688ef437adf00886f39f08446c30c3af"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/artifact/templates/artifact-review-stage.js.sources/08-artifact-review-ui.js",
+      "digest": "sha256:ad07fa5156f0a59bbf3bcc467b8826c8af2ae2293afa9be9e97fac30aeb1d80f"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/package.json",
+      "digest": "sha256:1b285ebfcfd776807abf3d8278d4ced7b158b17a4172aa230030d4bf14d29e60"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/enhancements.css",
+      "digest": "sha256:bdb55a9464e96fba112aad73354d54b6ccb8ac5d9bc100a90b51df4633ff11f7"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/handoff-center.css",
+      "digest": "sha256:2f972f98d16723fd19989df349f6342e6eae951820e53ca84f310b433ef83b48"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/share.css",
+      "digest": "sha256:c1afe8271c85ca7523aa520daf093c24a653f9fe6e08caffd56391a8b592c206"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/share.js",
+      "digest": "sha256:b388471dccec997c49ce9638ff9a312037d311d63cbe980dceeb9c3c02ca037b"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.css",
+      "digest": "sha256:75ca0c3036d5c281e60a4155765ad8c2e9373bd39d34d4facebfe9bf26278c88"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources.json",
+      "digest": "sha256:37fd0d518f154d4918aefd7a3b2fc7a6c7b235e7cf7d2d0f5d3e45a82cb400b9"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/01-module-runtime.js",
+      "digest": "sha256:5effe6d3118d9ea5ae57790a01c98fd7a48411b36e9baf97cffa3f962f6a4393"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/02-react.js",
+      "digest": "sha256:3d07031b0e1ebfe8d00491d70eb876cdd9ec829801ec3df4fc5aa72205b5ea7f"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/03-react-dom-client-fiber-foundations.js",
+      "digest": "sha256:793a627a349d139397ff51c837c7cc911b08b34a49e5629af0c7967e5cb89715"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/04-react-dom-client-reconciliation-hooks.js",
+      "digest": "sha256:3839e5bdcca072a612ec48fffb6e340083f4692c516a2aeb9c8c8896ab4ea6a4"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/05-react-dom-client-render-phases.js",
+      "digest": "sha256:f057d07ab68567daebe124fe103d88157ee4ce68177e21d1a2166debf424309f"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/06-react-dom-client-commit-effects.js",
+      "digest": "sha256:67291903232cb09062344ef0770638c9882a76178adba57c9a67f72bbdb80cbb"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/07-react-dom-client-work-loop-scheduling.js",
+      "digest": "sha256:ed6b1c356c341efa060072cffa2a61fcbb425655bd00c8b58dc5b50a13d5a3ad"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/08-react-dom-client-dom-events-properties-hydration.js",
+      "digest": "sha256:fae78a4ea2c320638ca51a504b26dba90440d72882afdf1edf7ac49fe24853b6"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/09-react-dom-client-public-roots.js",
+      "digest": "sha256:adca04c0e9079e354d467d17aaa6f49423611d290661f0cbbd7610545a98825e"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/10-react.js",
+      "digest": "sha256:29b9916aeb8efb3348ef57c9a8f6180eb06b1ba2f8b33fbed5962d0b27aa21f9"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/11-artifact-review-ui.js",
+      "digest": "sha256:00d5fc627d9316df1e8a76a25383dca90b103ef00a91af7753491ab19e256c70"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/12-design-review-experience.js",
+      "digest": "sha256:9e2ac3d6b99028c7335aacf548f9e04fdf709d15f889db3e35bbebc389631000"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/13-studio-shell.js",
+      "digest": "sha256:36da0a2d8142c60bc495d34c7693888d91aa7f77a271107c6dfdbfc79456d3c9"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/14-interface-primitives.js",
+      "digest": "sha256:c8d5ab2e7df79e22329daaf59e074d74345d11147c500553edd7910aaf96ed3e"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/15-interface-primitives.js",
+      "digest": "sha256:e26c838db40b55f6df77606ac87b36f0298d7316ac832fa8c770c9dbab896596"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/16-studio-shell.js",
+      "digest": "sha256:81af29a6a5a15fd4f0ef41fc48e1eca63c30b3745fd1d92830ba83f7cf2ba603"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/design/templates/studio/studio.js.sources/17-design-studio.js",
+      "digest": "sha256:6f845d0f515a8ebd5fb8d8fd1228e004a768778e5b020ab8ed4daf49ba3ffa78"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/package.json",
+      "digest": "sha256:45ac1d8badf5ffb59a8bfafbb2af1eecd78843250a1eaf725682e4672d0647c0"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/registries/artifact-theme.json",
+      "digest": "sha256:6cf3548040d555d2f2618ba14345e73ca59c5b7f77d66119f49b0d62a55fa2ea"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.0.0/design-manifest.schema.json",
+      "digest": "sha256:3a3880f80f0600ec426bd72d490ce5dfd0528c42bf5b6834e0ab0a40d5ca0a5d"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.1.0/artifact-envelope.schema.json",
+      "digest": "sha256:f14df0e38200e2d73325939de962efb2c6e2c594b86c1d5c12afe55479dabf23"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.1.0/artifact-paste.schema.json",
+      "digest": "sha256:b689a07de579018b628ee3383a10aff5f2aee6d31eee7a1527f996a4592b8d4f"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.1.0/artifact-review.schema.json",
+      "digest": "sha256:b4db7b75b694c2aef2a37be2128e4635302f3473e09236aa1f37a33dcf3590b4"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.10.0/design-review-bundle.schema.json",
+      "digest": "sha256:f7f4c559ac9f394ffbba3dd8b7854ff5c0e5abac9b608dfa62188b7a04ae6767"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.10.0/design-review-context.schema.json",
+      "digest": "sha256:7a3ac0281880b6226faf52533032471d2bf5384f6f8aa639a12851c529caa78e"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.10.0/design-review-handoff.schema.json",
+      "digest": "sha256:402b25238f93f8269b98697bf77fa11dda1fd284f44e41d73cdb813f5244a4e0"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.10.0/design-review-metadata-payload.schema.json",
+      "digest": "sha256:ba8ac124e47e8f8310214445b1752cc6706d3a7265a87c9f9685a7e9df84f0b1"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.11.0/design-handoff-readiness.schema.json",
+      "digest": "sha256:51277b0c353989c7166535b6b8c752226fd436b735e451940c79a3f6a9c8eb12"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.11.0/design-implementation-handoff.schema.json",
+      "digest": "sha256:706227c6663dce427f724584bd2d6cb4c65123171ec6540c3ec30e6a36b4d68b"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.11.0/design-planning-lineage.schema.json",
+      "digest": "sha256:e54a4026444de9cd6092aae4b3bfe7f527254941c07fb29253ea8bb6f2ee8486"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.11.0/design-review-metadata-payload.schema.json",
+      "digest": "sha256:2339f1babeef83bb7a19d53232a12ac432652a4da7e49c8a5417ff795a0265ed"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.14.0/artifact-theme.schema.json",
+      "digest": "sha256:1742be23b045154ebb260c87edbc28c101f7c2e3ef498ddde86ee0b4ffef7b0a"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.16.0/artifact-envelope.schema.json",
+      "digest": "sha256:765797b2fe12e57259b1ffdc7dc2bca3884bace5bd7badc850d6150136a3e68b"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.16.0/design-review-bundle.schema.json",
+      "digest": "sha256:f5616731ad5bb0399514e1cd36f6ffbaf9adaa1b378107b677b857f6312dfa52"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.9.0/design-document.schema.json",
+      "digest": "sha256:bd84d34b42f9451f9ff836105a7a6c92b2d74209aa82f6a0dd973532edf99422"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.9.0/design-review-bundle.schema.json",
+      "digest": "sha256:560bbc0f147f20f5b3d65a36b10ae1c4209fd5d9ec0a199f0d23f818684dcba8"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.9.0/design-review-workspace.schema.json",
+      "digest": "sha256:e09129fd8428c62285a308f23fda8235636d0c0061730761a94eecf7622a580f"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.9.0/design-workspace-create.schema.json",
+      "digest": "sha256:d385984298db9fd130735ad5a4d59b80f7a4e70818276c0060b86c38fa1d339c"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.9.0/design-workspace-event.schema.json",
+      "digest": "sha256:3fa3a0e578a54060a7a279de6190afbb77d39d1f04cb1ad2d5f33a6ad76932c4"
+    },
+    {
+      "path": "runtime/design/scripts/runtime/packages/protocol/schemas/v1.9.0/design-workspace-revision.schema.json",
+      "digest": "sha256:9cb7cea43bad0b3a51d608e1e5645539ad7e8a4473b036d288cc8f4996b2a04a"
+    },
+    {
+      "path": "runtime/operate/scripts/errors.mjs",
+      "digest": "sha256:6c02fdf441b22fc101a764c928bb0e98fa0a93a602183463c44adc3f8e1d7f79"
+    },
+    {
+      "path": "runtime/operate/scripts/operate-review-contract.mjs",
+      "digest": "sha256:76de44f9fda5444ad5b4805ae16b21221cde19a99669140ea7a6f032f383edcd"
+    },
+    {
+      "path": "runtime/operate/scripts/operate-review-note.mjs",
+      "digest": "sha256:10fd0d90e5ec8674a9df0b4dabcb44c0c90ca63a72ea42194d69d365034c94aa"
+    },
+    {
+      "path": "runtime/operate/scripts/validate-note.mjs",
+      "digest": "sha256:5955daf739c410c970b998913c106c4f147b0eff47e4433c01eaf06471bfd651"
+    },
+    {
+      "path": "runtime/plan/scripts/design-protocol-contracts.mjs",
+      "digest": "sha256:d922b8a2dfa71ba5d17c45cdc75e944f18bdc6259fba99e384ecaf0562f6daf2"
+    },
+    {
+      "path": "runtime/plan/scripts/design.mjs",
+      "digest": "sha256:d56e399ebb6a522e1b3a1aa82548334fd9137fc6573edfa2989d0dc5d3e3e4ab"
+    },
+    {
+      "path": "runtime/plan/scripts/runtime/notices/THIRD_PARTY_NOTICES.txt",
+      "digest": "sha256:9d962b98584cb78fab1a9da3337f6881035c477733420e9b1b5f69aca647ebbd"
+    },
+    {
+      "path": "runtime/plan/scripts/runtime/packages/protocol/package.json",
+      "digest": "sha256:45ac1d8badf5ffb59a8bfafbb2af1eecd78843250a1eaf725682e4672d0647c0"
+    },
+    {
+      "path": "runtime/plan/scripts/runtime/packages/protocol/schemas/v1.1.0/artifact-review.schema.json",
+      "digest": "sha256:b4db7b75b694c2aef2a37be2128e4635302f3473e09236aa1f37a33dcf3590b4"
+    },
+    {
+      "path": "skills/artifact/references/company-review.md",
+      "digest": "sha256:38fbf85cd7e3342de16933debde9ffb39468b283e3c70bdcf2beffdd0ebee147"
+    },
+    {
+      "path": "skills/artifact/references/design-sharing.md",
+      "digest": "sha256:ceea82f5e1edcc4bebb6885b1a480c0da96f5e4acaa1f71eba131bdb37c4eb65"
+    },
+    {
+      "path": "skills/artifact/references/diagram-sharing.md",
+      "digest": "sha256:84c9ba89680dcbacc4f1ad8b871980e7e6ed73fae8d086c0d148c8ce84510f84"
+    },
+    {
+      "path": "skills/artifact/SKILL.md",
+      "digest": "sha256:6a8571ad87989bab350d1a9b54b54a9903c51e4f88b5d5bad0519bc65048016d"
+    },
+    {
+      "path": "skills/browser-qa/SKILL.md",
+      "digest": "sha256:dc9fdcc48a53ea2f708f1922e0a6d587d005c51f7e86965d611bcbb333ac115f"
+    },
+    {
+      "path": "skills/ceo-review/references/operate-advisor-contract.md",
+      "digest": "sha256:3153403563d422f395add6a2afd6d249737b8807e4ab31db5b830d82d7814fc5"
+    },
+    {
+      "path": "skills/ceo-review/scripts/validate-note.mjs",
+      "digest": "sha256:9c3c94842059fb884c9a1b22413395f7a0169f788cded3c04bd3b251acd564ae"
+    },
+    {
+      "path": "skills/ceo-review/SKILL.md",
+      "digest": "sha256:7187af962fbe765ead56b8acab4a77373333102d715a8d24c46e652fadf204c6"
+    },
+    {
+      "path": "skills/chair-review/scripts/validate-note.mjs",
+      "digest": "sha256:9c3c94842059fb884c9a1b22413395f7a0169f788cded3c04bd3b251acd564ae"
+    },
+    {
+      "path": "skills/chair-review/SKILL.md",
+      "digest": "sha256:07077d1c317495fcaa5b1a278eec9f466f94c62f9c0ce1a7e04759a46d1cac71"
+    },
+    {
+      "path": "skills/challenger-review/scripts/validate-note.mjs",
+      "digest": "sha256:9c3c94842059fb884c9a1b22413395f7a0169f788cded3c04bd3b251acd564ae"
+    },
+    {
+      "path": "skills/challenger-review/SKILL.md",
+      "digest": "sha256:c614fc0a921cf061bfdd543d2d14b6dec0921c3d3eb87a8f98209524ca6cc2d7"
+    },
+    {
+      "path": "skills/cmo-review/references/operate-advisor-contract.md",
+      "digest": "sha256:3153403563d422f395add6a2afd6d249737b8807e4ab31db5b830d82d7814fc5"
+    },
+    {
+      "path": "skills/cmo-review/scripts/validate-note.mjs",
+      "digest": "sha256:9c3c94842059fb884c9a1b22413395f7a0169f788cded3c04bd3b251acd564ae"
+    },
+    {
+      "path": "skills/cmo-review/SKILL.md",
+      "digest": "sha256:1a85d556992ea20c11046fb67535276fd6472c939f46f7920c26a5fae8fee217"
+    },
+    {
+      "path": "skills/connect/references/connectors.md",
+      "digest": "sha256:0b2062a01690bbb6b5e9688663fc3c38e8128361c9ddedea149b5bccd4620296"
+    },
+    {
+      "path": "skills/connect/SKILL.md",
+      "digest": "sha256:a66a81a5d8e1448dddc9f527c9dded435f045e1cf408f06dc5ede34be311d792"
+    },
+    {
+      "path": "skills/coo-review/references/operate-advisor-contract.md",
+      "digest": "sha256:3153403563d422f395add6a2afd6d249737b8807e4ab31db5b830d82d7814fc5"
+    },
+    {
+      "path": "skills/coo-review/scripts/validate-note.mjs",
+      "digest": "sha256:9c3c94842059fb884c9a1b22413395f7a0169f788cded3c04bd3b251acd564ae"
+    },
+    {
+      "path": "skills/coo-review/SKILL.md",
+      "digest": "sha256:e7e830fb1e976c510a9100d1f44b247a578408c96069915e02a3af32daabbb56"
+    },
+    {
+      "path": "skills/cpo-review/references/operate-advisor-contract.md",
+      "digest": "sha256:3153403563d422f395add6a2afd6d249737b8807e4ab31db5b830d82d7814fc5"
+    },
+    {
+      "path": "skills/cpo-review/scripts/validate-note.mjs",
+      "digest": "sha256:9c3c94842059fb884c9a1b22413395f7a0169f788cded3c04bd3b251acd564ae"
+    },
+    {
+      "path": "skills/cpo-review/SKILL.md",
+      "digest": "sha256:115b3a3ef5eb6f75ab3f3cb36ee7c7aece8a84c5fc641e9465d6b13633cacc28"
+    },
+    {
+      "path": "skills/cto-review/references/operate-advisor-contract.md",
+      "digest": "sha256:3153403563d422f395add6a2afd6d249737b8807e4ab31db5b830d82d7814fc5"
+    },
+    {
+      "path": "skills/cto-review/scripts/validate-note.mjs",
+      "digest": "sha256:9c3c94842059fb884c9a1b22413395f7a0169f788cded3c04bd3b251acd564ae"
+    },
+    {
+      "path": "skills/cto-review/SKILL.md",
+      "digest": "sha256:d64399ec90c0052cf1222a394c65f74723a74305c8af9a41784efc19d45baf35"
+    },
+    {
+      "path": "skills/dashboard/SKILL.md",
+      "digest": "sha256:7dd4c4f61e67109de3afdc1f8a7ca5ea8532f670cfd607bed6c93388dfb74196"
+    },
+    {
+      "path": "skills/delegate/references/adapter-protocol.md",
+      "digest": "sha256:b59e6164746fc04b8bc348a5da8eaf4ff4374207f9fe4316dd17c50194786984"
+    },
+    {
+      "path": "skills/delegate/references/capsule-contract.md",
+      "digest": "sha256:22e5daac9ad9cb0951222fef4d0f45ae35de4a6b7ee2b47d660cc6b672188fff"
+    },
+    {
+      "path": "skills/delegate/references/integration-review.md",
+      "digest": "sha256:4ed5dceda80d3dfa3027793a472a408cb9dd5a847e251a3dfa3c5cca509b9f7b"
+    },
+    {
+      "path": "skills/delegate/references/operator-guide.md",
+      "digest": "sha256:436c12e8ff06e67a529df1aaeb736407d85a63c636260f4a193f458c94fd2ec4"
+    },
+    {
+      "path": "skills/delegate/references/run-handoff.md",
+      "digest": "sha256:6468f7fa3ddf8d561f08c4d8a368564958c21f88777b33bb6e482c9180d997b2"
+    },
+    {
+      "path": "skills/delegate/references/worktree-custody.md",
+      "digest": "sha256:8e78648690cfa1d786af5383aec0d567955ad8bd173a96558fac339a2efedae2"
+    },
+    {
+      "path": "skills/delegate/scripts/adapters/capsule.mjs",
+      "digest": "sha256:ef2087fa2e505c97cc413ed038645a8def0618647de0d10afb9944762b0495a6"
+    },
+    {
+      "path": "skills/delegate/scripts/adapters/claude.mjs",
+      "digest": "sha256:98dae19b18c18b372edc77985a889303e595b0fc4556f1f42dcfd69d5f037acc"
+    },
+    {
+      "path": "skills/delegate/scripts/adapters/codex.mjs",
+      "digest": "sha256:6e606a02058e725a4c4cfe9341db6bcfd402060d69dd2eb0f5210e2161816d3e"
+    },
+    {
+      "path": "skills/delegate/scripts/adapters/cursor.mjs",
+      "digest": "sha256:f9b23fca75b3e174134ea9bfde1637fac975866ffba3c293525dfef59975d76c"
+    },
+    {
+      "path": "skills/delegate/scripts/adapters/generic.mjs",
+      "digest": "sha256:90a22ee52f992c43a7432f6bfb56a25af34a23e43e5730cca1cefa49a893ee05"
+    },
+    {
+      "path": "skills/delegate/scripts/adapters/native.mjs",
+      "digest": "sha256:ff2a8c9365264c4065b8be742ba98ba7b5c8269779c66f217140e9fbf6609727"
+    },
+    {
+      "path": "skills/delegate/scripts/backend-diagnostics.mjs",
+      "digest": "sha256:989c307c6a42c19f799b17bbe7067211b5d9435a6ebabd2609d15d312d3d2715"
+    },
+    {
+      "path": "skills/delegate/scripts/context.mjs",
+      "digest": "sha256:632a59c12d8fc4b6b738279cbee5f8d001e76d9ef379fc065f62031647462d42"
+    },
+    {
+      "path": "skills/delegate/scripts/credentials.mjs",
+      "digest": "sha256:a7b55c9598a8a5301c4e0ff79f3471a587a5f26686c9a7d97fe662ee0babb49d"
+    },
+    {
+      "path": "skills/delegate/scripts/custody.mjs",
+      "digest": "sha256:f9ce2ecad8bd7417091cd734691781b406abfff4ce94a93aa1a965dc685e70ab"
+    },
+    {
+      "path": "skills/delegate/scripts/helper-snapshot.mjs",
+      "digest": "sha256:146430502bb25dda5b31433d574aba41428a93f2f1de67b1a01fdaca3b990832"
+    },
+    {
+      "path": "skills/delegate/scripts/integrate.mjs",
+      "digest": "sha256:45372038ee72614f81b1d146431ea6e841882f581e05c4486b8871d47d84d86b"
+    },
+    {
+      "path": "skills/delegate/scripts/integration-checks.mjs",
+      "digest": "sha256:28da3e3ead865d923a75d4b111028e69c9e8bc72c83348067300d54ac8d37d05"
+    },
+    {
+      "path": "skills/delegate/scripts/integration-files.mjs",
+      "digest": "sha256:0630912abe3992664b50012fb36dd6dec26f741449800ab6a6c421def219424e"
+    },
+    {
+      "path": "skills/delegate/scripts/integration-transaction.mjs",
+      "digest": "sha256:c3914e4fdb6e12258b209178fca07ffc39e2f5376c770a27aa9a1858c5d833ed"
+    },
+    {
+      "path": "skills/delegate/scripts/presentation.mjs",
+      "digest": "sha256:32ca0c561e99bb02dc8f88e0823a0b826a24cd61404b165fe306bbbce9ee99b9"
+    },
+    {
+      "path": "skills/delegate/scripts/profiles.mjs",
+      "digest": "sha256:6162266e2a5e7b9a6fb38754156eafd76f742d0142df681c43f3dc42e36b6ff6"
+    },
+    {
+      "path": "skills/delegate/scripts/run-contract.mjs",
+      "digest": "sha256:f87f0bd16249266ef6f044a37db608d852a5d893628de26ab9844dc92df57c46"
+    },
+    {
+      "path": "skills/delegate/scripts/run-execution.mjs",
+      "digest": "sha256:3e9333862d26b10307623d0fd715b7c4387d3788e3eb578326374cfd23682306"
+    },
+    {
+      "path": "skills/delegate/scripts/run-lifecycle.mjs",
+      "digest": "sha256:1b3dfe50152ef63bb174fb19aef9b3351f7d25be49c2557f6187cbba8db37317"
+    },
+    {
+      "path": "skills/delegate/scripts/run-preflight.mjs",
+      "digest": "sha256:81a36c610c8d5b422c392dc5d6384285ad125303b8ae4a3519ff44f14a3076dc"
+    },
+    {
+      "path": "skills/delegate/scripts/run-preparation.mjs",
+      "digest": "sha256:746630b00e1c252cae6dd7e78cde4b2d6c65e75f1ef19a092111e1e4de5152e3"
+    },
+    {
+      "path": "skills/delegate/scripts/run-record.mjs",
+      "digest": "sha256:cbceec29880e4af92fc2dbd692edd10dcd6cb24ab87108b3a492f94797d93473"
+    },
+    {
+      "path": "skills/delegate/scripts/runner.mjs",
+      "digest": "sha256:3fd196a6ac2073f217d888a1a95f40bc6c6ec7937ca7deced6257d00bfee10a4"
+    },
+    {
+      "path": "skills/delegate/SKILL.md",
+      "digest": "sha256:344d272793e81025c73d2c62333e786f4a073dec30f1ac8eb8ed560bea2c8e4f"
+    },
+    {
+      "path": "skills/design-loop/references/craft.md",
+      "digest": "sha256:8763005ea080093d4b5ff2835ec9bf1f9e750d39254db5013eae778f7bd74e3e"
+    },
+    {
+      "path": "skills/design-loop/references/design-spec-template.md",
+      "digest": "sha256:27f56097c80534593ac58fae670a179378727b6fbf050b4ebc8cf8b750a1fadd"
+    },
+    {
+      "path": "skills/design-loop/references/design-system.md",
+      "digest": "sha256:1f3a96ce965d7271ee934e67428304085a9f3dacb75ee3e9b940f34936f90b9d"
+    },
+    {
+      "path": "skills/design-loop/references/discovery.md",
+      "digest": "sha256:61fc3cf3c81da5ae77b6c8a2561c42c7a8c6f1ea0253cd1105e4fc7e9cdb2698"
+    },
+    {
+      "path": "skills/design-loop/references/generation.md",
+      "digest": "sha256:a8bd507c5729100285379e0dc89454a5e733bb8688886d2a48f189a325abf229"
+    },
+    {
+      "path": "skills/design-loop/references/handoff.md",
+      "digest": "sha256:9030e05be6220f59a5bfbc52b836850b0d63845d0fc0f138b66c895d8903d3cf"
+    },
+    {
+      "path": "skills/design-loop/references/review.md",
+      "digest": "sha256:aa69c45873c11da82caf4428b841e021994b7cbf207ab38f7d15b891f9461889"
+    },
+    {
+      "path": "skills/design-loop/references/team-review.md",
+      "digest": "sha256:086389a07d8c4de55f6c26205d3a2c48befc792e66adc654566e6b7f363e6831"
+    },
+    {
+      "path": "skills/design-loop/references/utilities.md",
+      "digest": "sha256:cedeae549cda5434a768846dc3d83a1baddfa74940276485db6fba1c649301b5"
+    },
+    {
+      "path": "skills/design-loop/schemas/design-document.schema.json",
+      "digest": "sha256:bd84d34b42f9451f9ff836105a7a6c92b2d74209aa82f6a0dd973532edf99422"
+    },
+    {
+      "path": "skills/design-loop/schemas/design-review-context.schema.json",
+      "digest": "sha256:7a3ac0281880b6226faf52533032471d2bf5384f6f8aa639a12851c529caa78e"
+    },
+    {
+      "path": "skills/design-loop/schemas/design-review-handoff.schema.json",
+      "digest": "sha256:402b25238f93f8269b98697bf77fa11dda1fd284f44e41d73cdb813f5244a4e0"
+    },
+    {
+      "path": "skills/design-loop/scripts/design.mjs",
+      "digest": "sha256:cca181a784f5dab67fc31fd55679481b35147f4798ee3f49bd29017f5044573b"
+    },
+    {
+      "path": "skills/design-loop/SKILL.md",
+      "digest": "sha256:889727eb6f71c289e210cfa3c34a5740492bf75dbdb23cb26250aaa1226413d7"
+    },
+    {
+      "path": "skills/design-review/references/craft.md",
+      "digest": "sha256:8763005ea080093d4b5ff2835ec9bf1f9e750d39254db5013eae778f7bd74e3e"
+    },
+    {
+      "path": "skills/design-review/references/design-spec-template.md",
+      "digest": "sha256:27f56097c80534593ac58fae670a179378727b6fbf050b4ebc8cf8b750a1fadd"
+    },
+    {
+      "path": "skills/design-review/references/design-system.md",
+      "digest": "sha256:1f3a96ce965d7271ee934e67428304085a9f3dacb75ee3e9b940f34936f90b9d"
+    },
+    {
+      "path": "skills/design-review/references/discovery.md",
+      "digest": "sha256:61fc3cf3c81da5ae77b6c8a2561c42c7a8c6f1ea0253cd1105e4fc7e9cdb2698"
+    },
+    {
+      "path": "skills/design-review/references/generation.md",
+      "digest": "sha256:a8bd507c5729100285379e0dc89454a5e733bb8688886d2a48f189a325abf229"
+    },
+    {
+      "path": "skills/design-review/references/handoff.md",
+      "digest": "sha256:9030e05be6220f59a5bfbc52b836850b0d63845d0fc0f138b66c895d8903d3cf"
+    },
+    {
+      "path": "skills/design-review/references/review.md",
+      "digest": "sha256:aa69c45873c11da82caf4428b841e021994b7cbf207ab38f7d15b891f9461889"
+    },
+    {
+      "path": "skills/design-review/references/team-review.md",
+      "digest": "sha256:086389a07d8c4de55f6c26205d3a2c48befc792e66adc654566e6b7f363e6831"
+    },
+    {
+      "path": "skills/design-review/references/utilities.md",
+      "digest": "sha256:cedeae549cda5434a768846dc3d83a1baddfa74940276485db6fba1c649301b5"
+    },
+    {
+      "path": "skills/design-review/schemas/design-document.schema.json",
+      "digest": "sha256:bd84d34b42f9451f9ff836105a7a6c92b2d74209aa82f6a0dd973532edf99422"
+    },
+    {
+      "path": "skills/design-review/schemas/design-review-context.schema.json",
+      "digest": "sha256:7a3ac0281880b6226faf52533032471d2bf5384f6f8aa639a12851c529caa78e"
+    },
+    {
+      "path": "skills/design-review/schemas/design-review-handoff.schema.json",
+      "digest": "sha256:402b25238f93f8269b98697bf77fa11dda1fd284f44e41d73cdb813f5244a4e0"
+    },
+    {
+      "path": "skills/design-review/scripts/design.mjs",
+      "digest": "sha256:cca181a784f5dab67fc31fd55679481b35147f4798ee3f49bd29017f5044573b"
+    },
+    {
+      "path": "skills/design-review/SKILL.md",
+      "digest": "sha256:97988d521baec52754f62776d134cd33b76620835c4098bafdd5b7a97ad16ce3"
+    },
+    {
+      "path": "skills/design/references/craft.md",
+      "digest": "sha256:8763005ea080093d4b5ff2835ec9bf1f9e750d39254db5013eae778f7bd74e3e"
+    },
+    {
+      "path": "skills/design/references/design-spec-template.md",
+      "digest": "sha256:27f56097c80534593ac58fae670a179378727b6fbf050b4ebc8cf8b750a1fadd"
+    },
+    {
+      "path": "skills/design/references/design-system.md",
+      "digest": "sha256:1f3a96ce965d7271ee934e67428304085a9f3dacb75ee3e9b940f34936f90b9d"
+    },
+    {
+      "path": "skills/design/references/discovery.md",
+      "digest": "sha256:61fc3cf3c81da5ae77b6c8a2561c42c7a8c6f1ea0253cd1105e4fc7e9cdb2698"
+    },
+    {
+      "path": "skills/design/references/generation.md",
+      "digest": "sha256:a8bd507c5729100285379e0dc89454a5e733bb8688886d2a48f189a325abf229"
+    },
+    {
+      "path": "skills/design/references/handoff.md",
+      "digest": "sha256:9030e05be6220f59a5bfbc52b836850b0d63845d0fc0f138b66c895d8903d3cf"
+    },
+    {
+      "path": "skills/design/references/review.md",
+      "digest": "sha256:aa69c45873c11da82caf4428b841e021994b7cbf207ab38f7d15b891f9461889"
+    },
+    {
+      "path": "skills/design/references/team-review.md",
+      "digest": "sha256:086389a07d8c4de55f6c26205d3a2c48befc792e66adc654566e6b7f363e6831"
+    },
+    {
+      "path": "skills/design/references/utilities.md",
+      "digest": "sha256:cedeae549cda5434a768846dc3d83a1baddfa74940276485db6fba1c649301b5"
+    },
+    {
+      "path": "skills/design/schemas/design-document.schema.json",
+      "digest": "sha256:bd84d34b42f9451f9ff836105a7a6c92b2d74209aa82f6a0dd973532edf99422"
+    },
+    {
+      "path": "skills/design/schemas/design-review-context.schema.json",
+      "digest": "sha256:7a3ac0281880b6226faf52533032471d2bf5384f6f8aa639a12851c529caa78e"
+    },
+    {
+      "path": "skills/design/schemas/design-review-handoff.schema.json",
+      "digest": "sha256:402b25238f93f8269b98697bf77fa11dda1fd284f44e41d73cdb813f5244a4e0"
+    },
+    {
+      "path": "skills/design/scripts/design.mjs",
+      "digest": "sha256:cca181a784f5dab67fc31fd55679481b35147f4798ee3f49bd29017f5044573b"
+    },
+    {
+      "path": "skills/design/SKILL.md",
+      "digest": "sha256:83aa5845ce85f6ca3280ef62af2cfcf350e4c94692b9b2b7494dff53f7086ca5"
+    },
+    {
+      "path": "skills/diagram/references/diagram-document.md",
+      "digest": "sha256:d025bf8bb00b0d8d59f453cae21211a5138e1870ba5503d84cf527756d49c0c2"
+    },
+    {
+      "path": "skills/diagram/references/diagram-fidelity.md",
+      "digest": "sha256:25294a35cd4cef3744023d0fcf26bb57585f2fa544f712e54f1dd14d2c773522"
+    },
+    {
+      "path": "skills/diagram/references/diagram-intent-to-ir.md",
+      "digest": "sha256:c6042fdcba4afea6ff2eac710fbb69718cc1c8d2644d0a6941668c437c8d0961"
+    },
+    {
+      "path": "skills/diagram/references/diagram-sharing.md",
+      "digest": "sha256:84c9ba89680dcbacc4f1ad8b871980e7e6ed73fae8d086c0d148c8ce84510f84"
+    },
+    {
+      "path": "skills/diagram/SKILL.md",
+      "digest": "sha256:ea0409f295e1ca33e14c03bef00012d89a471c517a76258a9b486cab2d7ddba7"
+    },
+    {
+      "path": "skills/doctor/references/upgrade.md",
+      "digest": "sha256:b137e82d63ceeecef4e5c1cac72acbaaa2edbc29798214507ab9613d16088fde"
+    },
+    {
+      "path": "skills/doctor/SKILL.md",
+      "digest": "sha256:ae1c90830273a51d54c60a846ea00e8c4412f50e43ad8172a2e112e2b51e6412"
+    },
+    {
+      "path": "skills/investigate/SKILL.md",
+      "digest": "sha256:9f4a6f6b5e535120c19592b3b678b8a334133db0ca4993cb6d94f146b47b0735"
+    },
+    {
+      "path": "skills/land/SKILL.md",
+      "digest": "sha256:4d578f7c601385d23523dbc065048410542cf81bb98e43e76165bea83782f4cd"
+    },
+    {
+      "path": "skills/openplanr/SKILL.md",
+      "digest": "sha256:e81058f5a898978b7c503e8a3ee8334a614ca43270aafb6df94bb2411bf8e1cc"
+    },
+    {
+      "path": "skills/operate/scripts/validate-note.mjs",
+      "digest": "sha256:9c3c94842059fb884c9a1b22413395f7a0169f788cded3c04bd3b251acd564ae"
+    },
+    {
+      "path": "skills/operate/SKILL.md",
+      "digest": "sha256:6bc1de840850496637881024c6aa0c45156486a660bf6a40672dbbb75be94507"
+    },
+    {
+      "path": "skills/plan-review/SKILL.md",
+      "digest": "sha256:c60ba860c021d1bc79361fb9434eb8bedc7797053e49d91b9418d022fc1c947b"
+    },
+    {
+      "path": "skills/plan/references/artifact-contract.md",
+      "digest": "sha256:79914583ab6f668eaef24cbe8a498a3d08d07da84ec80f5160b42f1719b5c7b2"
+    },
+    {
+      "path": "skills/plan/references/design-handoff.md",
+      "digest": "sha256:b918cc16855412a75028e1a014832c2ced59b0349461a24d9e1fdcfc336b9f5f"
+    },
+    {
+      "path": "skills/plan/schemas/design-document.schema.json",
+      "digest": "sha256:bd84d34b42f9451f9ff836105a7a6c92b2d74209aa82f6a0dd973532edf99422"
+    },
+    {
+      "path": "skills/plan/schemas/design-review-context.schema.json",
+      "digest": "sha256:7a3ac0281880b6226faf52533032471d2bf5384f6f8aa639a12851c529caa78e"
+    },
+    {
+      "path": "skills/plan/schemas/design-review-handoff.schema.json",
+      "digest": "sha256:402b25238f93f8269b98697bf77fa11dda1fd284f44e41d73cdb813f5244a4e0"
+    },
+    {
+      "path": "skills/plan/scripts/design.mjs",
+      "digest": "sha256:8ec9264e3b70d1d9789b3d356005ca26caf258c4d2f4bb335071d7d199defa0c"
+    },
+    {
+      "path": "skills/plan/scripts/planning-ids.mjs",
+      "digest": "sha256:d7051fab0540e3beb176015f174e0851a3ceb8a24c43344495b43a28d2eaceae"
+    },
+    {
+      "path": "skills/plan/SKILL.md",
+      "digest": "sha256:8fbe80627c9ae062af6b0775717f50399cedfae473d1cb6b68b782028d5bcd62"
+    },
+    {
+      "path": "skills/release/assets/changelog-template.md",
+      "digest": "sha256:fd59787371b67ec545c0f613c96761d31e4482ae45d23ba9e5a1dd9ed66300e7"
+    },
+    {
+      "path": "skills/release/assets/profile-template.md",
+      "digest": "sha256:1df30e771be3406685cc11c006430638b557066c387516a48321b901e6d14c92"
+    },
+    {
+      "path": "skills/release/references/cadence.md",
+      "digest": "sha256:c9d0e67e35aaa4db563a8f520dc3ff441be8a8c54b86be274b44a20dfa363077"
+    },
+    {
+      "path": "skills/release/references/release-notes.md",
+      "digest": "sha256:9dd1784dc10f40dc4e1962e9eab4373cc0dc04c111935fb8f145772a8f6c2fec"
+    },
+    {
+      "path": "skills/release/references/schemes.md",
+      "digest": "sha256:79769004c106f31ddb6a74a4f7a902b3f1d8c43617fb11d56f9f7455855cfa69"
+    },
+    {
+      "path": "skills/release/scripts/collect_changes.sh",
+      "digest": "sha256:6271a1d8ea7d0a8c86dd52f85fa78666845d7d152cc95ae5148fde68dcd2f652"
+    },
+    {
+      "path": "skills/release/SKILL.md",
+      "digest": "sha256:6965c890c175598df291fcbb221904a48abe61361a73c714c73ae8e4a82b07c2"
+    },
+    {
+      "path": "skills/share/references/connectors.md",
+      "digest": "sha256:0b2062a01690bbb6b5e9688663fc3c38e8128361c9ddedea149b5bccd4620296"
+    },
+    {
+      "path": "skills/share/SKILL.md",
+      "digest": "sha256:a678310ecdc532045de14b9b10ef3c45234c89c2c059b737c17df89e051cbf6b"
+    },
+    {
+      "path": "skills/ship/references/design-lineage.md",
+      "digest": "sha256:0cf8cce235b6e258c066e65dcc25480f10aca6f0c3200de332fc278e3b7975a9"
+    },
+    {
+      "path": "skills/ship/references/result-contract.md",
+      "digest": "sha256:41097451aaa44f7b56a3473fa3ec7921d3fe22fccaede46b873aaae790d0a53a"
+    },
+    {
+      "path": "skills/ship/scripts/discover-verification.mjs",
+      "digest": "sha256:8805ac8d814a1d94364d455df6da350983d4c8436faa3749717da5f1b3ae63b1"
+    },
+    {
+      "path": "skills/ship/SKILL.md",
+      "digest": "sha256:fcaace9baa973c476b78768f89fe602fb75f14f7bc385779061911d5cf38653d"
+    },
+    {
+      "path": "skills/spec/references/specification-contract.md",
+      "digest": "sha256:55ecc8361256073324d2507097862f6222589e22887dffe5b5e25cdc89199df5"
+    },
+    {
+      "path": "skills/spec/SKILL.md",
+      "digest": "sha256:1ff5c57c86757aaed8693a2bb448099f810d23a532f5ccdfd241e972c7e43d9a"
+    },
+    {
+      "path": "skills/sprint/references/connectors.md",
+      "digest": "sha256:0b2062a01690bbb6b5e9688663fc3c38e8128361c9ddedea149b5bccd4620296"
+    },
+    {
+      "path": "skills/sprint/references/refinement-contract.md",
+      "digest": "sha256:2b90da8bdc319fbcac58542b09ce993ef0af47743dbdea859f77a026ecd8c057"
+    },
+    {
+      "path": "skills/sprint/references/sprint-formats.md",
+      "digest": "sha256:547bda354869f1aef26398e77e956f43116305f8dcc0d827dd5fb061ec98504a"
+    },
+    {
+      "path": "skills/sprint/references/tracker-connections.md",
+      "digest": "sha256:f9617486a5e2ecc861566d7a7eaf1c97725f9acfcc6bc64cfda1f9b6fd3c4d36"
+    },
+    {
+      "path": "skills/sprint/schemas/refinement.schema.json",
+      "digest": "sha256:31494ba4a83f9b7b3aeffc8423135404026ba07c02106be3ba99d6fc75852b12"
+    },
+    {
+      "path": "skills/sprint/SKILL.md",
+      "digest": "sha256:e21368479507c611fa2b8f547a320c8d0e387dacfe27f9dc38a6291dc8aecb27"
+    },
+    {
+      "path": "skills/status/references/connectors.md",
+      "digest": "sha256:0b2062a01690bbb6b5e9688663fc3c38e8128361c9ddedea149b5bccd4620296"
+    },
+    {
+      "path": "skills/status/references/tracker-connections.md",
+      "digest": "sha256:f9617486a5e2ecc861566d7a7eaf1c97725f9acfcc6bc64cfda1f9b6fd3c4d36"
+    },
+    {
+      "path": "skills/status/SKILL.md",
+      "digest": "sha256:85d9327247810a5ca3df7e4c6638583d9e43fe8ae826ae72e936cb8480c53522"
+    },
+    {
+      "path": "skills/sync/references/connectors.md",
+      "digest": "sha256:0b2062a01690bbb6b5e9688663fc3c38e8128361c9ddedea149b5bccd4620296"
+    },
+    {
+      "path": "skills/sync/references/tracker-connections.md",
+      "digest": "sha256:f9617486a5e2ecc861566d7a7eaf1c97725f9acfcc6bc64cfda1f9b6fd3c4d36"
+    },
+    {
+      "path": "skills/sync/scripts/names.mjs",
+      "digest": "sha256:85d080c6a4a0ed31cb60daaf0dc8739a0d9ddbd060e63126d81a3b2b84294bd9"
+    },
+    {
+      "path": "skills/sync/scripts/sync.mjs",
+      "digest": "sha256:7ef90127444f270dc30d119c88a41c898fe7e0b82b1d72d95b1bffc9393a1492"
+    },
+    {
+      "path": "skills/sync/SKILL.md",
+      "digest": "sha256:79cb62f3f8b0c36ef55c9424ca694a37448f90170183d13d0654d500613da414"
+    }
+  ],
+  "contentDigest": "sha256:52878a8addd33242af3f97ef5be8970433905a0ea9c9a28652fd6d19e23e7451"
+}

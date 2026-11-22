@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 JG Systems Consulting Ltd. MIT License (see LICENSE).
+  Landing page for the JGS Goal-to-Spec Kit. Self-contained: inline CSS, self-hosted
+  fonts under ./fonts/, no third-party CDN or tracking. Aligned to the JG Systems
+  Consulting brand (engineering drafting-document dark aesthetic); design tokens are
+  the source of truth (see the jgs-website src/styles/tokens.css).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JGS Goal-to-Spec Kit: model the work, then build it</title>
+  <meta name="description" content="Three tool-agnostic AI agent skills that turn a rough idea into a hardened engineering spec: goal-formatter, goal-spec, spec-review. Works with any agent.">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://jgsystemsconsulting.github.io/jgs-goal-spec/">
+  <meta property="og:title" content="JGS Goal-to-Spec Kit">
+  <meta property="og:description" content="Turn a rough idea into a hardened engineering spec: goal-formatter → goal-spec → spec-review. Tool-agnostic agent skills.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jgsystemsconsulting.github.io/jgs-goal-spec/">
+  <meta property="og:image" content="https://jgsystemsconsulting.github.io/jgs-goal-spec/title-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="JGS Goal-to-Spec Kit skill overview card: goal-formatter, goal-spec, spec-review.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://jgsystemsconsulting.github.io/jgs-goal-spec/title-card.png">
+  <meta name="twitter:image:alt" content="JGS Goal-to-Spec Kit skill overview card: goal-formatter, goal-spec, spec-review.">
+  <style>
+/* === SELF-HOSTED FONTS (latin subset) === */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/inter-400.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('./fonts/inter-600.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('./fonts/jetbrains-mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('./fonts/jetbrains-mono-700.woff2') format('woff2'); }
+
+/* === BRAND TOKENS (mirrors jgs-website src/styles/tokens.css) === */
+:root {
+  --ink:      #0a0a0b;
+  --ink-2:    #111113;
+  --ink-3:    #16171a;
+  --ink-4:    #1e2024;
+  --line:     #2a2d33;
+  --line-2:   #3a3e46;
+  --mute:     #6b7078;
+  --mute-2:   #8b9099;
+  --text:     #c7ccd3;
+  --text-hi:  #e8ebf0;
+  --paper:    #f4f2ec;
+  --paper-ink:#0a0a0b;
+
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --pad-x:       clamp(24px, 4vw, 80px);
+  --pad-section: clamp(48px, 6vw, 96px);
+  --content:     1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--ink); color: var(--text);
+  font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; }
+
+/* Decorative mono micro-label (masthead / section numbers) */
+.label {
+  font-family: var(--mono); font-size: 0.625rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute);
+}
+.section-no {
+  font-family: var(--mono); font-size: 0.6875rem; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute);
+  margin: 0 0 40px;
+}
+.wrap { max-width: var(--content); margin: 0 auto; padding: 0 var(--pad-x); }
+
+/* === NAV === */
+header.nav {
+  border-bottom: 1px solid var(--line); background: var(--ink);
+  position: sticky; top: 0; z-index: 50;
+}
+header.nav nav {
+  max-width: var(--content); margin: 0 auto; padding: 0 var(--pad-x);
+  display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px; text-decoration: none;
+  font-family: var(--mono); font-weight: 700; font-size: 0.75rem;
+  letter-spacing: 0.08em; color: var(--text-hi);
+}
+.brand .slash { color: var(--mute); }
+.brand img { display: block; }
+.nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+.nav-links a {
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--mute); text-decoration: none; transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--text-hi); }
+
+/* === BUTTONS (square, mono, brand) === */
+.btn {
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em;
+  padding: 12px 24px; text-decoration: none; border: 1px solid; display: inline-block;
+  transition: background 0.15s, border-color 0.15s, color 0.15s; white-space: nowrap;
+}
+.btn-paper { background: var(--paper); color: var(--paper-ink); border-color: var(--paper); }
+.btn-paper:hover { background: var(--text-hi); border-color: var(--text-hi); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--text); color: var(--text-hi); }
+.btn-sm { padding: 8px 18px; }
+
+/* === SECTIONS === */
+section { border-bottom: 1px solid var(--line); }
+.pad { padding: var(--pad-section) 0; }
+
+/* === HERO === */
+.hero { min-height: 86vh; display: flex; align-items: center; }
+.masthead {
+  display: flex; flex-wrap: wrap; gap: 32px; margin-bottom: 48px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--line);
+}
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+h1.title {
+  font-family: var(--mono); font-weight: 700; font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.14; letter-spacing: -0.02em; color: var(--text-hi); margin: 20px 0 24px;
+}
+.lede { font-size: 1rem; line-height: 1.7; color: var(--mute-2); max-width: 480px; margin-bottom: 36px; }
+.hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+
+/* Skill-overview title card (hero media column) */
+.hero-card {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--line); border-radius: 2px;
+}
+
+/* === GRID-OF-CELLS (signature: gap 1px on --line) === */
+.cells { display: grid; gap: 1px; background: var(--line); }
+.cells-3 { grid-template-columns: repeat(3, 1fr); }
+.cells-2 { grid-template-columns: repeat(2, 1fr); }
+.cell { background: var(--ink); padding: 40px 32px; }
+.cell .num { font-family: var(--mono); font-size: 3rem; font-weight: 700; color: var(--line-2); line-height: 1; margin-bottom: 22px; }
+.cell h3 { font-family: var(--mono); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.02em; color: var(--text-hi); margin-bottom: 6px; }
+.cell h3 code { color: var(--text-hi); }
+.cell p { font-size: 0.875rem; line-height: 1.65; color: var(--mute-2); }
+.cell .kicker { font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.1em; color: var(--mute); text-transform: uppercase; margin-bottom: 14px; }
+
+/* === AGENTS === */
+.tags { display: flex; flex-wrap: wrap; gap: 10px; }
+.tag {
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
+  padding: 7px 13px; border: 1px solid var(--line-2); color: var(--text);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.tag .dot { width: 6px; height: 6px; display: inline-block; }
+.tag .dot.native { background: var(--paper); }
+.tag .dot.xform { background: var(--mute-2); }
+.legend { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--mute); margin-top: 18px; }
+.legend a { color: var(--text); text-underline-offset: 3px; }
+
+/* === CODE === */
+pre {
+  font-family: var(--mono); font-size: 0.8125rem; line-height: 1.7;
+  background: var(--ink-2); border: 1px solid var(--line); padding: 18px 20px;
+  overflow-x: auto; color: var(--text);
+}
+pre .c { color: var(--mute); }
+
+/* === PROSE === */
+.prose { max-width: 640px; }
+.prose p { color: var(--mute-2); margin-bottom: 1rem; }
+.prose strong { color: var(--text-hi); font-weight: 600; }
+.prose code, .lede code, .cell code {
+  font-family: var(--mono); font-size: 0.85em; background: var(--ink-3);
+  border: 1px solid var(--line); padding: 1px 5px; color: var(--text-hi);
+}
+
+/* === FOOTER === */
+footer { padding: 40px var(--pad-x); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+footer p { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--mute); }
+footer a { color: var(--mute-2); text-underline-offset: 3px; }
+
+/* === A11Y === */
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+::selection { background: var(--text-hi); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* === RESPONSIVE === */
+@media (max-width: 860px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hero-card { order: -1; }
+  .cells-3, .cells-2 { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <nav aria-label="Main">
+      <a class="brand" href="index.html" aria-label="JG Systems Consulting home"><img src="images/jgs-emblem.png" alt="" width="28" height="28"></a>
+      <a class="brand" href="https://jgsystemsconsulting.github.io/jgs-goal-spec/">JGS <span class="slash">/</span> GOAL-SPEC</a>
+      <ul class="nav-links">
+        <li><a href="#chain">THE CHAIN</a></li>
+        <li><a href="./skills.html">SKILLS</a></li>
+        <li><a href="./usage.html">USAGE</a></li>
+        <li><a href="#install">INSTALL</a></li>
+      </ul>
+      <a class="btn btn-paper btn-sm" href="https://github.com/jgsystemsconsulting/jgs-goal-spec">GITHUB &rarr;</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="wrap" style="width:100%; padding-top: var(--pad-section); padding-bottom: var(--pad-section);">
+        <div class="masthead">
+          <span class="label">CLASSIFICATION: OPEN-SOURCE</span>
+          <span class="label">LICENCE: MIT</span>
+          <span class="label">DOC-GS-001</span>
+          <span class="label">REV 1.3.1</span>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <h2 class="label" style="font-size:0.6875rem; letter-spacing:0.16em;">&sect;01 &middot; JGS GOAL-TO-SPEC KIT</h2>
+            <h1 class="title">Model the work.<br>Then build it.</h1>
+            <p class="lede">Three composable AI agent skills that turn a rough idea into a
+              <strong style="color:var(--text-hi)">hardened engineering specification</strong>,
+              one you can trust enough to build from. Tool-agnostic, zero dependencies.</p>
+            <div class="hero-cta">
+              <a class="btn btn-paper" href="#install">INSTALL &rarr;</a>
+              <a class="btn btn-ghost" href="https://github.com/jgsystemsconsulting/jgs-goal-spec">VIEW ON GITHUB</a>
+            </div>
+          </div>
+
+          <!-- Skill-overview title card (docs/title-card.png) -->
+          <img class="hero-card" src="./title-card.png" width="1280" height="720"
+               alt="Skill overview card: JGS Goal-to-Spec Kit runs goal-formatter, then goal-spec, then spec-review, turning a rough idea into a hardened engineering spec; QR code links to the GitHub repo.">
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== §02 THE CHAIN ===== -->
+    <section id="chain" class="pad">
+      <div class="wrap">
+        <h2 class="section-no">&sect;02 &middot; THE CHAIN</h2>
+        <p class="lede" style="margin-bottom:36px;">Three skills, run in order. Full reference on the
+          <a href="./skills.html" style="color:var(--text-hi); text-underline-offset:3px;">skills page</a>;
+          the step-by-step walkthrough is on the
+          <a href="./usage.html" style="color:var(--text-hi); text-underline-offset:3px;">usage page</a>.</p>
+        <div class="cells cells-3">
+          <div class="cell">
+            <p class="num">01</p>
+            <h3><code>/goal-formatter</code></h3>
+            <p>Describe your idea in plain language; get back a structured, testable goal:
+               measurable end state, success criteria, verification method. Self-reviews against a rubric.</p>
+          </div>
+          <div class="cell">
+            <p class="num">02</p>
+            <h3><code>/goal-spec</code></h3>
+            <p>Turns the goal into a complete engineering spec, asking targeted clarifying questions
+               grounded in what you said you want, resolving every gap before it's done.</p>
+          </div>
+          <div class="cell">
+            <p class="num">03</p>
+            <h3><code>/spec-review</code></h3>
+            <p>An autonomous roundtable (Architect, Security, Test/QA, Operations, Product)
+               critiques the spec round after round until no critical or major issues remain.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== §03 AGENTS ===== -->
+    <section id="agents" class="pad">
+      <div class="wrap">
+        <h2 class="section-no">&sect;03 &middot; USE IT WITH YOUR AGENT</h2>
+        <div class="cells cells-2">
+          <div class="cell">
+            <p class="kicker">Native &middot; SKILL.md copied as-is</p>
+            <div class="tags">
+              <span class="tag"><span class="dot native"></span>Claude Code</span>
+              <span class="tag"><span class="dot native"></span>OpenClaw</span>
+              <span class="tag"><span class="dot native"></span>GitHub Copilot CLI</span>
+            </div>
+          </div>
+          <div class="cell">
+            <p class="kicker">Transform &middot; converted by the installer</p>
+            <div class="tags">
+              <span class="tag"><span class="dot xform"></span>OpenAI Codex CLI</span>
+              <span class="tag"><span class="dot xform"></span>Gemini CLI</span>
+              <span class="tag"><span class="dot xform"></span>Cursor</span>
+            </div>
+          </div>
+        </div>
+        <p class="legend">Pure prompt workflows: no MCP server, no runtime. Detail:
+          <a href="https://github.com/jgsystemsconsulting/jgs-goal-spec/blob/main/docs/other-agents.md">docs/other-agents.md</a>.</p>
+      </div>
+    </section>
+
+    <!-- ===== §04 INSTALL ===== -->
+    <section id="install" class="pad">
+      <div class="wrap">
+        <h2 class="section-no">&sect;04 &middot; INSTALL</h2>
+        <div class="cells cells-2">
+          <div class="cell">
+            <p class="kicker">Plugin marketplace &middot; Claude Code</p>
+<pre>/plugin marketplace add jgsystemsconsulting/jgs-goal-spec
+/plugin install jgs-goal-spec@jgs-goal-spec</pre>
+          </div>
+          <div class="cell">
+            <p class="kicker">Installer script &middot; any agent</p>
+<pre>python install.py                 <span class="c"># Claude Code (default)</span>
+python install.py --agent gemini  <span class="c"># or codex / cursor /</span>
+                                  <span class="c"># openclaw / copilot</span>
+python install.py --list-agents</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== §05 THEN EXECUTE ===== -->
+    <section class="pad">
+      <div class="wrap">
+        <h2 class="section-no">&sect;05 &middot; THEN EXECUTE IT</h2>
+        <div class="prose">
+          <p>The kit's deliverable is a <strong>trustworthy spec, not a running system</strong>. Once
+             <code>spec-review</code> reports convergence, hand the goal + hardened spec to an executor
+             of your choice: Claude Code's <code>/goal</code>, an autonomous loop, or an executor subagent.</p>
+          <p>The spec's <strong>Success Criteria</strong> are the acceptance gate: the work is done when
+             every criterion is observably met. That's how the loop closes on a built outcome, not just a written one.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 JG SYSTEMS CONSULTING LTD. &middot; <a href="https://github.com/jgsystemsconsulting/jgs-goal-spec/blob/main/LICENSE">MIT LICENSE</a></p>
+      <p>"JG SYSTEMS CONSULTING" IS A TRADEMARK OF JG SYSTEMS CONSULTING LTD.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

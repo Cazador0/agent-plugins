@@ -1,0 +1,23 @@
+{
+  "name": "coinlobster",
+  "description": "CoinLobster: live crypto whale trades, Smart Money Radar, liquidations and market snapshots for AI agents. Keyless.",
+  "owner": {
+    "name": "CoinLobster",
+    "url": "https://coinlobster.com"
+  },
+  "plugins": [
+    {
+      "name": "coinlobster",
+      "source": "./",
+      "description": "Live crypto whale trades, Smart Money Radar, liquidations and market snapshots. Six analysis skills plus the hosted MCP server, no API key required.",
+      "skills": [
+        "./skills/coinlobster-api",
+        "./skills/crypto-liquidations",
+        "./skills/crypto-market-snapshot",
+        "./skills/crypto-trade-context",
+        "./skills/whale-flow",
+        "./skills/whale-radar"
+      ]
+    }
+  ]
+}

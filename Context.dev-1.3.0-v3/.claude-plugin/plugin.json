@@ -1,0 +1,26 @@
+{
+  "name": "context-dev",
+  "displayName": "Context.dev",
+  "version": "1.3.0",
+  "description": "Give Claude live web and document context through search, research, scraping, crawling, parsing, brand and people intelligence, monitoring, usage, and request logs.",
+  "author": {
+    "name": "Context.dev",
+    "email": "hello@context.dev"
+  },
+  "homepage": "https://docs.context.dev",
+  "repository": "https://github.com/context-dot-dev/claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "context-dev",
+    "web-search",
+    "web-research",
+    "web-scraping",
+    "structured-extraction",
+    "document-parsing",
+    "brand-intelligence",
+    "people-enrichment",
+    "monitoring",
+    "batches",
+    "mcp"
+  ]
+}

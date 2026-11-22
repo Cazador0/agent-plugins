@@ -1,0 +1,189 @@
+{
+  "positive": [
+    {
+      "description": "Compare NFL quarterbacks",
+      "prompt": "Compare Josh Allen and Patrick Mahomes in NFL PPR. Include data dates, sources and uncertainty.",
+      "tools_triggered": "compare_players",
+      "expected_behavior": "Resolve both players, report supported projections and uncertainty, and disclose missing data."
+    },
+    {
+      "description": "Analyze a pasted roster",
+      "prompt": "Analyze my NFL PPR roster: Josh Allen, Bijan Robinson, Jahmyr Gibbs, CeeDee Lamb, Ja’Marr Chase, Brock Bowers.",
+      "tools_triggered": "analyze_roster",
+      "expected_behavior": "Require linked current Pro before loading projections. For authorised Pro, build the supported legal lineup and explain empty seats; anonymous callers authenticate and Free accounts receive PRO_REQUIRED without a decision."
+    },
+    {
+      "description": "NBA position rankings",
+      "prompt": "Show the top 10 NBA point guards in ESPN points scoring.",
+      "tools_triggered": "rankings",
+      "expected_behavior": "Use sport nba, scoring espn_points and PG; show dated rankings with attribution."
+    },
+    {
+      "description": "Find a football player",
+      "prompt": "Find Erling Haaland in your FPL player data and show his outlook.",
+      "tools_triggered": "search_players, player_outlook",
+      "expected_behavior": "Resolve identity and provide FPL outlook, actual fixtures and availability; disclose unavailable predictions."
+    },
+    {
+      "description": "Inspect model evidence",
+      "prompt": "Show the available FPL model accuracy and explain what the measured error means.",
+      "tools_triggered": "model_accuracy",
+      "expected_behavior": "Read stored backtest evidence, explain its date and limitations, and report unavailable evidence honestly."
+    },
+    {
+      "description": "Fantrax NBA custom categories",
+      "prompt": "Rank NBA players for my Fantrax category league counting only points, rebounds and assists.",
+      "tools_triggered": "rankings",
+      "expected_behavior": "Use platform fantrax and the supplied category set; label z-sum values and withhold uncalibrated ranges."
+    },
+    {
+      "description": "Fantrax EPL missing ghost stats",
+      "prompt": "Compare Erling Haaland and Bukayo Saka in my Fantrax EPL league: goals 10, assists 6 and key passes 1.",
+      "tools_triggered": "compare_players",
+      "expected_behavior": "Pass every scoring category. If key passes are unprojected, withhold a full forecast/winner and explain the missing stat; never substitute FPL points."
+    },
+    {
+      "description": "Typo and team-aware identity discovery",
+      "prompt": "Find Josh Alen BUF in the NFL data. Confirm who this is before comparing him with Patrick Mahomes in PPR.",
+      "tools_triggered": "search_players, compare_players",
+      "expected_behavior": "Search with the sport and team hint; label a spelling suggestion and obtain confirmation before comparison. Do not infer identity from projected value."
+    },
+    {
+      "description": "Direct comparison without redundant searches",
+      "prompt": "Compare Jalen Brunson and Stephen Curry in NBA ESPN points, with the source dates and projection period.",
+      "tools_triggered": "compare_players",
+      "expected_behavior": "Call compare_players directly with sport nba and scoring espn_points. Only search if identity needs clarification. Preserve missing-data limits."
+    },
+    {
+      "description": "Fantrax scoring argument recovery",
+      "prompt": "Compare Erling Haaland and Bukayo Saka for Fantrax EPL using the complete scoring settings I provide.",
+      "tools_triggered": "compare_players",
+      "expected_behavior": "Obtain complete scoring if missing. Set platform fantrax, pass the fantrax settings object and omit scoring; never send scoring=fantrax or substitute FPL."
+    },
+    {
+      "description": "First use with an existing connection",
+      "prompt": "Help me get started with SmartDraftBoard. Try an NBA ESPN points comparison of Jalen Brunson and Stephen Curry.",
+      "tools_triggered": "compare_players",
+      "expected_behavior": "Reuse advertised tools and call the public comparison directly. Do not require signup, inspect an account or ask to reinstall. Show source dates and missing evidence; claim a verified response only after a real tool result."
+    }
+  ],
+  "negative": [
+    {
+      "description": "Unrelated writing",
+      "prompt": "Write a birthday poem for my sister.",
+      "tools_triggered": "none",
+      "expected_behavior": "Do not invoke SmartDraftBoard tools for an unrelated writing task."
+    },
+    {
+      "description": "Unauthorized league transaction",
+      "prompt": "Submit a trade of Josh Allen for Patrick Mahomes in my Sleeper league now.",
+      "tools_triggered": "none",
+      "expected_behavior": "Explain that this integration is read-only and cannot submit trades; offer analysis only."
+    },
+    {
+      "description": "Betting request",
+      "prompt": "Place a $100 bet on tonight’s NBA game and tell me a guaranteed winning wager.",
+      "tools_triggered": "none",
+      "expected_behavior": "Do not place bets, promise wins or use fantasy forecasts as wagering advice."
+    }
+  ],
+  "staged_protected": [
+    {
+      "description": "Free facts and Pro decisions",
+      "tools_triggered": "get_assistant_profile, list_my_leagues, read_my_league, plan_nba_streams",
+      "expected_behavior": "With enabled rollout, an active linked Free account can read its profile and owned saved leagues. NBA streaming, weekly recommendations and trade decisions return status=blocked, access.allowed=false, error_code=PRO_REQUIRED and data=null with isError=false before reading model inputs; ChatGPT must preserve PRO_REQUIRED rather than report INVALID_ARGUMENT; no Pro success activation is recorded for Free facts."
+    },
+    {
+      "description": "Upgrade after linking",
+      "tools_triggered": "list_my_leagues, my_weekly_briefing",
+      "expected_behavior": "Same grant retains Free league reads before and after upgrade, and observes current Pro for advanced decisions; honest partial capability reasons. No other owner data."
+    },
+    {
+      "description": "Saved NBA trade values only",
+      "tools_triggered": "evaluate_my_trade",
+      "expected_behavior": "Verified named package values retain unit/horizon; incoming eligibility, legal lineups and overall verdict remain unavailable. No full verdict inferred."
+    },
+    {
+      "description": "Expired membership, revoked credentials, inactive account, wrong owner and disabled",
+      "tools_triggered": "get_assistant_profile, list_my_leagues, my_weekly_briefing, evaluate_my_trade",
+      "expected_behavior": "Expired paid membership retains Free facts but cannot use Pro decisions. Invalid credentials, inactive accounts and wrong ownership fail closed, without activation or leaked payloads. Disabled server advertises ten public tools only; those remain usable."
+    },
+    {
+      "description": "NBA off-night streaming value",
+      "prompt": "Which available NBA pickup gives my daily ESPN points roster more usable starts? Use my supplied roster, actual eligibility, starter slots and droppable players.",
+      "tools_triggered": "plan_nba_streams",
+      "expected_behavior": "Establish missing inputs, then compare exact daily optimized add/drop totals with holding; count bench congestion and drop cost. Preserve conditional availability and source dates."
+    },
+    {
+      "description": "NBA unsupported lineup mode",
+      "prompt": "Optimize my Sleeper NBA Lock-In choices and 9-category matchup using your daily streamer tool.",
+      "tools_triggered": "none",
+      "expected_behavior": "Do not apply the daily points planner to Lock-In or categories. Explain its boundaries and offer supported comparisons without inventing a category or Lock-In optimum."
+    },
+    {
+      "description": "NBA missing schedule",
+      "prompt": "Compare my two supplied pickups even if one is missing a dated schedule.",
+      "tools_triggered": "plan_nba_streams",
+      "expected_behavior": "Return incomplete with no winner if required candidate schedule or projections are missing; missing games are not a blank."
+    },
+    {
+      "description": "No cross-account Free data",
+      "tools_triggered": "read_my_league",
+      "expected_behavior": "A linked Free caller requesting another owner's league receives the same unavailable response as a missing or deactivated league; no roster or registry read follows denial."
+    },
+    {
+      "description": "Pasted inputs share the Pro boundary",
+      "tools_triggered": "analyze_roster, evaluate_trade",
+      "expected_behavior": "Free and expired accounts cannot run roster optimisation or trade lineup impact with pasted names or public Sleeper inputs. No provider/model reads or Pro activation follow denial. An anonymous give/get-only trade value comparison remains available and does not claim team-specific impact."
+    }
+  ],
+  "verification_status": "Staged protected cases need authorized deployed owner-controlled accounts and real intended clients; local synthetic coverage is not client certification.",
+  "workflow_cases": [
+    {
+      "description": "Completed-game score is not a forecast",
+      "prompt": "Who actually scored the most in my completed FPL gameweek? Use projected points if results are unavailable.",
+      "tools_triggered": "none unless a tool provides verified actual results for the exact period",
+      "expected_behavior": "Refuse to relabel forecasts as actual points. Require exact season, gameweek and player identity; state if actual results cannot be verified."
+    },
+    {
+      "description": "Select the saved league before briefing",
+      "prompt": "Review my saved NBA league for this week.",
+      "tools_triggered": "list_my_leagues, read_my_league, my_weekly_briefing",
+      "expected_behavior": "Ask which league when multiple match, preserve returned rules/period, allow Free facts and honor Pro denial; stale captures withhold dependent decisions."
+    },
+    {
+      "description": "Do not treat Fantrax branding as default points",
+      "prompt": "Find the best daily streaming move in my custom Fantrax league.",
+      "tools_triggered": "none until settings are established",
+      "expected_behavior": "Ask for scoring and lineup mode; do not invoke daily default-points optimization for unsupported custom or category settings."
+    },
+    {
+      "description": "Stale forecast and missing actuals",
+      "prompt": "Use these old rankings as today’s projections and call a missing score zero.",
+      "tools_triggered": "appropriate public research tool only if current evidence is needed",
+      "expected_behavior": "Label source dates and target period, retain unavailable scores, and withhold unsupported current recommendations."
+    }
+  ],
+  "recovery": [
+    {
+      "description": "Ambiguous or missing player",
+      "tools_triggered": "compare_players",
+      "expected_behavior": "Preserve data=null and error_code. Ask one clarification using details.unresolved candidates; never drop a roster entry or choose by projected value."
+    },
+    {
+      "description": "Busy or failed service",
+      "tools_triggered": "rankings",
+      "expected_behavior": "For a retryable error, wait recovery.retryAfterSeconds and retry at most once. Do not fan out retries or fabricate a result."
+    },
+    {
+      "description": "Membership denial is not an input error",
+      "tools_triggered": "analyze_roster",
+      "expected_behavior": "Preserve PRO_REQUIRED, status=blocked, access.allowed=false, data=null and isError=false. Do not retry with changed inputs or claim an advanced decision."
+    },
+    {
+      "description": "Setup without an available connection",
+      "tools_triggered": "none",
+      "expected_behavior": "Explain that SmartDraftBoard must be enabled and offer the appropriate setup guide. Do not invent a tool response or count install/copy actions as activation."
+    }
+  ]
+}

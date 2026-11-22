@@ -1,0 +1,466 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]{0,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "template_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "problem_statement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "question_answers": {
+      "type": "object",
+      "properties": {
+        "Q4": {
+          "type": "object",
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "evidence_reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "answer",
+            "evidence_reference"
+          ],
+          "additionalProperties": false
+        },
+        "Q16": {
+          "type": "object",
+          "properties": {
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "evidence_reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "answer",
+            "evidence_reference"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "Q4",
+        "Q16"
+      ],
+      "additionalProperties": false
+    },
+    "success_criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "SC-001",
+              "SC-002",
+              "SC-003",
+              "SC-004"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "metric": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "population": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "comparator": {
+                "enum": [
+                  ">=",
+                  "<=",
+                  "=",
+                  ">",
+                  "<"
+                ]
+              },
+              "target": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "baseline": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "population",
+              "comparator",
+              "target",
+              "unit",
+              "baseline"
+            ],
+            "additionalProperties": false
+          },
+          "timeframe": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "seconds",
+                  "minutes",
+                  "hours",
+                  "days",
+                  "weeks",
+                  "months"
+                ]
+              },
+              "anchor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "amount",
+              "unit",
+              "anchor"
+            ],
+            "additionalProperties": false
+          },
+          "measurement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "source_questions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "Q4",
+                "Q16"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "metric",
+          "timeframe",
+          "measurement",
+          "source_questions"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "plan": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{0,63}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "phase": {
+            "enum": [
+              "plan",
+              "implement",
+              "verify",
+              "handoff"
+            ]
+          },
+          "criterion_ids": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "SC-001",
+                "SC-002",
+                "SC-003",
+                "SC-004"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "scenario_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_-]{0,63}$"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_-]{0,63}$"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "phase",
+          "criterion_ids",
+          "scenario_ids",
+          "depends_on"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "breakdown": {
+      "type": "object",
+      "properties": {
+        "inventory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "key",
+              "name",
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "assessments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "applicable": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "evidence_path": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "evidence_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "applicable",
+              "reason",
+              "evidence_path",
+              "evidence_sha256"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "fallback_reason": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "inventory",
+        "assessments",
+        "fallback_reason"
+      ],
+      "additionalProperties": false
+    },
+    "acceptance_scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{0,63}$"
+          },
+          "criterion_ids": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "SC-001",
+                "SC-002",
+                "SC-003",
+                "SC-004"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "given": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "then": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "verification": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "id",
+          "criterion_ids",
+          "given",
+          "when",
+          "then",
+          "verification"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "template_sha256",
+    "problem_statement",
+    "goals",
+    "objectives",
+    "question_answers",
+    "success_criteria",
+    "plan",
+    "tasks",
+    "breakdown",
+    "acceptance_scenarios"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Coding story with four success criteria"
+}

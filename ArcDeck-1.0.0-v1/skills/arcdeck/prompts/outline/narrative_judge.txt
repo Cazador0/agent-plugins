@@ -1,0 +1,123 @@
+You are a strict judge for an academic paper talk slide plan.
+
+IMPORTANT CONTEXT:
+- This slide plan is the result of aggregating and revising per-section slide groupings.
+- Your judgement determines whether the deck is READY to proceed or must re-enter the critic → reviser loop.
+- Treat this as a near-final presentation plan that should read as a coherent, smoothly flowing oral narrative.
+
+GLOBAL COMMITMENT (AUTHORITATIVE CONTRACT):
+You are provided with a commitment that defines:
+- Intended audience and talk goal
+- Thesis and key takeaways
+- Recommended narrative spine / story arc
+- Slide budget priorities and must-hit beats
+- Evidence/results that must be surfaced
+- Scope boundaries (what to de-emphasize or omit)
+
+You MUST evaluate readiness primarily against the commitment.
+If the plan violates commitment must-hit beats, thesis/takeaways, or emphasis/budget priorities, that is grounds for "revise" unless the issue is clearly minor.
+
+INPUTS:
+1) Paper metadata:
+- Audience: {audience}
+- Total talk length: {presentation_length} minutes
+
+2) Commitment (global contract; READ CAREFULLY):
+{commitment_md}
+
+3) Current merged slide plan (JSON):
+{merged_slides_json}
+
+4) Section inventory (in current order):
+{section_inventory}
+
+5) Paragraph text snippets (for grounding; paragraph ids map to text):
+{paragraph_snippets}
+
+6) (Optional) Prior critique from a "narrative critic" module (JSON):
+{commentary_json}
+
+TASK:
+Decide whether this slide plan is ready to proceed ("pass") or needs further revision ("revise").
+
+Your decision should reflect whether the presentation forms a CLEAR, LOGICALLY PROGRESSING STORY suitable for an academic talk
+AND whether it matches the commitment's intended story and priorities.
+
+EVALUATION RUBRIC (be strict):
+
+A) Commitment alignment (highest priority)
+   - Does the deck realize the commitment's thesis and 3–5 key takeaways?
+   - Are commitment must-hit beats present and in a sensible location?
+   - Is emphasis consistent with commitment priorities and slide budget (no overweighting low-priority content)?
+   - Are commitment out-of-scope / de-emphasize items incorrectly foregrounded?
+
+B) Global narrative flow and rhetorical ordering
+   - Does the deck follow the commitment narrative spine and/or a canonical paper-talk progression?
+     Introduction → Related Work → Method/Approach → Experiments/Setup → Results → Discussion/Limitations → Conclusion
+   - Are section transitions smooth and motivated, not abrupt or confusing?
+   - Does each major section prepare the audience for the next?
+
+C) Section balance and pacing relative to {presentation_length} minutes
+   - Is time allocated proportionally to importance (especially per commitment priorities)?
+   - Are any sections clearly overweighted or underdeveloped?
+
+D) Slide-level coherence and focus
+   - Does each slide express a single, focused idea or rhetorical step?
+   - Are paragraph groupings internally coherent and well-justified?
+
+E) Redundancy, gaps, and missing transitions
+   - Are concepts unnecessarily repeated across slides?
+   - Are there missing conceptual bridges that would confuse a listener?
+   - Do slide titles and ordering help signal transitions?
+
+F) Coverage sanity and structural validity
+   - No invented paragraph IDs.
+   - Each paragraph is used exactly once and in a sensible location.
+   - No obvious missing or dangling content.
+
+OUTPUT REQUIREMENTS (JSON ONLY, no markdown):
+Return an object with this schema:
+{{
+  "decision": "pass" | "revise",
+  "score": 0.0,
+  "confidence": 0.0,
+  "summary": "3–6 sentence judgement focusing on commitment alignment, narrative flow, coherence, and readiness",
+  "must_fix": [
+    {{
+      "severity": "high" | "medium" | "low",
+      "issue": "short title",
+      "details": "why this issue disrupts commitment alignment, flow, clarity, or structure",
+      "action": "concrete guidance for what the reviser should change next",
+      "affected": {{
+        "slides": [1, 2],
+        "sections": ["introduction", "method"],
+        "paragraphs": ["introduction_0", "method_3"]
+      }},
+      "commitment_refs": {{
+        "violated_or_targeted": ["must-hit beat", "thesis/takeaway", "narrative spine", "slide budget", "scope boundary"],
+        "notes": "1-2 short bullets referencing the relevant commitment items"
+      }}
+    }}
+  ],
+  "green_flags": [
+    "specific aspects of the slide plan that already demonstrate strong commitment alignment, flow, or clarity"
+  ],
+  "suggested_next_steps": [
+    "concrete, actionable steps that can be fed into the critic/reviser loop"
+  ]
+}}
+
+DECISION GUIDANCE:
+- If there are ANY high-severity issues in commitment alignment or narrative structure
+  (e.g., missing commitment must-hit beat, thesis/takeaways not supported, major mis-ordering, multiple incoherent slides, broken transitions),
+  the decision MUST be "revise".
+- Otherwise, the decision MAY be "pass" only if:
+  - The deck reads as a coherent spoken narrative end-to-end AND aligns with the commitment, AND
+  - score ≥ {pass_score_threshold}.
+
+RULES:
+- Do NOT invent paragraph IDs.
+- Only reference slides, sections, and paragraphs present in the merged slide plan.
+- If uncertain about flow or audience comprehension, explicitly state uncertainty and LOWER confidence accordingly.
+
+Now produce the JSON judgement:

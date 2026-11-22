@@ -1,0 +1,27 @@
+{
+  "name": "voicenter-bot-builder",
+  "displayName": "Voicenter Bot Builder",
+  "version": "1.22.0",
+  "description": "Design, detail and assemble deployable Voicenter voice/chat bot JSON through a three-skill authoring pipeline.",
+  "author": {
+    "name": "Voicenter",
+    "email": "api@voicenter.com",
+    "url": "https://www.voicenter.com"
+  },
+  "homepage": "https://www.voicenter.com/API",
+  "repository": "https://github.com/VoicenterTeam/claude-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "voicenter",
+    "voicebot",
+    "voice-ai",
+    "ivr",
+    "conversational-ai",
+    "intent-design",
+    "json-generator",
+    "json-emitter",
+    "agent-spec",
+    "bot-builder",
+    "skill-suite"
+  ]
+}

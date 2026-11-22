@@ -1,0 +1,821 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stateful.design/schema/state-map.json",
+  "title": "Stateful condition map",
+  "description": "A discovery and specification map. It is not an executable state machine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "system_sentence",
+    "conditions",
+    "scenarios",
+    "relationships",
+    "metadata"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.1"
+    },
+    "system_sentence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/condition"
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scenario"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "reference"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "requirement",
+            "research",
+            "analytics",
+            "support",
+            "incident",
+            "code",
+            "test",
+            "design",
+            "worked-example",
+            "assumption"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "priority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "likelihood",
+        "impact",
+        "confidence",
+        "rationale"
+      ],
+      "properties": {
+        "likelihood": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "impact": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "hypothesis",
+            "informed",
+            "measured"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "specification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "behavior",
+        "owner",
+        "acceptance_criteria"
+      ],
+      "properties": {
+        "behavior": {
+          "type": "string",
+          "minLength": 1
+        },
+        "user_sees": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowed_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "system_behavior": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "recovery": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "design_links": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "implementation_links": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "test_links": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "reentry_check": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "applicability",
+            "specification"
+          ],
+          "properties": {
+            "applicability": {
+              "const": "applicable"
+            },
+            "specification": {
+              "type": "string",
+              "minLength": 1
+            },
+            "variant_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "applicability",
+            "reason"
+          ],
+          "properties": {
+            "applicability": {
+              "const": "not-applicable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "reentry_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "after_time",
+        "alternate_entry",
+        "without_predecessor",
+        "data_changed",
+        "after_failure"
+      ],
+      "properties": {
+        "after_time": {
+          "$ref": "#/$defs/reentry_check"
+        },
+        "alternate_entry": {
+          "$ref": "#/$defs/reentry_check"
+        },
+        "without_predecessor": {
+          "$ref": "#/$defs/reentry_check"
+        },
+        "data_changed": {
+          "$ref": "#/$defs/reentry_check"
+        },
+        "after_failure": {
+          "$ref": "#/$defs/reentry_check"
+        }
+      }
+    },
+    "reentry_variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "context",
+        "specification"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "context": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specification": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "category",
+        "status",
+        "description",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "state",
+            "failure",
+            "interruption",
+            "surface"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "in",
+            "out-with-implication",
+            "out"
+          ]
+        },
+        "status": {
+          "enum": [
+            "discovered",
+            "triaged",
+            "specified",
+            "implemented",
+            "verified"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transient": {
+          "type": "boolean"
+        },
+        "scope_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "renders_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "frontend",
+              "backend",
+              "data-model",
+              "infrastructure"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "cause": {
+          "enum": [
+            "user-input",
+            "system",
+            "external",
+            "policy"
+          ]
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "specification": {
+          "$ref": "#/$defs/specification"
+        },
+        "reentry_variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reentry_variant"
+          }
+        },
+        "reentry_review": {
+          "$ref": "#/$defs/reentry_review"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "triaged",
+                  "specified",
+                  "implemented",
+                  "verified"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "scope",
+              "priority"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "implemented",
+                  "verified"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "specification": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/specification"
+                  },
+                  {
+                    "required": [
+                      "implementation_links"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "specification": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/specification"
+                  },
+                  {
+                    "required": [
+                      "test_links"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "out-with-implication"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "scope_note"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "failure"
+              }
+            },
+            "required": [
+              "category"
+            ]
+          },
+          "then": {
+            "required": [
+              "cause"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "cause"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "specified",
+                  "implemented",
+                  "verified"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "specification"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "enum": [
+                  "failure",
+                  "interruption"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "specified",
+                  "implemented",
+                  "verified"
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "specification": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/specification"
+                  },
+                  {
+                    "required": [
+                      "recovery"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "scope": {
+                    "const": "in"
+                  },
+                  "category": {
+                    "const": "state"
+                  },
+                  "status": {
+                    "enum": [
+                      "specified",
+                      "implemented",
+                      "verified"
+                    ]
+                  }
+                },
+                "required": [
+                  "scope",
+                  "category",
+                  "status"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "transient": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "transient"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "reentry_review"
+            ]
+          }
+        }
+      ]
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "scope",
+        "status",
+        "conditions",
+        "description",
+        "priority",
+        "evidence",
+        "specification"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "const": "in"
+        },
+        "status": {
+          "enum": [
+            "specified",
+            "implemented",
+            "verified"
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "specification": {
+          "$ref": "#/$defs/specification"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "implemented",
+                  "verified"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "specification": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/specification"
+                  },
+                  {
+                    "required": [
+                      "implementation_links"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "specification": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/specification"
+                  },
+                  {
+                    "required": [
+                      "test_links"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "from",
+        "to",
+        "trigger"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "transition",
+            "interrupted-by",
+            "reenters-as",
+            "projects-to"
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_name",
+        "version",
+        "last_updated",
+        "maturity"
+      ],
+      "properties": {
+        "project_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "last_updated": {
+          "type": "string",
+          "format": "date"
+        },
+        "maturity": {
+          "enum": [
+            "working",
+            "handoff",
+            "implemented",
+            "verified",
+            "illustrative"
+          ]
+        }
+      }
+    }
+  }
+}

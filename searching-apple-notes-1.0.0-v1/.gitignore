@@ -1,0 +1,67 @@
+# 向量数据库（体积大，可重新生成）
+chroma_db/
+
+# 笔记数据库（包含敏感信息，不提交到 Git）
+*.db
+notes.db
+
+# 归档文件（旧版本、废弃代码）
+archive/
+
+# 同步时间戳
+.last_sync
+
+# Python缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# 虚拟环境
+venv/
+env/
+ENV/
+
+# IDE配置
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# 日志文件和目录
+*.log
+logs/
+
+# Cloudflare Workers
+cloudflare-worker/node_modules/
+cloudflare-worker/.wrangler/
+cloudflare-worker/dist/
+
+# 临时文件
+*.tmp
+*.bak
+
+# Cloudflare Tunnel URL (changes on each restart)
+.tunnel_url
+.last_tunnel_url
+
+# launchd automation state files
+.automation_status
+
+# Poke AI status snapshots (not for public repo)
+POKE_AI_STATUS.md
+
+# Root-level test runners that belong in archive
+/test_poke_integration.sh
+.nightcrawl/
+.claude/workflow.md
+.claude/settings.local.json
+.claude/tasks/
+
+# Codex workflow state (session/task runtime, not project source)
+.codex/runtime/

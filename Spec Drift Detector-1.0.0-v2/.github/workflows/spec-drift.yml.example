@@ -1,0 +1,152 @@
+# spec-drift CI gate (example, INERT by default).
+#
+# This file ends in `.example` on purpose: GitHub Actions only runs files named
+# `*.yml` / `*.yaml`, so as committed this workflow NEVER runs -- not on this
+# plugin's own repository and not on yours. To enable it, copy it into a real
+# workflow file in YOUR project:
+#
+#   cp .github/workflows/spec-drift.yml.example .github/workflows/spec-drift.yml
+#
+# Then add an ANTHROPIC_API_KEY secret. See docs/ci-integration.md for full setup,
+# required permissions, model auth, and the fork-PR security note.
+#
+# What it does: on each pull request it runs `/spec-drift:report --base <PR base>`
+# in headless Claude Code, posts the drift report as a PR comment, and FAILS the
+# check ONLY when there are MISSING or silent-fail items. `changed` and
+# `hardcode-debt` items are reported in the comment but never block the merge.
+#
+# Security posture: this gate inherits the plugin's static-by-default posture. It
+# does NOT pass `--verify-runtime`, so no project code is executed. Bash is
+# restricted to git plumbing only (`Bash(git:*)`); no shell is ever built from
+# file or request contents. It uses `pull_request` (not `pull_request_target`),
+# so pull requests from forks run without repository secrets and the gate is
+# simply skipped for them -- untrusted code never sees the API key.
+
+name: spec-drift
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  spec-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history so the PR base commit is present locally for `--base`.
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run spec-drift report
+        id: drift
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # PR base commit sha (40-char hex, GitHub-controlled). It IS referenced
+          # inside the -p prompt below, but it is not attacker-injectable: it is
+          # passed via this env var (avoiding shell-expansion surprises) and is
+          # re-validated hex-only by the drift-detection skill before any git
+          # plumbing uses it, so prompt/command injection via the ref is not
+          # possible.
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+
+          if [ ! -f SPEC_CHECKLIST.md ]; then
+            echo "No SPEC_CHECKLIST.md found; nothing to audit. Skipping gate."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skipped=false" >> "$GITHUB_OUTPUT"
+
+          # Structured output schema: per-classification counts plus the full
+          # report markdown. The gate decision is driven by these integer counts,
+          # not by fragile text parsing of the report.
+          SCHEMA='{
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["missing","silent_fail","changed","hardcode_debt","done","report_markdown"],
+            "properties": {
+              "missing":        {"type":"integer","minimum":0},
+              "silent_fail":    {"type":"integer","minimum":0},
+              "changed":        {"type":"integer","minimum":0},
+              "hardcode_debt":  {"type":"integer","minimum":0},
+              "done":           {"type":"integer","minimum":0},
+              "report_markdown":{"type":"string"}
+            }
+          }'
+
+          # Static analysis only. Bash is restricted to git plumbing so no
+          # arbitrary shell can run; the report command needs Read/Grep/Glob to
+          # scan and Edit/Write to update SPEC_CHECKLIST.md (changes are not
+          # committed in CI). No --verify-runtime: project code is never executed.
+          claude -p "/spec-drift:report --base $BASE_SHA" \
+            --allowedTools "Read,Grep,Glob,Bash(git:*),Edit,Write" \
+            --append-system-prompt "After producing the drift report, populate the structured output: set missing, silent_fail, changed, hardcode_debt, and done to the number of items in each classification group, and set report_markdown to the full drift report text." \
+            --output-format json \
+            --json-schema "$SCHEMA" \
+            > result.json
+
+          # Extract the structured payload. If it is missing, fail loudly rather
+          # than silently passing the gate.
+          jq -e '.structured_output' result.json > drift.json
+
+          jq -r '.report_markdown' drift.json > drift-comment.md
+
+          missing=$(jq '.missing // 0' drift.json)
+          silent=$(jq '.silent_fail // 0' drift.json)
+          changed=$(jq '.changed // 0' drift.json)
+          hardcode=$(jq '.hardcode_debt // 0' drift.json)
+          {
+            echo "missing=$missing"
+            echo "silent_fail=$silent"
+            echo "changed=$changed"
+            echo "hardcode_debt=$hardcode"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Post drift report as PR comment
+        if: always() && steps.drift.outputs.skipped == 'false' && hashFiles('drift-comment.md') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- spec-drift-report -->';
+            const body = marker + '\n' + fs.readFileSync('drift-comment.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+      - name: Enforce drift gate
+        if: steps.drift.outputs.skipped == 'false'
+        run: |
+          set -euo pipefail
+          missing=$(jq '.missing // 0' drift.json)
+          silent=$(jq '.silent_fail // 0' drift.json)
+          # Defense in depth: counts must be plain non-negative integers.
+          case "${missing}${silent}" in
+            ""|*[!0-9]*) echo "Invalid drift counts; failing."; exit 1 ;;
+          esac
+          if [ "$missing" -gt 0 ] || [ "$silent" -gt 0 ]; then
+            echo "Spec drift gate FAILED: ${missing} missing, ${silent} silent-fail item(s)."
+            echo "changed and hardcode-debt items (if any) are reported in the PR comment but do not block."
+            exit 1
+          fi
+          echo "Spec drift gate passed: no missing or silent-fail items."

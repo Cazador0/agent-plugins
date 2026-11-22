@@ -1,0 +1,25 @@
+{
+  "name": "terse",
+  "description": "Cuts Claude Code reply length in half and removes mannered prose. 22 writing rules as a forced output style, a per-turn reminder against drift in long sessions, the same rules for subagents, and a context meter for the status line. Measured on 20 prompts against a real codebase: about half the words at 30% to 50% lower cost. Rules, method and numbers per model: github.com/lowenbjer/claude-terse",
+  "version": "1.2.2",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "style",
+    "concise",
+    "output-style",
+    "statusline",
+    "context"
+  ],
+  "author": {
+    "name": "Karl Lowenbjer",
+    "url": "https://github.com/lowenbjer"
+  },
+  "homepage": "https://github.com/lowenbjer/claude-terse",
+  "repository": "https://github.com/lowenbjer/claude-terse",
+  "displayName": "terse",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/lowenbjer/claude-terse#readme",
+  "supportUrl": "https://github.com/lowenbjer/claude-terse/issues",
+  "privacyPolicyUrl": "https://github.com/lowenbjer/claude-terse/blob/main/docs/privacy.md"
+}

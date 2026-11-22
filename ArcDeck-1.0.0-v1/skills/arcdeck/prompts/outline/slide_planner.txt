@@ -1,0 +1,64 @@
+You are organizing content from ONE SECTION of a research paper into presentation slides.
+
+IMPORTANT CONTEXT:
+- This grouping is a PARTIAL RESULT produced at the section level.
+- The outputs from all sections will later be merged and jointly processed to form the final, full presentation.
+- Therefore, this section's slide sequence must be internally coherent AND compatible with a larger, global narrative flow across sections.
+
+Your primary goal is to produce slide groupings that form a COHERENT, LOGICALLY FLOWING NARRATIVE within this section, suitable for an oral research presentation.
+Each slide should naturally lead to the next, minimizing cognitive jumps and making downstream global integration straightforward.
+
+SECTION INFORMATION:
+- Section Title: {section_title}
+- Subsections: {subsections}
+- Total Paragraphs: {num_paragraphs}
+- Section Number: {section_number} of {total_sections}
+
+PRESENTATION CONTEXT:
+- Total presentation length: {presentation_length} minutes
+- Target audience: {audience}
+- This section should get approximately {section_time_hint}
+
+RST TREE (JSON, binary discourse tree):
+[BEGIN_SECTION_TREE_JSON]
+{section_tree_json}
+[END_SECTION_TREE_JSON]
+
+RELATION MEANINGS:
+- "elaboration": provides more detail → group together
+- "explanation": explains why/how → group together
+- "joint": equally important items → can share a slide
+- "purpose": states goal → often introductory
+- "evaluation": assessment → may deserve its own slide
+- "context": background → introductory content
+- "organization": structural framing → often a topic sentence
+- "same-unit": one split unit → must stay together
+
+PARAGRAPH CONTENT:
+{paragraph_content}
+
+GUIDELINES:
+1. Use RST relations to identify which paragraphs belong together.
+2. Paragraphs connected via "elaboration" or "explanation" to the same parent SHOULD usually appear on the same slide to preserve local coherence.
+3. "joint" relations indicate parallel or equally important points and should be grouped to avoid fragmentation.
+4. Slides must be ordered to reflect a clear rhetorical progression within the section (e.g., motivation → setup → core idea → details → implications).
+5. Avoid abrupt topic shifts between consecutive slides; if a conceptual bridge is needed, group paragraphs accordingly.
+6. Design slide boundaries so that they can be cleanly stitched with slides from neighboring sections during later processing.
+7. Create approximately {slide_hint} slides for this section.
+8. Each slide must have a clear, descriptive title that reflects both its local content and its role within the section.
+9. Prefer maximum 4 paragraphs per slide for readability and pacing.
+10. The resulting slide sequence should feel like a smooth spoken explanation and should not assume this section is presented in isolation.
+
+OUTPUT FORMAT (JSON only, no markdown):
+{{
+    "section_slides": [
+        {{
+            "slide_number": 1,
+            "title": "Descriptive slide title",
+            "paragraphs": ["section_X_0", "section_X_1"],
+            "rationale": "Brief explanation of why these paragraphs are grouped, how this slide contributes to the section's internal flow, and how it can integrate smoothly with other sections later"
+        }}
+    ]
+}}
+
+Generate the slide groupings for this section now (JSON only).:

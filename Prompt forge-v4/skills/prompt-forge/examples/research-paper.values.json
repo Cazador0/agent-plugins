@@ -1,0 +1,1 @@
+{"QUESTION": "Should the support triage agent run every 15 minutes or hourly?", "AUDIENCE": "Support engineering leads", "DECISION": "schedule for the triage agent", "DATE": "2026-10-27", "SCOPE_LIMIT": "last 90 days of Tier 1 tickets; no other queues"}

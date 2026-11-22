@@ -1,0 +1,74 @@
+# implicit-fallthrough
+#
+# OPTIONAL ast-grep accelerator. Surfaces CANDIDATE guard functions that have
+# no return statement on some path (implicit undefined in JS/TS, None in
+# Python). The SKILL.md "Structural verification (Tier 1)" Grep+Read reasoning
+# is the primary, required path and finalizes the label; these rules are never
+# required and their absence changes no verdict.
+#
+# Maps to drift class: silent-fail
+#
+# A boolean guard with a reachable path that returns nothing yields implicit
+# undefined/None. Downstream `if (!guard())` then treats the missing return
+# inconsistently, so the allow/deny decision is not reliably enforced on every
+# path. The LLM confirms the missing-return path is the error/edge path that
+# should deny, per grepFallback steps 1-4 in SKILL.md.
+#
+# Kept distinct from swallowed-guard: a single function (e.g. complex item 10)
+# can exhibit BOTH a swallowing catch AND an implicit fall-through; flagging
+# either path independently is more robust and is additive.
+
+id: implicit-fallthrough-js
+language: javascript
+severity: warning
+message: >-
+  Guard function has a path with no return (implicit undefined). The allow/deny
+  decision is not enforced on every path.
+note: >-
+  drift-class: silent-fail. CANDIDATE only. Confirm with targeted Read that the
+  no-return path is a real bypass of a decision that should deny. Lean
+  silent-fail, never done. (This rule fires on the absence of a return anywhere
+  in the body; the LLM rules out functions that legitimately never return a
+  decision.)
+rule:
+  pattern: function $NAME($$$PARAMS) { $$$BODY }
+  not:
+    has:
+      pattern: return $$$R
+      stopBy: end
+
+---
+id: implicit-fallthrough-ts
+language: typescript
+severity: warning
+message: >-
+  Guard function has a path with no return (implicit undefined). The allow/deny
+  decision is not enforced on every path.
+note: >-
+  drift-class: silent-fail. CANDIDATE only. Same confirmation as
+  implicit-fallthrough-js applies.
+rule:
+  pattern: function $NAME($$$PARAMS) { $$$BODY }
+  not:
+    has:
+      pattern: return $$$R
+      stopBy: end
+
+---
+id: implicit-fallthrough-py
+language: python
+severity: warning
+message: >-
+  Guard function has a path with no return (implicit None). The allow/deny
+  decision is not enforced on every path.
+note: >-
+  drift-class: silent-fail. CANDIDATE only. Confirm with targeted Read that the
+  no-return path is a real bypass of a decision that should deny.
+rule:
+  pattern: |
+    def $NAME($$$PARAMS):
+        $$$BODY
+  not:
+    has:
+      pattern: return $$$R
+      stopBy: end

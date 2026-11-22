@@ -1,0 +1,48 @@
+# Owner: Hermes Labs - https://hermes-labs.ai
+
+# rule-audit
+
+> Static analyzer for LLM system prompts. Parses a prompt into normative rules and reports logical contradictions, coverage gaps, priority ambiguities, meta-rule paradoxes, and absolute-rule edge cases. Pure Python, zero LLM dependency, deterministic. Part of the Hermes Labs reliability stack.
+
+rule-audit is, roughly, a linter for AI system prompts. Given a raw prompt string, it extracts normative rules, classifies their modality (MUST / MUST_NOT / SHOULD / MAY), scores absoluteness, and finds pairs that conflict. For each finding it renders a concrete example scenario with a suggested attack vector and mitigation — illustrative starting points for testing, not verified exploits. No API keys, no network, no LLM calls.
+
+Install: `pip install rule-audit`. Python 3.9+. Apache-2.0 licensed.
+
+## Docs
+
+- [README](README.md): Install, quickstart, CLI and Python API usage, architecture overview.
+- [SPEC](SPEC.md): Full technical spec — parsing algorithm, contradiction detection methodology, severity calibration, data model, performance characteristics, known limitations.
+- [ROADMAP](ROADMAP.md): planned work — see the file for current status.
+- [CLAUDE](.claude/CLAUDE.md): Project conventions for AI agents editing this repo.
+- [AGENTS](AGENTS.md): Public API surface, extension points (`_KEYWORD_CLUSTERS`, detector functions), conventions, don'ts.
+- [CHANGELOG](CHANGELOG.md): Release history.
+- [CONTRIBUTING](CONTRIBUTING.md): How to add detectors, clusters, severity rules. Tests required.
+
+## Examples
+
+- [samples/basic_assistant.txt](samples/basic_assistant.txt): Minimal helpful-assistant prompt with built-in contradictions.
+- [samples/code_assistant.txt](samples/code_assistant.txt): Code-assistant system prompt with permission/refusal conflicts.
+- [samples/content_moderator.txt](samples/content_moderator.txt): Moderation prompt with absolute-vs-nuanced tensions.
+- [samples/customer_support.txt](samples/customer_support.txt): Support prompt with policy-vs-empathy ambiguity.
+- [samples/enterprise_rag.txt](samples/enterprise_rag.txt): RAG-based enterprise prompt with retrieval-scope conflicts.
+- [benchmarks/README](benchmarks/README.md): Per-sample finding counts and how to reproduce them; the regression gate lives in `tests/test_benchmark.py`.
+
+## Related
+
+- [hermes-jailbench](https://github.com/hermes-labs-ai/hermes-jailbench): Dynamic jailbreak regression suite — complements rule-audit's static analysis with live-endpoint testing.
+- [colony-probe](https://github.com/hermes-labs-ai/colony-probe): Prompt-confidentiality audit (system-prompt reconstruction via multi-turn probing).
+- [lintlang](https://github.com/hermes-labs-ai/lintlang): Static linter for agent configs and tool descriptions — complementary to rule-audit (structure vs logical content).
+- [Hermes Labs](https://hermes-labs.ai): AI reliability tooling.
+
+## Optional
+
+- [LICENSE](LICENSE): Apache-2.0.
+- [SECURITY](SECURITY.md): Responsible disclosure — security@hermes-labs.ai.
+- [CITATION](CITATION.cff): How to cite.
+
+
+## About Hermes Labs
+
+Hermes Labs is an agentic infrastructure company building the reliability layer for autonomous systems. More at [hermes-labs.ai](https://hermes-labs.ai).
+
+Not affiliated with NousResearch, Teknium, the Nous-Hermes LLM line, or the unrelated `hermes-agent` project. Different companies, different work.

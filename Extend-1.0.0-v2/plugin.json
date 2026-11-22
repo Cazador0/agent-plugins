@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "extend",
+  "description": "Document processing for agents: parse, extract, classify, and split PDFs, images, Office docs, spreadsheets, and emails, plus PDF form filling. Bundles the hosted Extend MCP server and the extend-api and extend-cli skills.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Extend",
+    "url": "https://extend.ai"
+  },
+  "homepage": "https://docs.extend.ai/mcp",
+  "repository": "https://github.com/extend-hq/extend-agent-plugin",
+  "license": "MIT",
+  "keywords": ["documents", "pdf", "ocr", "extraction", "parsing", "classification", "document-ai", "mcp"]
+}

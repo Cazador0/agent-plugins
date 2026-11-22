@@ -1,0 +1,9 @@
+{
+  "name": "arn-spark",
+  "repository": "https://github.com/AppsVortex/arness",
+  "author": {
+    "name": "Fryderyk Benigni",
+    "url": "https://github.com/fredcallagan"
+  },
+  "description": "Greenfield exploration for Claude Code — discovery, personas, use cases, architecture vision, naming, scaffolding, visual sketches, prototype validation. 19 skills, 13 agents."
+}

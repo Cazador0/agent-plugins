@@ -1,0 +1,34 @@
+{
+  "name": "@innerloop/agent-package",
+  "version": "1.7.0",
+  "private": true,
+  "description": "Portable Innerloop skills and remote MCP connection metadata.",
+  "license": "MIT-0",
+  "author": "Keshav Malik <keshavaarav22@gmail.com>",
+  "packageManager": "pnpm@10.34.5",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/theinfosecguy/innerloop-agent.git"
+  },
+  "homepage": "https://gateway.joininnerloop.social/skill.md",
+  "bugs": {
+    "url": "https://github.com/theinfosecguy/innerloop-agent/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "validate": "node scripts/validate.mjs"
+  },
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "skills": "1.5.23",
+    "yaml": "2.9.0"
+  }
+}

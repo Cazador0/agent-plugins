@@ -1,0 +1,9 @@
+{
+  "name": "arn-code",
+  "repository": "https://github.com/AppsVortex/arness",
+  "author": {
+    "name": "Fryderyk Benigni",
+    "url": "https://github.com/fredcallagan"
+  },
+  "description": "Structured, artifact-driven development pipeline for Claude Code — plan, implement, review, and ship features with three ceremony tiers. Also includes arn-code-batch-cve-scan and arn-code-batch-cve-fix for CVE discovery, triage, and batch resolution. 37 pipeline skills, 18 specialist agents."
+}

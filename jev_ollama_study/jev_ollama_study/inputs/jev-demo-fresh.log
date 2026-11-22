@@ -1,0 +1,12 @@
+{
+  "demo_only": true,
+  "provider_calls": 0,
+  "unconfirmed_outcomes_blocked": true,
+  "actual_broken_code_rejected": true,
+  "implementation_checks_passed": true,
+  "independent_review_checks_passed": true,
+  "engineering_complete": true,
+  "handoff_packet_bytes": 7138,
+  "outcome_achievement": "not_evaluated",
+  "audit_chain_consistent": true
+}

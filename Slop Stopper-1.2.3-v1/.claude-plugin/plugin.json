@@ -1,0 +1,26 @@
+{
+  "name": "slop-stopper",
+  "displayName": "Slop Stopper",
+  "version": "1.2.3",
+  "description": "Stop sounding like everyone else on the internet. We deserve better. Slop Stopper is a final review for anything you publish or send: it removes AI tells and formulaic writing, improves structure and headings, tightens the draft for its real reader, and checks facts, numbers and links. Works on LinkedIn posts, emails, blogs, webpages, reports and proposals. Never invents.",
+  "author": {
+    "name": "Caroline Cadwell"
+  },
+  "homepage": "https://github.com/killclickie/happyinternet",
+  "repository": "https://github.com/killclickie/happyinternet",
+  "license": "LicenseRef-MIT-Commons-Clause",
+  "keywords": [
+    "writing",
+    "editing",
+    "review",
+    "linkedin",
+    "ai-tells",
+    "style",
+    "copyediting",
+    "proofreading"
+  ],
+  "documentationUrl": "https://github.com/killclickie/happyinternet#readme",
+  "supportUrl": "https://github.com/killclickie/happyinternet/issues",
+  "privacyPolicyUrl": "https://github.com/killclickie/happyinternet/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/killclickie/happyinternet/blob/main/LICENSE"
+}

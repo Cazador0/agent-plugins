@@ -1,0 +1,18 @@
+{
+  "name": "semilattice",
+  "owner": {
+    "name": "Semilattice",
+    "email": "support@semilattice.ai",
+    "url": "https://semilattice.ai"
+  },
+  "metadata": {
+    "description": "Semilattice plugins for Claude"
+  },
+  "plugins": [
+    {
+      "name": "semilattice",
+      "source": "./",
+      "description": "Simulate how users respond to product changes, concepts and decisions."
+    }
+  ]
+}

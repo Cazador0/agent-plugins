@@ -1,0 +1,30 @@
+{
+  "name": "fppfurtado-pragmatic-dev-toolkit",
+  "metadata": {
+    "description": "Curated marketplace for Fernando Furtado's Claude Code plugins — flat & pragmatic dev workflow tooling."
+  },
+  "owner": {
+    "name": "Fernando Furtado",
+    "email": "fppfurtado@outlook.com"
+  },
+  "plugins": [
+    {
+      "name": "pragmatic-dev-toolkit",
+      "description": "Workflow skills for alignment, execution and diagnosis; YAGNI/QA/security/doc/design reviewers; stack-aware test scaffolder (Python today); self-gated hooks; configurable path contract via CLAUDE.md. For flat & pragmatic projects.",
+      "author": {
+        "name": "Fernando Furtado",
+        "email": "fppfurtado@outlook.com",
+        "url": "https://github.com/fppfurtado"
+      },
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "fppfurtado/pragmatic-dev-toolkit",
+        "ref": "main"
+      },
+      "homepage": "https://github.com/fppfurtado/pragmatic-dev-toolkit",
+      "version": "3.19.0",
+      "tags": ["workflow", "yagni", "adr", "decision-records", "planning", "code-review", "doc-review", "design-review", "debugging", "worktree", "self-gated-hooks"]
+    }
+  ]
+}

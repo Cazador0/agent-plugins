@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "objective": "",
+  "repository": "",
+  "worktree": "",
+  "snapshot_id": "",
+  "spec": {"revision": "", "feature": "", "requirement_ids": [], "task_ids": []},
+  "ownership": {"lead": "", "pse": "", "independent_reviewer": ""},
+  "runtime": {"control": "discover-configured-runtime", "execution": "discover-configured-runtime", "adapter_verified": false},
+  "work_ledger": {"provider": "discover-configured-SCM", "issue_or_work_item": "", "current_state": "", "next_transition": "", "read_back_evidence": ""},
+  "patch": {"base_commit": "", "head_commit": "", "branch": "", "pull_request": ""},
+  "constraints": [],
+  "exceptions": [],
+  "dependencies": [],
+  "source_evidence": [],
+  "checks_executed": [],
+  "checks_not_run": [],
+  "review_findings": [],
+  "unanswered_questions": [],
+  "learning_disposition": "defer",
+  "merge_gate_result": "not_run",
+  "next_action": ""
+}

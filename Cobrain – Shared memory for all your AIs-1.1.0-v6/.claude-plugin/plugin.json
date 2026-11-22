@@ -1,0 +1,25 @@
+{
+  "name": "cobrain",
+  "displayName": "Cobrain – Shared memory for all your AIs",
+  "version": "1.1.0",
+  "description": "One memory for all your AIs: a persistent Markdown brain that Claude reads and writes through MCP.",
+  "author": {
+    "name": "Cobrain",
+    "email": "hi@cobrain.space",
+    "url": "https://cobrain.space"
+  },
+  "homepage": "https://cobrain.space",
+  "repository": "https://github.com/Overpress-Media/cobrain-plugin",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://cobrain.space/privacy",
+  "termsOfServiceUrl": "https://cobrain.space/terms",
+  "supportUrl": "https://cobrain.space/contact",
+  "documentationUrl": "https://cobrain.space/guides",
+  "keywords": [
+    "memory",
+    "notes",
+    "markdown",
+    "mcp",
+    "knowledge-base"
+  ]
+}

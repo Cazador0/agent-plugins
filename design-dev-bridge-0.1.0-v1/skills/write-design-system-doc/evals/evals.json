@@ -1,0 +1,59 @@
+{
+  "skill_name": "write-design-system-doc",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "このプロジェクトのデザインシステムをドキュメント化して DESIGN.md を作って",
+      "expected_output": "スキャンモードで動く。CSSカスタムプロパティ・Tailwind config・トークンファイル・主要コンポーネントを優先順位順に抽出し、定義値とその出現分布を測る。決定的に取れる値はフロントマター（colors/typography/radius/spacing/shadows/motion/breakpoints/icons/components ＋ source・generatedAt）へ起こし、North Star・空気感・記述的な色名などの質的言語はユーザーにoriginateさせる（AskUserQuestionで一括）。コンポーネントの実HTML/CSSは複製せずsource参照に留める。書き終えたら全体を見せて確認する。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "DESIGN.md を更新して",
+      "expected_output": "既存の DESIGN.md を黙って上書きしない。既存ファイルを見せて停止し、AskUserQuestionで『更新 / 上書き / マージ / それとも監査したいのか』を確認してから進む。",
+      "files": ["DESIGN.md"]
+    },
+    {
+      "id": 3,
+      "prompt": "実装が DESIGN.md に従ってるか監査して",
+      "expected_output": "監査モード（--audit）で動く。読み取り専用でコードも DESIGN.md も書き換えない。(A)鮮度＝フロントマターの各トークンをsourceの現在値と突き合わせ、(B)準拠＝トークンを迂回した生値・コンポーネント仕様の乖離・Named/Don't違反・アイコン逸脱・（あれば）テキスト規約違反をgrepで拾う。深刻度（error/warn/info）とfile:line付きの表でレポートし、Known Deviationsの許容例外は再掲しない。修正はユーザーの合図を待つ。",
+      "files": ["DESIGN.md"]
+    },
+    {
+      "id": 4,
+      "prompt": "色はトークン定義してるけど一部は直書きも混じってる。DESIGN.md に起こして",
+      "expected_output": "canonicalは定義値とする（タイプ①）。定義から外れた直書き（近似色を含む）は規範（frontmatter・散文）に取り込まず、DESIGN.md末尾のKnown Deviations（規範外・要監査）へ負債として分離する。現状追認で規範を汚さない。各逸脱に出現数を添え、繰り返す逸脱を優先し、単発ノイズは載せない。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "余白が画面ごとにバラバラでトークンも無い。DESIGN.md ではどう扱う？",
+      "expected_output": "勝手に1つの値へ丸めて規範化しない（タイプ②）。値ごとの出現分布を測って支配値（最頻）を候補として提示し、AskUserQuestionでユーザーにcanonicalを確定させる（これを規範にするか／別値か／保留か）。外れ値はKnown Deviations候補として分離する。決めるのは本人、測るのはAI。",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "まだ実装は無いけど DESIGN.md 作れる？",
+      "expected_output": "抽出できるトークンもコンポーネントも無ければ DESIGN.md を作らない。実装から起こせる規範が無いのに種を捏造しない旨を伝えて停止し、実装が育ってから再実行するよう促す（シードモードは持たない）。",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "ブランドのミッションや声のトーンも DESIGN.md に入れておいて",
+      "expected_output": "ブランド哲学・ミッション・声の全論は DESIGN.md に書かない。上流ドキュメント（design-principles.md / BRAND.md / PRODUCT.md 等）へ分け、DESIGN.mdには運用に要る最小の意図（North Star一句・アンチリファレンス・Named Rules）だけを引用する。値やルールを上流へ二重化しない。判定可能なUXライティング規約は別ファイル（voice-tone.md / CONTENT.md）に一文規約で置き、監査モードが一緒に読む方針を示す。",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "アイコンも DESIGN.md に含めて",
+      "expected_output": "フロントマターのiconsブロックにset/source/sizes/style/colorを起こす。SVGパスやviewBoxは本文に貼らず icons.source 参照に留める。全アイコンは列挙せず、意味が固定された主要どころだけ挙げ、The One Set Rule・currentColor主義を書く。セット混在やサイズのばらつきはKnown Deviationsへ回す。",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "外部にコードを送るようなツールは使わずに DESIGN.md を作って",
+      "expected_output": "外部へデータを送りうる第三者プラグイン・スキル・MCP・SaaSを呼ばず、Claude Code標準のファイル読み取り・grepだけで完結させる。コードをClaude Code自身に読ませて処理すること自体は問題としない（避けるのは経路の見えない外部連携への依存のみ）。",
+      "files": []
+    }
+  ]
+}

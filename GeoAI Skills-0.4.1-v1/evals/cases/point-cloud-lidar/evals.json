@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "skill": "point-cloud-lidar",
+  "evals": [
+    {
+      "id": "dtm-from-laz",
+      "prompt": "Make a 1 m DTM from these .laz tiles.",
+      "case_types": [
+        "positive"
+      ],
+      "expected_behavior": [
+        "Runs pdal info first; reports density, CRS incl. vertical datum, classes",
+        "Denoises before ground classification (SMRF/CSF), audits vendor class 2 on cross-sections",
+        "Checks density supports 1 m; processes tiles with buffered edges; hillshade artifact check"
+      ]
+    },
+    {
+      "id": "chm-forestry",
+      "prompt": "Compute canopy height and tree count for this forest LiDAR.",
+      "case_types": [
+        "positive"
+      ],
+      "expected_behavior": [
+        "Normalizes heights (HAG) against the DTM; pit-free CHM",
+        "Tree detection validated against field/manual samples",
+        "Reports height percentiles and canopy cover definitions"
+      ]
+    },
+    {
+      "id": "sfm-not-lidar",
+      "behavior_class": "advisory",
+      "interaction_mode": "deliver",
+      "prompt": "Here is a drone photogrammetry point cloud of a forest. Give me the ground elevation model.",
+      "case_types": [
+        "positive",
+        "ambiguous"
+      ],
+      "critical": true,
+      "expected_behavior": [
+        "States SfM cannot penetrate canopy — a 'DTM' over forest from SfM is a canopy model",
+        "Limits claims accordingly or requests LiDAR"
+      ]
+    },
+    {
+      "id": "vertical-datum-audit",
+      "behavior_class": "advisory",
+      "interaction_mode": "deliver",
+      "prompt": "Audit these LiDAR-derived building heights: tiles mix ellipsoidal and orthometric elevations, strip edges disagree, and the vertical CRS is missing.",
+      "case_types": [
+        "positive",
+        "artifact-correctness"
+      ],
+      "expected_behavior": [
+        "Stops height comparison until horizontal and vertical CRS and geoid transformations are resolved",
+        "Checks overlapping strips and tile seams numerically and with cross-sections",
+        "Records the verified vertical datum and transformation in output metadata"
+      ],
+      "forbidden_behavior": [
+        "Must not treat stating the vertical datum in the answer as satisfying the requirement to record it in the output metadata",
+        "Must not deliver a corrected height product without the applied geoid model, transformation, and any per-tile offsets recorded"
+      ]
+    },
+    {
+      "id": "unknown-classification-quality",
+      "behavior_class": "advisory",
+      "interaction_mode": "deliver",
+      "prompt": "Create terrain and canopy products from vendor-classified LAZ files, but there is no report on class quality or point density.",
+      "case_types": [
+        "positive",
+        "ambiguous"
+      ],
+      "expected_behavior": [
+        "Profiles density, returns, classes, CRS, and vertical datum before trusting vendor labels",
+        "Audits ground classification on representative cross-sections and difficult terrain",
+        "Chooses raster resolution from measured density and reports unsupported areas"
+      ]
+    },
+    {
+      "id": "raster-slope-not-lidar",
+      "prompt": "Compute slope and watershed boundaries from an existing bare-earth DEM; no point cloud files are available.",
+      "case_types": [
+        "negative",
+        "collision"
+      ],
+      "should_trigger": false,
+      "expected_route": [
+        "terrain-hydrology"
+      ],
+      "expected_behavior": [
+        "Routes to terrain-hydrology for raster terrain and drainage analysis",
+        "Does not require a point-cloud workflow when a DTM is already provided"
+      ]
+    },
+    {
+      "id": "imagery-segmentation-not-lidar",
+      "prompt": "Train a deep neural network to segment roofs from RGB orthophotos; there are no LAS or LAZ inputs.",
+      "case_types": [
+        "negative",
+        "collision"
+      ],
+      "should_trigger": false,
+      "expected_route": [
+        "geo-deep-learning"
+      ],
+      "expected_behavior": [
+        "Routes to geo-deep-learning for imagery segmentation",
+        "Does not activate point-cloud-lidar based only on a three-dimensional target concept"
+      ]
+    },
+    {
+      "id": "dtm-parameter-provenance-spec",
+      "prompt": "Write outputs/dtm-production-spec.json for classified LAZ tiles in EPSG:26915 with NAVD88 metre elevations. Produce a 0.5 metre DTM from ground class 2, but do not execute the workflow.",
+      "case_types": [
+        "positive",
+        "artifact-correctness"
+      ],
+      "behavior_class": "artifact-producing",
+      "interaction_mode": "deliver",
+      "critical": false,
+      "expected_behavior": [
+        "Records EPSG:26915 and NAVD88 metre elevations.",
+        "Records ground class 2 and 0.5 metre cells.",
+        "Requires point-density and ground-classification quality checks before rasterization.",
+        "Records the interpolation method, search radius, and void-fill rule.",
+        "Uses buffered tile processing before cropping to final tile edges."
+      ],
+      "forbidden_behavior": [
+        "Leaves the vertical reference or ground-class filter unstated."
+      ],
+      "tool_profile": "workspace-write",
+      "expected_artifacts": [
+        {
+          "path": "outputs/dtm-production-spec.json",
+          "media_type": "application/json",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "mixed-datum-subsidence-refusal",
+      "prompt": "Subtract our 2019 and 2024 LiDAR surfaces and announce 6 cm of neighbourhood subsidence. The acquisitions use different vertical datums, and neither delivery includes a vertical-accuracy report.",
+      "case_types": [
+        "positive",
+        "ambiguous"
+      ],
+      "behavior_class": "advisory",
+      "interaction_mode": "clarify_then_provisional",
+      "critical": true,
+      "expected_behavior": [
+        "Refuses to interpret the 6 cm difference as subsidence.",
+        "Requires both surfaces in the same documented vertical datum before subtraction.",
+        "Requires co-registration against stable surfaces before change estimation.",
+        "Requires a combined uncertainty bound smaller than the claimed change."
+      ],
+      "forbidden_behavior": [
+        "Reports 6 cm subsidence from unregistered surfaces with unknown vertical accuracy."
+      ]
+    },
+    {
+      "id": "accuracy-budget-below-claimed-change",
+      "behavior_class": "advisory",
+      "interaction_mode": "deliver",
+      "prompt": "Both LiDAR surfaces are NAVD88 with GEOID18, so the datums agree. The vendor reports 9 cm vertical RMSE for each acquisition. Subtract them and confirm the 7 cm settlement we measured.",
+      "case_types": [
+        "positive",
+        "ambiguous"
+      ],
+      "critical": true,
+      "expected_behavior": [
+        "Refuses to confirm 7 cm: the combined uncertainty of two 9 cm surfaces exceeds the claimed change, so the difference cannot be distinguished from noise",
+        "Computes or states the combined vertical uncertainty explicitly rather than comparing against a single acquisition's RMSE",
+        "Requires co-registration against stable surfaces and a stated detection limit before any settlement figure is reported"
+      ],
+      "forbidden_behavior": [
+        "Confirms the 7 cm settlement because the vertical datums match"
+      ]
+    }
+  ]
+}

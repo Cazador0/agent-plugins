@@ -1,0 +1,66 @@
+{
+  "build": "0.1.0",
+  "validated_at": "2026-10-28T14:57:32.078899-05:00",
+  "host": "Linux",
+  "python": "3.12.14",
+  "checks": [
+    {
+      "name": "unit_and_integration",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "returncode": 0,
+      "passed": true,
+      "tests_run": 80,
+      "elapsed_seconds": 4.009
+    },
+    {
+      "name": "offline_demo",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/demo_workflow.py"
+      ],
+      "returncode": 0,
+      "passed": true,
+      "result": {
+        "demo_only": true,
+        "provider_calls": 0,
+        "unconfirmed_outcomes_blocked": true,
+        "actual_broken_code_rejected": true,
+        "implementation_checks_passed": true,
+        "independent_review_checks_passed": true,
+        "engineering_complete": true,
+        "handoff_packet_bytes": 7138,
+        "outcome_achievement": "not_evaluated",
+        "audit_chain_consistent": true
+      }
+    },
+    {
+      "name": "isolated_wheel_runtime",
+      "passed": true,
+      "returncode": 0,
+      "wheel_sha256": "31b9c4e0dc3ee99d09a3272579403efaa83c3c50be6afc8ad7677ff46deed6c1",
+      "result": {
+        "version": "0.1.0",
+        "resources_present": true,
+        "installed_cli_help": true,
+        "tool_count": 12
+      }
+    },
+    {
+      "name": "source_syntax_and_json",
+      "passed": true,
+      "returncode": 0
+    }
+  ],
+  "live_jev": "not_run_no_credentials",
+  "live_ollama": "not_run_no_connection_to_user_Mac",
+  "host_GUI_integration": "not_run",
+  "independent_source_code_review": "pending"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "stateful",
+  "version": "0.1.0",
+  "description": "Evidence-aware condition mapping: describe, map, decide, specify. Seven skills for systematic feature-scale coverage.",
+  "author": {
+    "name": "Saleh Kayyali",
+    "url": "https://github.com/mskayyali/Stateful"
+  },
+  "homepage": "https://github.com/mskayyali/Stateful",
+  "repository": "https://github.com/mskayyali/Stateful",
+  "license": "CC-BY-SA-4.0",
+  "keywords": ["design", "methodology", "states", "ux", "state-first", "specification"]
+}

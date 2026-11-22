@@ -1,0 +1,24 @@
+{
+  "name": "codebase-mentor",
+  "description": "Understand unfamiliar code, plan your next change, and keep onboarding docs current with source-grounded guidance.",
+  "version": "1.2.2",
+  "author": {
+    "name": "JEStats",
+    "url": "https://jestats.io"
+  },
+  "homepage": "https://jestatsio.github.io/codebase-mentor/",
+  "repository": "https://github.com/jestatsio/codebase-mentor",
+  "license": "MIT",
+  "keywords": [
+    "onboarding",
+    "architecture",
+    "developer-tools",
+    "documentation",
+    "code-review"
+  ],
+  "displayName": "Codebase Mentor",
+  "icon": "./site/docs/assets/logo.png",
+  "documentationUrl": "https://jestatsio.github.io/codebase-mentor/",
+  "supportUrl": "https://github.com/jestatsio/codebase-mentor/issues",
+  "privacyPolicyUrl": "https://github.com/jestatsio/codebase-mentor/blob/main/PRIVACY.md"
+}

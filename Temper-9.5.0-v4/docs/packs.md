@@ -1,0 +1,209 @@
+---
+title: Packs
+nav_order: 4
+---
+
+# Packs
+
+Packs are collections of rules that Temper uses to validate and guide AI-generated code.
+
+## Built-in Packs
+
+Temper ships with 6 quality packs, enforced during code generation and review:
+
+### `quality`
+
+Code quality rules — method length, DRY, naming conventions.
+
+**Rules include:**
+
+- Methods max 30 lines
+- Classes max 300 lines
+- No duplicate code blocks
+- Descriptive naming
+- Single responsibility
+
+### `tdd`
+
+Test-driven development — RED-GREEN-REFACTOR cycle.
+
+**Rules include:**
+
+- Write test first
+- Tests must fail initially (RED)
+- Minimal implementation (GREEN)
+- Refactor with tests passing
+- Coverage thresholds
+
+### `security`
+
+Security best practices — OWASP Top 10.
+
+**Rules include:**
+
+- No SQL injection
+- No XSS vulnerabilities
+- Input validation
+- Secure password storage
+- No secrets in code
+- HTTPS enforcement
+
+### `performance`
+
+Core Web Vitals, N+1 queries, missing pagination, sync I/O, memoization.
+
+**Rules include:**
+
+- Core Web Vitals thresholds (LCP, INP, CLS)
+- Lazy-load routes, code-split on route boundaries
+- Modern image formats with fallback
+- No N+1 queries; pagination on list endpoints
+
+### `api-design`
+
+Contract-first design, additive extension, idempotency, consistent error shapes.
+
+**Rules include:**
+
+- Define request/response types before implementation
+- Validate all external input at the API boundary
+- One consistent error envelope for every error
+- Backward-compatible (additive) changes over breaking ones
+
+### `architecture-depth`
+
+Module-depth analysis (seams, locality, leverage) — do modules earn their complexity?
+
+**Rules include:**
+
+- Modules expose a clear, replaceable interface
+- Related logic stays co-located; unrelated logic doesn't leak in
+- A module's abstraction pays for itself in call-site simplicity
+
+### `git`
+
+Git workflow — conventional commits, branching strategy. Enabled by default.
+
+**Rules include:**
+
+- Conventional commit format
+- Branch naming conventions
+- No force push
+- Atomic commits
+- Meaningful commit messages
+
+## Creating Custom Packs
+
+**Recommended:** Use `/temper:pack` to create packs interactively. Select "Add new pack" to scan your codebase, define conventions, and generate a custom `rules.md` tailored to your team.
+
+### Manual Creation
+
+```
+.claude/
+└── packs/
+    └── my-pack/
+        └── rules.md
+```
+
+### Rules Format
+
+Open `rules.md` with a `phases:` block naming the stages that should load it. A pack
+loaded by a stage it has nothing to say to is pure context cost — see
+[Context Hygiene](context-hygiene). `all` (or an absent block, for backwards
+compatibility) loads it everywhere; `[]` loads it nowhere, which is right for a pack that
+documents self-enforcing tooling. A project can override the author's choice per pack via
+`phases` on its `packs:` entry.
+
+```markdown
+---
+phases: [build, review]
+---
+
+# My Custom Pack
+
+## BLOCK (Violations stop the build)
+
+- Never expose database entities in API responses
+- All external calls must have timeout
+- No hardcoded credentials
+
+## WARN (Violations trigger warning)
+
+- Methods should not exceed 30 lines
+- Avoid nested conditionals deeper than 3 levels
+- Use meaningful variable names
+
+## SUGGEST (Violations shown as tips)
+
+- Consider extracting magic numbers to constants
+- Add JSDoc for public functions
+- Use early returns to reduce nesting
+```
+
+### Severity Levels
+
+| Level | Behavior |
+|-------|----------|
+| `BLOCK` | Stops the build/commit. Must fix. |
+| `WARN` | Shows warning. Can proceed, but should fix. |
+| `SUGGEST` | Informational. Nice to have. |
+
+## Enabling Packs
+
+Edit `.claude/temper.config`:
+
+```yaml
+packs:
+  - quality
+  - tdd
+  - security
+  - my-custom-pack  # Your pack
+```
+
+## Pack Discovery
+
+Temper automatically discovers packs in `.claude/packs/`. Just create the folder and add `rules.md`.
+
+## Company Packs
+
+For enterprise deployments, see [Enterprise Setup](enterprise).
+
+### Example: Company Pack
+
+```markdown
+# Acme Corp Engineering Standards
+
+## BLOCK (Security & Architecture)
+
+- All API endpoints require authentication
+- PII must be encrypted at rest
+- No raw SQL queries — use ORM
+- All external API calls through gateway
+
+## WARN (Quality)
+
+- Constructor injection only
+- Structured logging with correlationId
+- No magic numbers — use constants
+- Max cyclomatic complexity: 10
+
+## SUGGEST (Conventions)
+
+- Use Optional instead of null
+- Prefer immutable data structures
+- Add integration tests for API endpoints
+```
+
+## Versioning
+
+Packs are just markdown files. Use git for version control.
+
+```bash
+# See what changed
+git log --oneline .claude/packs/company/rules.md
+
+# Roll back if needed
+git checkout HEAD~1 -- .claude/packs/company/rules.md
+```
+
+That's it — no lock files, no semantic versioning, no upgrade commands. Just git.

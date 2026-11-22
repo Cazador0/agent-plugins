@@ -1,0 +1,68 @@
+name: New backend habit
+description: Propose a habit for the skill. The bar is evidence that the model doesn't already do it.
+title: "feat: <one-line habit>"
+labels: ["new-habit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This skill ships only habits an AI assistant **fails to apply on its own**.
+        Anything the model already does reliably gets cut, no matter how good a
+        practice it is — see the scorecard in
+        [evals/](https://github.com/AllanOps/Clean-Backend/blob/main/evals/README.md).
+        Propose here before opening a PR.
+  - type: input
+    id: habit
+    attributes:
+      label: The habit, in one line
+      placeholder: "Version the route from day one."
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Which part does it belong in?
+      options:
+        - "Part 1 — the model never does this, in any task"
+        - "Part 2 — the model does this only when the task cues it"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Why doesn't the model already do this?
+      description: The core bar. Paste baseline output that omits it, or describe a neutral task we can run to check.
+      placeholder: "Asked for a production charge endpoint with no hints, the output shipped an unversioned route in all 4 runs."
+    validations:
+      required: true
+  - type: textarea
+    id: trap
+    attributes:
+      label: The trap — what gets written instead
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: The fix — the habit, as short code
+    validations:
+      required: true
+  - type: input
+    id: skip
+    attributes:
+      label: Skip it when...
+      description: An observable condition where applying this would be wrong. Every habit needs one.
+      placeholder: "the service has exactly one consumer you deploy atomically with it."
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: This isn't something the model already applies unprompted
+          required: true
+        - label: It doesn't duplicate an existing habit
+          required: true
+        - label: I'm willing to license this contribution under MIT
+          required: true

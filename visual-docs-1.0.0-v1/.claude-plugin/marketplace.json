@@ -1,0 +1,18 @@
+{
+  "name": "dc-shin",
+  "description": "Turns agent-written design, analysis, and spec documents into rich, self-contained visual HTML - diagrams, charts, highlighted code, and math - so people and agents communicate more clearly than with plain Markdown.",
+  "owner": {
+    "name": "dc-shin",
+    "email": "gshinmail@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "visual-docs",
+      "description": "Produces design, analysis, and spec documents as rich, self-contained HTML files with Mermaid diagrams, Chart.js charts, syntax highlighting, and math formulas - instead of plain Markdown.",
+      "source": {
+        "source": "github",
+        "repo": "dc-shin/visual-docs"
+      }
+    }
+  ]
+}

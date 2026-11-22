@@ -1,0 +1,9 @@
+<svg width="151" height="26" viewBox="0 0 151 26" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DEPENDENCIES: NONE">
+  <clipPath id="r"><rect width="151" height="26" rx="4"/></clipPath>
+  <g clip-path="url(#r)" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="0.5">
+    <rect width="104" height="26" fill="#0A2418"/>
+    <rect x="104" width="47" height="26" fill="#1F6E47"/>
+    <text x="52" y="17.5" fill="#9DB3A4">DEPENDENCIES</text>
+    <text x="127.5" y="17.5" fill="#FFFFFF">NONE</text>
+  </g>
+</svg>

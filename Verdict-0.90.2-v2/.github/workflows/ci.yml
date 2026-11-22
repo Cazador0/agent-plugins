@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      # Correctness rules only — pyflakes, syntax errors, complexity, ambiguous
+      # names. Not `ruff format`: the narrative comment layout in this repo is
+      # deliberate, and reformatting it would churn every file for no gain.
+      - run: uv run --with ruff ruff check .
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run the suite (server, hooks, scorer)
+        # no -q here: pyproject addopts already carries it, and -q + -q = -qq
+        # suppresses the countable summary line (VERDICT-F-3 — our own liar
+        # fixture's trap, found living in our own CI)
+        run: uv run --group dev python -m pytest tests/
+
+  delta-diff-freshness:
+    # eval/fixtures/pricer-delta.diff is the tamper-evidence for the delta
+    # fixture: any drift between rev-A, rev-B, and the committed diff fails here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate and compare
+        # One definition, shared with the profile's gate. The inline version
+        # this replaces used `git diff --no-index`, which does not honour
+        # .gitignore: running the fixture's own tests once produced
+        # __pycache__/ and the gate reported tampering of a file nobody
+        # touched. A tamper alarm that fires on build artifacts is one people
+        # learn to ignore.
+        run: python3 eval/fixture_freshness.py

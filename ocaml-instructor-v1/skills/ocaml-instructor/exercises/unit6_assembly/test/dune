@@ -1,0 +1,11 @@
+; No alcotest, no external anything. A `(test)` stanza builds an executable
+; and `dune runtest` runs it; a non-zero exit is a failed test. That is the
+; whole protocol, and stdlib `assert` plus a counter is a perfectly good
+; test suite until you have enough tests to want names and colours.
+;
+; `(test (name X))` declares EXACTLY ONE executable, X. A second .ml file
+; dropped in this directory is not picked up and dune does not warn you —
+; it is silently unreachable. Two tests need `(tests (names X Y))`.
+(test
+ (name test_message)
+ (libraries mcp))

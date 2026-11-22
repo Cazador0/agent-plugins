@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="ru" data-lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Product Discovery Flow — skill, 12 steps, 15 sub-agents</title>
+<meta name="description" content="How the /product-discovery skill works, what all 15 sub-agents do, and how to install them into your Claude Code in one command." />
+<meta name="author" content="Uladzislau Dziarkach (Vladislav Derkach)" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta property="og:title" content="Product Discovery Flow — skill, 12 steps, 15 sub-agents" />
+<meta property="og:description" content="A product discovery pipeline for Claude Code, built on Ivan Zamesin's Advanced Jobs To Be Done. 15 sub-agents, 12 steps, any company." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+<style>
+  /* ------------------------------------------------------------------
+     Design tokens — identical to dervlad.com (src/styles/global.css).
+     Cream ground, ink text, one navy accent, hairline rules. No
+     gradients, no shadows, no second accent: the main site earns its
+     calm by spending colour only on the accent, and so does this page.
+     ------------------------------------------------------------------ */
+  :root{
+    --cream:#FAFAF7;
+    --ink:#111111;
+    --accent:#1E3A5F;
+    --muted:#6E6E6E;
+    --hairline:#E8E4DC;
+    --surface:#F4F1EA;          /* panels, callouts & code — one step deeper than cream */
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --maxw:1024px;              /* Tailwind max-w-5xl, as on the main site */
+    --radius:2px;               /* Tailwind rounded-sm */
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);
+    line-height:1.6;font-size:16px;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  }
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,h4{line-height:1.2;margin:0;letter-spacing:-.02em}
+  code,kbd,pre{font-family:var(--mono)}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .numeric{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  code{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);padding:1px 5px;font-size:.86em}
+  kbd{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);padding:1px 6px;font-size:.86em;color:var(--ink)}
+
+  /* NAV — sticky translucent cream, hairline underline, links to the right */
+  nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--cream) 85%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--hairline)}
+  nav .wrap{display:flex;align-items:center;gap:20px;padding-top:16px;padding-bottom:16px}
+  .brand{display:flex;align-items:baseline;gap:9px;flex-shrink:0;font-size:14px;font-weight:600;letter-spacing:-.01em}
+  .brand .sep{color:var(--hairline);font-weight:400}
+  .brand .page{color:var(--muted);font-weight:500}
+  .brand a:hover{color:var(--accent)}
+  .navlinks{display:flex;gap:24px;margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}
+  .navlinks a{transition:color .15s}
+  .navlinks a:hover{color:var(--accent)}
+  .langtoggle{display:flex;border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+  .langbtn{font-family:var(--mono);font-size:12px;font-weight:500;padding:6px 10px;background:transparent;color:var(--muted);border:0;cursor:pointer;transition:.15s}
+  .langbtn:hover{color:var(--accent)}
+  .langbtn.on{background:var(--accent);color:var(--cream)}
+  .navcta{background:var(--accent);color:var(--cream);font-weight:500;font-size:14px;padding:9px 16px;border-radius:var(--radius);transition:opacity .15s;white-space:nowrap}
+  .navcta:hover{opacity:.9}
+  @media(max-width:880px){.navlinks{display:none}.langtoggle{margin-left:auto}}
+  @media(max-width:560px){.navcta{display:none}.brand .sep,.brand .page{display:none}}
+
+  /* EYEBROW — the main site's section marker: 01 · Title */
+  .eyebrow{display:block;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* HERO */
+  header{border-bottom:1px solid var(--hairline)}
+  .hero{padding:80px 0 72px}
+  .hero h1{font-size:clamp(34px,5.6vw,60px);font-weight:700;line-height:1.05;margin:24px 0 0}
+  .hero h1 .g{color:var(--accent)}
+  .hero p.lead{font-size:clamp(17px,2.1vw,20px);line-height:1.6;max-width:48rem;margin:24px 0 0}
+  .byline{margin-top:24px;font-size:14px;color:var(--muted)}
+  .byline a{color:var(--accent)}
+  .byline a:hover{text-decoration:underline}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:14px;padding:13px 20px;border-radius:var(--radius);border:1px solid var(--hairline);background:transparent;color:var(--ink);cursor:pointer;transition:.15s}
+  .btn:hover{color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--cream)}
+  .btn.primary:hover{opacity:.9;color:var(--cream)}
+
+  /* STAT STRIP — the main site's border-y grid */
+  /* Only a top rule: the header's own bottom border closes the strip, so the
+     hero doesn't end on two parallel lines with dead space between them. */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:32px;margin-top:56px;padding:32px 0 0;border-top:1px solid var(--hairline)}
+  @media(min-width:768px){.stats{grid-template-columns:repeat(4,1fr);padding-top:40px}}
+  .stat b{display:block;font-size:28px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  @media(min-width:768px){.stat b{font-size:32px}}
+  .stat span{display:block;margin-top:8px;color:var(--muted);font-size:13px;line-height:1.4}
+  @media(min-width:768px){.stat span{font-size:14px}}
+
+  /* SECTIONS */
+  section{padding:96px 0;border-bottom:1px solid var(--hairline)}
+  @media(min-width:768px){section{padding:128px 0}}
+  .sec-h{font-size:clamp(26px,3.4vw,36px);font-weight:700;margin:20px 0 0}
+  .sec-sub{color:var(--muted);max-width:48rem;margin:20px 0 0;font-size:16px;line-height:1.65}
+
+  .prose{max-width:48rem}
+  .prose p{margin:20px 0;line-height:1.7}
+  .prose strong{font-weight:600}
+  .prose ul{padding-left:20px}
+  .prose li{margin:8px 0;line-height:1.65}
+  .prose .accent{color:var(--accent);font-weight:600}
+  .sub-h{font-size:19px;font-weight:600;margin-top:44px}
+
+  /* CALLOUT — accent rule on the left, washed ground, nothing louder */
+  .call{display:flex;gap:14px;background:var(--surface);border-left:2px solid var(--accent);border-radius:0;padding:18px 20px;margin:28px 0;max-width:48rem}
+  .call .ic{font-size:18px;line-height:1.4;flex-shrink:0}
+  .call p{margin:0;font-size:15px;line-height:1.65}
+
+  /* PIPELINE */
+  .pipe{margin-top:32px;display:grid;gap:10px}
+  .prow{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:stretch}
+  .pstep{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;padding-top:16px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+  .pcards{display:flex;gap:10px;flex-wrap:wrap}
+  .pcard{flex:1;min-width:212px;border:1px solid var(--hairline);border-radius:var(--radius);padding:14px 16px;transition:.15s;background:transparent}
+  .pcard:hover{border-color:var(--accent)}
+  /* Name and badge share one flex line, so a long identifier never has to
+     wrap around an absolutely-positioned badge. */
+  .pcard .phead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .pcard .pn{font-family:var(--mono);font-weight:500;font-size:13.5px;letter-spacing:-.01em;min-width:0;overflow-wrap:break-word}
+  .pcard .pd{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.5}
+  .pcard .badge{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em;white-space:nowrap;flex-shrink:0}
+  .pcard.gate{border-left:2px solid var(--accent);background:var(--surface)}
+  .pcard.gate .badge{color:var(--accent);font-weight:500}
+  .par{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--hairline);border-radius:var(--radius);padding:1px 6px}
+  @media(max-width:680px){.prow{grid-template-columns:1fr;gap:8px}.pstep{padding-top:0}}
+
+  /* AGENT GRID */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:32px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .agent{border:1px solid var(--hairline);border-radius:var(--radius);padding:22px;transition:.15s;display:flex;flex-direction:column}
+  .agent:hover{border-color:var(--accent)}
+  .agent .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .agent .phase{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+  .agent .stepb{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;padding-top:1px;font-variant-numeric:tabular-nums}
+  .agent h3{font-size:17px;font-weight:600;margin-top:8px}
+  .agent .aid{font-family:var(--mono);font-size:12px;color:var(--accent);margin-top:5px;word-break:break-all}
+  .agent .role{color:var(--muted);font-size:14px;margin-top:12px;flex:1;line-height:1.6}
+  .agent.is-gate{border-left:2px solid var(--accent)}
+  .agent .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .chip{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--hairline);border-radius:var(--radius);padding:3px 8px}
+  .chip.m{color:var(--ink)}
+  .chip.need{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 28%,transparent)}
+  .agent .acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .sbtn{font-family:var(--mono);font-size:12px;padding:7px 11px;border-radius:var(--radius);border:1px solid var(--hairline);background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+  .sbtn:hover{color:var(--accent);border-color:var(--accent)}
+  .src{margin-top:14px;display:none}
+  .src.open{display:block}
+  pre.code{margin:0;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px;overflow:auto;max-height:420px;font-size:12px;line-height:1.6;color:var(--ink);white-space:pre;tab-size:2}
+  .src .srchead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+
+  /* PANELS & COMMANDS */
+  .panel{border:1px solid var(--hairline);border-radius:var(--radius);padding:24px;margin-top:20px}
+  .panel.lead-opt{border-left:2px solid var(--accent)}
+  .cmd{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px;font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--ink);overflow:auto}
+  .cmd .p{color:var(--accent);font-weight:500}
+  .cmd .c{color:var(--muted)}
+  .copybar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .copybar h3{font-size:16px;font-weight:600}
+  .rec{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--cream);background:var(--accent);border-radius:var(--radius);padding:3px 8px;margin-left:10px;vertical-align:2px}
+  .copyb{font-family:var(--mono);font-size:12px;padding:8px 13px;border-radius:var(--radius);border:1px solid var(--accent);background:var(--accent);color:var(--cream);cursor:pointer;font-weight:500;transition:.15s}
+  .copyb:hover{opacity:.9}
+  .copyb.ghost{background:transparent;border-color:var(--hairline);color:var(--muted)}
+  .copyb.ghost:hover{color:var(--accent);border-color:var(--accent);opacity:1}
+  .note{color:var(--muted);font-size:14px;line-height:1.6;margin:14px 0 0}
+
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+  ol.steps li{position:relative;padding:0 0 24px 44px;border-left:1px solid var(--hairline);margin-left:13px}
+  ol.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-14px;top:-2px;width:27px;height:27px;border-radius:var(--radius);background:var(--cream);border:1px solid var(--hairline);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent)}
+  ol.steps li h4{margin:0 0 5px;font-size:15.5px;font-weight:600}
+  ol.steps li p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+
+  table.deps{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px}
+  table.deps th,table.deps td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  table.deps thead th{border-bottom:1px solid var(--hairline);color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+  table.deps td{line-height:1.55}
+  table.deps td:last-child{white-space:nowrap}
+  .tag-req{color:var(--accent);font-family:var(--mono);font-size:11px}
+  .tag-opt{color:var(--muted);font-family:var(--mono);font-size:11px}
+  @media(max-width:680px){
+    table.deps,table.deps tbody,table.deps tr,table.deps td{display:block;width:100%}
+    table.deps thead{display:none}
+    table.deps tr{border-bottom:1px solid var(--hairline);padding:14px 0}
+    table.deps td{border:0;padding:2px 0}
+  }
+
+  footer{padding:56px 0;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;flex-direction:column;gap:10px}
+  footer .fauthor{color:var(--ink);font-size:15px}
+  footer .fauthor a{color:var(--accent)}
+  footer .fauthor a:hover{text-decoration:underline}
+  footer .flinks{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+  footer .flinks a{color:var(--muted)}
+  footer .flinks a:hover{color:var(--accent)}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--cream);font-weight:500;font-size:14px;padding:12px 20px;border-radius:var(--radius);opacity:0;pointer-events:none;transition:.22s;z-index:100}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .anchor{scroll-margin-top:80px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="brand">
+      <a href="https://dervlad.com">Vlad Derkach</a>
+      <span class="sep">/</span>
+      <a class="page" href="#top">Product Discovery Flow</a>
+    </span>
+    <div class="navlinks">
+      <a href="#how" data-t="nav_how"></a>
+      <a href="#skill" data-t="nav_skill"></a>
+      <a href="#agents" data-t="nav_agents"></a>
+      <a href="#install" data-t="nav_install"></a>
+    </div>
+    <div class="langtoggle" role="group" aria-label="Language">
+      <button class="langbtn" data-l="ru">RU</button>
+      <button class="langbtn" data-l="en">EN</button>
+    </div>
+    <a class="navcta" href="#install" data-t="nav_cta"></a>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="wrap hero">
+    <span class="eyebrow">AJTBD · Claude Code · MIT</span>
+    <h1 data-t="hero_title"></h1>
+    <p class="lead" data-t="hero_lead"></p>
+    <p class="byline" data-t="byline"></p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#install" data-t="hero_btn1"></a>
+      <a class="btn" href="#how" data-t="hero_btn2"></a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>1</b><span data-t="stat1"></span></div>
+      <div class="stat"><b>12</b><span data-t="stat2"></span></div>
+      <div class="stat"><b>15</b><span data-t="stat3"></span></div>
+      <div class="stat"><b>2</b><span data-t="stat4"></span></div>
+    </div>
+  </div>
+</header>
+
+<!-- HOW -->
+<section id="how" class="anchor">
+  <div class="wrap">
+    <span class="eyebrow" data-t="sec01_tag"></span>
+    <h2 class="sec-h" data-t="sec01_h"></h2>
+    <div class="prose">
+      <p data-t="sec01_p1"></p>
+      <p data-t="sec01_p2"></p>
+      <p data-t="sec01_p3"></p>
+    </div>
+    <div class="call"><span class="ic">🧭</span><p data-t="call_method"></p></div>
+    <h3 class="sub-h" data-t="how_pipe_h"></h3>
+    <p class="sec-sub" style="margin-top:8px" data-t="how_pipe_sub"></p>
+    <div class="pipe" id="pipe"></div>
+  </div>
+</section>
+
+<!-- SKILL -->
+<section id="skill" class="anchor">
+  <div class="wrap">
+    <span class="eyebrow" data-t="sec02_tag"></span>
+    <h2 class="sec-h" data-t="sec02_h"></h2>
+    <p class="sec-sub" data-t="sec02_sub"></p>
+    <div class="prose">
+      <h3 class="sub-h" data-t="step0_h"></h3>
+      <p data-t="step0_p"></p>
+      <ul>
+        <li data-t="step0_li0"></li>
+        <li data-t="step0_li1"></li>
+        <li data-t="step0_li2"></li>
+        <li data-t="step0_li3"></li>
+        <li data-t="step0_li4"></li>
+        <li data-t="step0_li5"></li>
+      </ul>
+      <h3 class="sub-h" data-t="rules_h"></h3>
+      <p data-t="rules_p"></p>
+      <h3 class="sub-h" data-t="gates_h"></h3>
+      <p data-t="gates_p"></p>
+    </div>
+    <div class="panel" data-file="files/skill/SKILL.md" data-card="plain">
+      <div class="copybar">
+        <h3 data-t="skill_src_h"></h3>
+        <div style="display:flex;gap:8px">
+          <button class="copyb ghost src-toggle"></button>
+          <button class="copyb copy-file" data-t="btn_copy"></button>
+          <a class="copyb ghost" href="files/skill/SKILL.md" download data-t="btn_download"></a>
+        </div>
+      </div>
+      <div class="src"><pre class="code"></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents" class="anchor">
+  <div class="wrap">
+    <span class="eyebrow" data-t="sec03_tag"></span>
+    <h2 class="sec-h" data-t="sec03_h"></h2>
+    <p class="sec-sub" data-t="sec03_sub"></p>
+    <div class="grid" id="agent-grid"></div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section id="install" class="anchor">
+  <div class="wrap">
+    <span class="eyebrow" data-t="sec04_tag"></span>
+    <h2 class="sec-h" data-t="sec04_h"></h2>
+    <p class="sec-sub" data-t="sec04_sub"></p>
+
+    <div class="call"><span class="ic">🧩</span><p data-t="call_origin"></p></div>
+
+    <div class="panel lead-opt">
+      <div class="copybar">
+        <h3><span data-t="instA_h"></span><span class="rec" data-t="badge_rec"></span></h3>
+        <button class="copyb" id="copy-plugin" data-t="btn_copy"></button>
+      </div>
+      <div class="cmd" id="plugin-cmd"></div>
+      <p class="note" data-t="instA_note"></p>
+    </div>
+
+    <div class="panel">
+      <div class="copybar">
+        <h3 data-t="instB_h"></h3>
+        <button class="copyb ghost" id="copy-curl" data-t="btn_copy"></button>
+      </div>
+      <div class="cmd" id="curl-cmd"></div>
+      <p class="note" data-t="instB_note"></p>
+    </div>
+
+    <div class="panel">
+      <div class="copybar">
+        <h3 data-t="instC_h"></h3>
+        <button class="copyb ghost" id="copy-clone" data-t="btn_copy"></button>
+      </div>
+      <div class="cmd" id="clone-cmd"></div>
+      <p class="note" data-t="instC_note"></p>
+    </div>
+
+    <div class="panel">
+      <div class="copybar"><h3 data-t="instD_h"></h3></div>
+      <ol class="steps">
+        <li><h4 data-t="mstep1_h"></h4><p data-t="mstep1_p"></p></li>
+        <li><h4 data-t="mstep2_h"></h4><p data-t="mstep2_p"></p></li>
+        <li><h4 data-t="mstep3_h"></h4><p data-t="mstep3_p"></p></li>
+        <li><h4 data-t="mstep35_h"></h4><p data-t="mstep35_p"></p></li>
+        <li><h4 data-t="mstep4_h"></h4><p data-t="mstep4_p"></p></li>
+        <li><h4 data-t="mstep5_h"></h4><p data-t="mstep5_p"></p></li>
+      </ol>
+    </div>
+
+    <h3 class="sub-h" data-t="deps_h"></h3>
+    <p class="sec-sub" style="margin-top:8px" data-t="deps_sub"></p>
+    <table class="deps">
+      <thead><tr><th data-t="deps_c1"></th><th data-t="deps_c2"></th><th data-t="deps_c3"></th></tr></thead>
+      <tbody>
+        <tr><td><code>WebSearch / WebFetch</code></td><td data-t="dep1_who"></td><td><span class="tag-opt" data-t="status_builtin"></span></td></tr>
+        <tr><td data-t="dep2_name"></td><td data-t="dep2_who"></td><td><span class="tag-req" data-t="status_req"></span></td></tr>
+        <tr><td data-t="dep3_name"></td><td data-t="dep3_who"></td><td><span class="tag-req" data-t="status_req"></span></td></tr>
+        <tr><td><code>Firecrawl</code></td><td data-t="dep4_who"></td><td><span class="tag-opt" data-t="status_opt"></span></td></tr>
+        <tr><td data-t="dep5_name"></td><td data-t="dep5_who"></td><td><span class="tag-req" data-t="status_canon"></span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="call"><span class="ic">🪪</span><p data-t="call_fixes"></p></div>
+    <div class="call"><span class="ic">✅</span><p data-t="call_verify"></p></div>
+
+    <h3 class="sub-h" data-t="installall_h"></h3>
+    <div class="panel" data-file="install.sh" data-card="plain">
+      <div class="copybar">
+        <h3 data-t="installsh_h"></h3>
+        <div style="display:flex;gap:8px">
+          <button class="copyb ghost src-toggle"></button>
+          <button class="copyb copy-file" data-t="btn_copy"></button>
+          <a class="copyb ghost" href="install.sh" download data-t="btn_download"></a>
+        </div>
+      </div>
+      <div class="src"><pre class="code"></pre></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="fauthor" data-t="footer_author"></span>
+    <span data-t="footer_line1"></span>
+    <span data-t="footer_line2"></span>
+    <span class="flinks">
+      <a href="https://dervlad.com">dervlad.com</a>
+      <a href="https://github.com/VladislavDerkach/product-discovery-flow" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.skills.sh/vladislavderkach/product-discovery-flow" target="_blank" rel="noopener">Skills.sh</a>
+      <a href="https://nextmovetheory.com" target="_blank" rel="noopener">nextmovetheory.com</a>
+    </span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LINK = "https://www.linkedin.com/in/vladislavderkach/en/";
+const AUTHOR_A = `<a href="${LINK}" target="_blank" rel="noopener">Uladzislau Dziarkach · Vladislav Derkach</a>`;
+const REPO = "VladislavDerkach/product-discovery-flow";
+const REPO_URL = `https://github.com/${REPO}`;
+
+/* ---------- i18n dictionary ---------- */
+const T = {
+  __title:{ru:"Product Discovery Flow — скилл, 12 шагов, 15 саб-агентов", en:"Product Discovery Flow — skill, 12 steps, 15 sub-agents"},
+  nav_how:{ru:"Как работает",en:"How it works"},
+  nav_skill:{ru:"Скилл",en:"Skill"},
+  nav_agents:{ru:"15 агентов",en:"15 agents"},
+  nav_install:{ru:"Установка",en:"Install"},
+  nav_cta:{ru:"Установить →",en:"Install →"},
+
+  hero_title:{ru:"Продуктовый Discovery как <span class='g'>конвейер из 15 агентов</span>",en:"Product Discovery as a <span class='g'>pipeline of 15 agents</span>"},
+  hero_lead:{ru:"Один скилл <code>/product-discovery</code> оркестрирует цепочку из 12 шагов: от сырого брифа до готового отчёта, опубликованного там, где у тебя живёт документация. Каждый шаг выполняет отдельный саб-агент, обученный методологии <strong>Advanced Jobs To Be Done</strong> Ивана Замесина. Ниже — как это устроено и как поставить себе за одну команду.",
+             en:"A single <code>/product-discovery</code> skill orchestrates a 12-step chain: from a raw brief to a finished report, published wherever your docs live. Each step is run by a dedicated sub-agent trained in Ivan Zamesin's <strong>Advanced Jobs To Be Done</strong> methodology. Below — how it works and how to install it in one command."},
+  byline:{ru:`Автор: ${AUTHOR_A}`,en:`By ${AUTHOR_A}`},
+  hero_btn1:{ru:"Установить за 1 команду",en:"Install in 1 command"},
+  hero_btn2:{ru:"Посмотреть, как устроено",en:"See how it works"},
+  stat1:{ru:"скилл-оркестратор регистрирует всю цепочку",en:"orchestrator skill registers the whole chain"},
+  stat2:{ru:"шагов в конвейере (+2 параллельных блока)",en:"steps in the pipeline (+2 parallel blocks)"},
+  stat3:{ru:"саб-агентов, каждый со своей ролью",en:"sub-agents, each with its own role"},
+  stat4:{ru:"гейта качества, где конвейер может встать",en:"quality gates where the pipeline can halt"},
+
+  sec01_tag:{ru:"01 · Идея",en:"01 · The idea"},
+  sec01_h:{ru:"Что это вообще такое",en:"What this actually is"},
+  sec01_p1:{ru:"Представь, что тебе как продакт-менеджеру прилетела задача: «разберись, стоит ли нам делать вот эту фичу и для кого». Обычно это недели ручной работы — читать конкурентов, копаться в отзывах, сводить аналитику, формулировать сегменты, писать отчёт. <strong>Этот флоу превращает те же недели в один запуск команды.</strong>",
+             en:"Imagine you're a product manager and a task lands on you: \"figure out whether we should build this feature, and for whom.\" Normally that's weeks of manual work — reading competitors, digging through reviews, pulling analytics, defining segments, writing the report. <strong>This flow turns those weeks into a single run.</strong>"},
+  sec01_p2:{ru:"Ты пишешь бриф в свободной форме — а дальше по цепочке передаётся эстафета. Один агент структурирует запрос, другой поднимает контекст прошлых исследований, третий строит карту конкурентов, четвёртый читает сообщества, пятый проверяет, что все Jobs сформулированы по канону, шестой строит сегменты, и так далее — вплоть до финального отчёта, который сам публикуется туда, где у тебя живёт документация. Если в паспорте задан язык перевода, следом выезжает переведённая версия отдельной страницей.",
+             en:"You write a free-form brief — and from there a baton is passed down the chain. One agent structures the request, another recovers context from past research, a third maps competitors, a fourth reads communities, a fifth checks that every Job is phrased by the canon, a sixth builds segments, and so on — all the way to a final report that publishes itself wherever your docs live. If your profile names a translation language, a translated copy follows as its own page."},
+  sec01_p3:{ru:"Ключевая идея — <span class='accent'>каждый агент отвечает строго за свою область</span> и не лезет в чужую. Оркестратор (скилл) знает порядок, знает, где можно распараллелить, и знает две точки, где нужно остановиться и показать результат человеку.",
+             en:"The core idea — <span class='accent'>each agent owns strictly its own area</span> and doesn't reach into anyone else's. The orchestrator (the skill) knows the order, knows where work can run in parallel, and knows the two points where it must stop and show a human the result."},
+  call_method:{ru:"<strong>Методология зашита во всех агентов.</strong> Это не generic «Jobs To Be Done» из учебников (Кристенсен), а <strong>Advanced JTBD Ивана Замесина</strong>: Job — это спецификация перехода State A → State B, формулируется как «Я хочу + инфинитив», уровни Big → Core → Small → Micro, где Small — сосед Core, а не шаг под ним. Отдельный агент-валидатор следит, чтобы никто не съехал в старую терминологию.",
+               en:"<strong>The methodology is baked into every agent.</strong> This is not the generic textbook \"Jobs To Be Done\" (Christensen) — it's <strong>Ivan Zamesin's Advanced JTBD</strong>: a Job is the spec of a State A → State B transition, phrased as \"I want to + verb\", with levels Big → Core → Small → Micro, where Small is a sibling of Core, not a step beneath it. A dedicated validator agent makes sure nobody drifts back into the old terminology."},
+  how_pipe_h:{ru:"Конвейер целиком",en:"The full pipeline"},
+  how_pipe_sub:{ru:"Слева — номер шага, справа — какой агент его выполняет (именем, под которым агент реально зарегистрирован в Claude Code). Блоки 3a–c и 4a–c запускаются <em>параллельно</em>. Гейты отмечены полосой слева.",
+                en:"Left — the step number, right — the agent that runs it (under the identifier it's actually registered as in Claude Code). Blocks 3a–c and 4a–c run <em>in parallel</em>. Gates are marked with a rule on the left."},
+
+  sec02_tag:{ru:"02 · Оркестратор",en:"02 · Orchestrator"},
+  sec02_h:{ru:"Как устроен скилл, который держит всю цепочку",en:"How the skill that holds the whole chain works"},
+  sec02_sub:{ru:"Скилл <code>/product-discovery</code> — это не код, а инструкция-промпт для Claude Code. Он не выполняет исследование сам: он <strong>собирает вводные и по очереди вызывает 15 агентов</strong>, передавая результат каждого следующему. Ставятся две языковые версии: <code>/product-discovery</code> (английская) и <code>/product-discovery-ru</code> (русская) — шаги, агенты и правила идентичны, отличается только язык общения. Про твою компанию скилл ничего не знает заранее — всё специфичное лежит в одном файле-паспорте (см. ниже).",
+             en:"The <code>/product-discovery</code> skill is not code — it's an instruction prompt for Claude Code. It does no research itself: it <strong>collects the inputs and calls the 15 agents one by one</strong>, passing each result to the next. Two language variants are installed: <code>/product-discovery</code> (English) and <code>/product-discovery-ru</code> (Russian) — identical steps, agents and rules, only the language differs. It knows nothing about your company up front — everything company-specific lives in one profile file (see below)."},
+  step0_h:{ru:"Шаг 0 — интерактивный сбор вводных",en:"Step 0 — interactive intake"},
+  step0_p:{ru:"Прежде чем что-то запускать, скилл задаёт вопросы прямо в интерфейсе. <span class='accent'>Обязательное поле ровно одно — бриф.</span> Всё остальное имеет разумный дефолт, и запуск никогда не блокируется из-за вторичных полей:",
+           en:"Before running anything, the skill asks questions right in the interface. <span class='accent'>There is exactly one required field — the brief.</span> Everything else has a sensible default, and the run is never blocked by secondary fields:"},
+  step0_li0:{ru:"<strong>Паспорт компании</strong> (шаг 0.0) — если файла нет, скилл предложит собрать его за шесть вопросов, по сайту компании, или пропустить. Если есть — просто покажет строку подтверждения.",en:"<strong>Company profile</strong> (step 0.0) — if the file is missing, the skill offers to build it from six questions, from your company's site, or to skip it. If it exists, you just get a one-line confirmation."},
+  step0_li1:{ru:"<strong>Бриф</strong> (обязательно) — что исследуем, зачем, какой вопрос стоит.",en:"<strong>Brief</strong> (required) — what to research, why, what question is on the table."},
+  step0_li2:{ru:"<strong>Автор</strong> — по умолчанию «Я (продакт)».",en:"<strong>Author</strong> — defaults to \"Me (PM)\"."},
+  step0_li3:{ru:"<strong>Формат</strong> — по умолчанию полный отчёт из 11 секций.",en:"<strong>Format</strong> — defaults to the full 11-section report."},
+  step0_li4:{ru:"<strong>ROI</strong> — по умолчанию <em>пропускается</em> (шаг 9 не выполняется).",en:"<strong>ROI</strong> — <em>skipped</em> by default (step 9 doesn't run)."},
+  step0_li5:{ru:"<strong>Куда сохранить</strong> — по умолчанию адрес из паспорта компании. Если его нет — отчёт вернётся прямо в чат.",en:"<strong>Where to save</strong> — defaults to the destination in the company profile. If there isn't one, the report comes straight back in chat."},
+  rules_h:{ru:"Глобальные правила, которые получает каждый агент",en:"The global rules every agent receives"},
+  rules_p:{ru:"Скилл вклеивает в задачу каждому агенту единый свод: (1) паспорт компании — каждый агент читает его сам, а источник, помеченный как ненастроенный, честно пропускает и пишет в пробелы данных, а не подставляет догадку; (2) иерархия Jobs строго по Замесину — Big / Core / Small / Micro, где Small — сосед Core, и уровни всегда относительны охвату <em>твоего</em> продукта; (3) язык вывода — английский, если не сказано иначе; (4) целевые сегменты берутся из брифа, иначе из паспорта — legacy-сегменты идут отдельно и не смешиваются; (5) единый мастер-документ (структурированный бриф) передаётся по всей цепочке и не теряется.",
+           en:"The skill injects a single ruleset into every agent's task: (1) the company profile — every agent reads it itself, and a source marked as not configured is skipped honestly and logged as a data gap, never guessed at; (2) the Job hierarchy strictly per Zamesin — Big / Core / Small / Micro, where Small is a sibling of Core, and the levels are always relative to <em>your</em> product's reach; (3) output language is English unless stated otherwise; (4) target segments come from the brief, otherwise from the profile — legacy segments stay separate and are never blended in; (5) one master document (the structured brief) travels through the whole chain and is never lost."},
+  gates_h:{ru:"Две точки, где конвейер останавливается",en:"Two points where the pipeline stops"},
+  gates_p:{ru:"Большинство шагов идут автоматически. Но на <strong>шаге 5</strong> (<code>ajtbd-canon-validator</code>) вердикт <code>BLOCK</code> останавливает цепочку — формулировки Jobs надо поправить и перезапустить шаг. И на <strong>шаге 10.5</strong> (<code>slop-logic-qa-agent</code>) находки уровня <code>HIGH</code> тоже требуют решения человека, прежде чем идти в перевод. Это защита от того, чтобы «протолкнуть» некачественный отчёт.",
+           en:"Most steps run automatically. But at <strong>step 5</strong> (<code>ajtbd-canon-validator</code>) a <code>BLOCK</code> verdict halts the chain — the Job phrasing must be fixed and the step re-run. And at <strong>step 10.5</strong> (<code>slop-logic-qa-agent</code>) <code>HIGH</code>-severity findings also require a human decision before moving to translation. This is the guard against pushing through a low-quality report."},
+  skill_src_h:{ru:"📄 Полный исходник <code style='font-size:13px'>SKILL.md</code> (EN) · <a href='files/skill-ru/SKILL.md' download style='color:var(--accent);font-size:13px'>русская версия ↓</a>",en:"📄 Full <code style='font-size:13px'>SKILL.md</code> source (EN) · <a href='files/skill-ru/SKILL.md' download style='color:var(--accent);font-size:13px'>Russian version ↓</a>"},
+
+  sec03_tag:{ru:"03 · Исполнители",en:"03 · The workers"},
+  sec03_h:{ru:"15 саб-агентов",en:"15 sub-agents"},
+  sec03_sub:{ru:"Каждая карточка — отдельный файл: YAML-заголовок (имя, описание, модель, инструменты) + системный промпт. Синим моно-шрифтом указан <strong>идентификатор агента</strong> — под этим именем он лежит в <code>~/.claude/agents/</code> и под ним же виден в <kbd>/agents</kbd>. Разверни «Исходник», чтобы посмотреть и скопировать целиком, или скачай файл напрямую.",
+             en:"Each card is a separate file: a YAML header (name, description, model, tools) + the system prompt. The navy monospace line is the <strong>agent identifier</strong> — it's both the filename in <code>~/.claude/agents/</code> and what you see in <kbd>/agents</kbd>. Expand \"Source\" to view and copy it in full, or download the file directly."},
+
+  sec04_tag:{ru:"04 · Установка",en:"04 · Installation"},
+  sec04_h:{ru:"Поставить себе в Claude Code",en:"Install into your Claude Code"},
+  sec04_sub:{ru:"Четыре способа. <strong>Способ A — рекомендуемый:</strong> ставит всё как плагин Claude Code, обновляется одной командой и ничего не раскладывает по домашней папке. Способы B–D копируют файлы в <code>~/.claude/</code> — тогда команды получаются без префикса.",
+             en:"Four ways in. <strong>Option A is the recommended one</strong> — it installs everything as a Claude Code plugin, updates with one command and puts nothing in your home directory. Options B–D copy the files into <code>~/.claude/</code>, which gives you unprefixed commands."},
+  badge_rec:{ru:"рекомендуется",en:"recommended"},
+  call_origin:{ru:"<strong>Работает для любой компании.</strong> Ни в скилле, ни в агентах не зашита конкретная компания, продукт, отрасль или набор инструментов. Всё специфичное живёт в одном файле — <code>~/.claude/discovery-profile.md</code>, который заполняется один раз: компания и продукт, сегменты, конкуренты, якорь Job Graph, куда публиковать отчёты и <em>какие внутренние системы у тебя реально есть</em>. Всё, что оставлено прочерком, значит «этого нет»: агент честно пропустит источник и запишет его в пробелы данных, а не подставит догадку. При первом запуске скилл сам предложит собрать паспорт — шестью вопросами или по сайту компании. Половина конвейера (карта рынка, конкуренты, комьюнити, тренды) работает вообще без настройки, на одном веб-поиске.",
+               en:"<strong>It works for any company.</strong> Nothing in the skill or the agents is hard-wired to a particular company, product, industry or tool stack. Everything company-specific lives in one file — <code>~/.claude/discovery-profile.md</code> — filled in once: company and product, segments, competitors, the Job Graph anchor, where reports get published, and <em>which internal systems you actually have</em>. Anything left as a dash means &quot;does not exist&quot;: the agent skips that source honestly and records a data gap instead of substituting a guess. On the first run the skill offers to build the profile for you — six questions, or a look at your company's site. Half the pipeline (market map, competitors, communities, trends) runs with no setup at all, on web search alone."},
+
+  instA_h:{ru:"Способ A — как плагин Claude Code",en:"Option A — as a Claude Code plugin"},
+  instA_note:{ru:"Две команды прямо в Claude Code — и на месте оба скилла-оркестратора и все 15 агентов, с префиксом плагина: <code>/product-discovery-flow:product-discovery</code> и <code>/product-discovery-flow:product-discovery-ru</code>, агенты — как <code>product-discovery-flow:&lt;имя-агента&gt;</code>. Обновление потом — <kbd>/plugin update product-discovery-flow</kbd>, удаление — <kbd>/plugin uninstall product-discovery-flow</kbd>. Паспорт компании всё равно нужен: либо скопируй шаблон в <code>~/.claude/discovery-profile.md</code>, либо просто запусти скилл — он соберёт его вопросами.",
+              en:"Two commands right inside Claude Code — and you have both orchestrator skills and all 15 agents, namespaced under the plugin: <code>/product-discovery-flow:product-discovery</code> and <code>/product-discovery-flow:product-discovery-ru</code>, with the agents as <code>product-discovery-flow:&lt;agent-name&gt;</code>. Update later with <kbd>/plugin update product-discovery-flow</kbd>, remove with <kbd>/plugin uninstall product-discovery-flow</kbd>. You still need the company profile: copy the template to <code>~/.claude/discovery-profile.md</code>, or just run the skill and let it interview you."},
+  instB_h:{ru:"Способ B — одной строкой в терминале",en:"Option B — one line in the terminal"},
+  instB_note:{ru:"Скрипт создаёт <code>~/.claude/agents</code>, обе папки скилла (<code>product-discovery</code> и <code>product-discovery-ru</code>) и скачивает в них все файлы с этого сайта, плюс шаблон и пример паспорта компании. Уже заполненный паспорт не перезаписывает. Ничего в системе, кроме этих файлов, не трогает. После — перезапусти Claude Code. Команды будут без префикса: <code>/product-discovery</code>.",
+              en:"The script creates <code>~/.claude/agents</code>, both skill directories (<code>product-discovery</code> and <code>product-discovery-ru</code>) and downloads all the files from this site into them, plus the company profile template and example. An already-filled profile is never overwritten. It touches nothing else on your system. Then restart Claude Code. Commands come out unprefixed: <code>/product-discovery</code>."},
+  instC_h:{ru:"Способ C — из клона репозитория",en:"Option C — from a clone of the repo"},
+  instC_note:{ru:"То же, что способ B, только файлы берутся из локального клона, а не из сети — удобно, если хочешь сначала посмотреть, что именно ставится, или подправить агентов под себя.",
+              en:"Same as option B, but the files come from a local clone instead of the network — handy if you want to read exactly what gets installed first, or tweak the agents for yourself."},
+  instD_h:{ru:"Способ D — вручную, файл за файлом",en:"Option D — manually, file by file"},
+  mstep1_h:{ru:"Создай папки",en:"Create the folders"},
+  mstep1_p:{ru:"<code>mkdir -p ~/.claude/agents ~/.claude/skills/product-discovery ~/.claude/skills/product-discovery-ru</code>",en:"<code>mkdir -p ~/.claude/agents ~/.claude/skills/product-discovery ~/.claude/skills/product-discovery-ru</code>"},
+  mstep2_h:{ru:"Положи 15 агентов",en:"Drop in the 15 agents"},
+  mstep2_p:{ru:"Скачай (или скопируй кнопкой «Копировать») каждый файл из раздела <a href='#agents' style='color:var(--accent)'>15 агентов</a> в <code>~/.claude/agents/&lt;идентификатор&gt;.md</code>. Идентификатор — это синяя моно-строка на карточке, она же имя файла.",
+             en:"Download (or use the \"Copy\" button for) each file from the <a href='#agents' style='color:var(--accent)'>15 agents</a> section into <code>~/.claude/agents/&lt;identifier&gt;.md</code>. The identifier is the navy monospace line on the card — that's the filename too."},
+  mstep3_h:{ru:"Положи скилл",en:"Drop in the skill"},
+  mstep3_p:{ru:"Скачай <a href='files/skill/SKILL.md' download style='color:var(--accent)'>SKILL.md</a> в <code>~/.claude/skills/product-discovery/SKILL.md</code>. Нужна русская версия — <a href='files/skill-ru/SKILL.md' download style='color:var(--accent)'>этот файл</a> в <code>~/.claude/skills/product-discovery-ru/SKILL.md</code>. Можно поставить обе.",
+             en:"Download <a href='files/skill/SKILL.md' download style='color:var(--accent)'>SKILL.md</a> into <code>~/.claude/skills/product-discovery/SKILL.md</code>. For the Russian variant, put <a href='files/skill-ru/SKILL.md' download style='color:var(--accent)'>this file</a> into <code>~/.claude/skills/product-discovery-ru/SKILL.md</code>. Installing both is fine."},
+  mstep35_h:{ru:"Заполни паспорт компании",en:"Fill in the company profile"},
+  mstep35_p:{ru:"Скачай <a href='files/profile/discovery-profile.template.md' download style='color:var(--accent)'>шаблон</a> в <code>~/.claude/discovery-profile.md</code> и заполни. Пример на вымышленной компании — <a href='files/profile/discovery-profile.example.md' download style='color:var(--accent)'>здесь</a>. Можно и пропустить: при первом запуске скилл предложит собрать паспорт сам.",
+             en:"Download the <a href='files/profile/discovery-profile.template.md' download style='color:var(--accent)'>template</a> into <code>~/.claude/discovery-profile.md</code> and fill it in. A worked example on a made-up company is <a href='files/profile/discovery-profile.example.md' download style='color:var(--accent)'>here</a>. You can also skip this — the first run will offer to build the profile for you."},
+  mstep4_h:{ru:"Перезапусти Claude Code",en:"Restart Claude Code"},
+  mstep4_p:{ru:"Чтобы он подхватил новые агенты и скилл. Проверь командой <kbd>/agents</kbd> — должно появиться 15 новых.",
+             en:"So it picks up the new agents and skill. Check with <kbd>/agents</kbd> — 15 new ones should appear."},
+  mstep5_h:{ru:"Запусти",en:"Run it"},
+  mstep5_p:{ru:"<code>/product-discovery-ru</code> — и опиши задачу, когда спросит. Или сразу: <code>/product-discovery-ru нужно понять, стоит ли делать X для сегмента Y</code>. Англоязычная версия — <code>/product-discovery</code>.",
+             en:"<code>/product-discovery</code> — and describe the task when asked. Or inline: <code>/product-discovery figure out whether we should build X for segment Y</code>."},
+  deps_h:{ru:"Что нужно подключить для полного прогона",en:"What to connect for a full run"},
+  deps_sub:{ru:"WebSearch/WebFetch встроены в Claude Code — шести агентам из пятнадцати больше ничего не нужно. Остальное — внешние коннекторы (MCP) к <em>твоим</em> системам, которые авторизуются через <kbd>/mcp</kbd> или настройки коннекторов claude.ai. Без них соответствующие шаги просто вернут «нет данных», но конвейер не сломается.",
+            en:"WebSearch/WebFetch are built into Claude Code — six of the fifteen agents need nothing else. The rest are MCP connectors to <em>your own</em> systems, authorized via <kbd>/mcp</kbd> or the claude.ai connector settings. Without them the relevant steps simply return \"no data\" — the pipeline won't break."},
+  deps_c1:{ru:"Зависимость",en:"Dependency"},
+  deps_c2:{ru:"Кому нужна",en:"Who needs it"},
+  deps_c3:{ru:"Статус",en:"Status"},
+  dep1_who:{ru:"<code>market-source-map-agent</code>, <code>feature-intelligence-agent</code>, <code>community-signal-intelligence-agent</code>, <code>trend-analyst</code>, <code>ajtbd-segmentation-agent</code>, <code>market-opportunity-roi-agent</code>",en:"<code>market-source-map-agent</code>, <code>feature-intelligence-agent</code>, <code>community-signal-intelligence-agent</code>, <code>trend-analyst</code>, <code>ajtbd-segmentation-agent</code>, <code>market-opportunity-roi-agent</code>"},
+  dep2_name:{ru:"<code>Вики / база знаний</code> (Notion, Confluence…)",en:"<code>Wiki / docs</code> (Notion, Confluence…)"},
+  dep2_who:{ru:"<code>context-recovery-agent</code>, <code>product-knowledge-agent</code>, публикация в <code>discovery-final-report-agent</code> и <code>report-translation-agent</code>",en:"<code>context-recovery-agent</code>, <code>product-knowledge-agent</code>, publishing in <code>discovery-final-report-agent</code> and <code>report-translation-agent</code>"},
+  dep3_name:{ru:"<code>Выручка · CRM · чат · аналитика · поддержка</code>",en:"<code>Revenue · CRM · chat · analytics · support</code>"},
+  dep3_who:{ru:"<code>internal-data-agent</code> (шаги 3c и 8) — подключи то, что у тебя есть",en:"<code>internal-data-agent</code> (steps 3c and 8) — connect whatever you have"},
+  dep4_who:{ru:"<code>context-recovery-agent</code>, <code>product-knowledge-agent</code> — иначе fallback на WebFetch",en:"<code>context-recovery-agent</code>, <code>product-knowledge-agent</code> — otherwise falls back to WebFetch"},
+  dep5_name:{ru:"Канон Next Move Theory на диске",en:"Next Move Theory canon on disk"},
+  dep5_who:{ru:"<code>ajtbd-canon-validator</code> читает канон перед проверкой — без канона он вернёт <code>CANON UNAVAILABLE</code> и откажется работать, а не станет валидировать по памяти. Забрать канон: <a href='https://github.com/zamesin/Next-Move-Theory-Canon-and-Skills' target='_blank' rel='noopener' style='color:var(--accent)'>github.com/zamesin/Next-Move-Theory-Canon-and-Skills</a> — положи в <code>~/Next-Move-Theory-Canon-and-Skills/</code> или укажи путь в разделе 6 паспорта.",
+            en:"<code>ajtbd-canon-validator</code> reads the canon before validating — without it, it returns <code>CANON UNAVAILABLE</code> and refuses to run rather than validate from memory. Get the canon: <a href='https://github.com/zamesin/Next-Move-Theory-Canon-and-Skills' target='_blank' rel='noopener' style='color:var(--accent)'>github.com/zamesin/Next-Move-Theory-Canon-and-Skills</a> — put it in <code>~/Next-Move-Theory-Canon-and-Skills/</code> or point section 6 of the profile at it."},
+  status_builtin:{ru:"встроено",en:"built-in"},
+  status_req:{ru:"подключи, если есть",en:"connect if you have it"},
+  status_opt:{ru:"опционально",en:"optional"},
+  status_canon:{ru:"нужен для шага 5",en:"required for step 5"},
+  call_fixes:{ru:"<strong>Паспорт компании — единственное, что нужно заполнить.</strong> Установщик кладёт рядом шаблон <code>~/.claude/discovery-profile.template.md</code> и заполненный пример на вымышленной компании <code>discovery-profile.example.md</code>. Можно заполнить руками (скопируй шаблон в <code>discovery-profile.md</code>), а можно ничего не делать — при первом запуске скилл сам предложит собрать его за шесть вопросов. Уже существующий профиль установщик <strong>не перезаписывает</strong>. Секреты в профиль не клади: только имена и ссылки, никаких ключей и токенов.",
+              en:"<strong>The company profile is the only thing you fill in.</strong> The installer drops a template at <code>~/.claude/discovery-profile.template.md</code> next to a fully worked example on a made-up company, <code>discovery-profile.example.md</code>. Fill it by hand (copy the template to <code>discovery-profile.md</code>) — or do nothing, and the first run will offer to build it from six questions. An existing profile is <strong>never overwritten</strong>. Keep secrets out of it: names and links only, no keys or tokens."},
+  call_verify:{ru:"<strong>Как понять, что всё встало.</strong> Открой Claude Code → <kbd>/agents</kbd>: в списке должны быть все 15 — под идентификаторами в kebab-case (<code>discovery-request-agent</code>, <code>context-recovery-agent</code>, … <code>report-translation-agent</code>), а при установке плагином — с префиксом <code>product-discovery-flow:</code>. Скиллы проверяются так: набери <kbd>/</kbd> и найди в списке <code>product-discovery</code> и <code>product-discovery-ru</code>. Запусти на маленьком тестовом брифе — первым делом скилл проверит паспорт компании (Шаг 0.0), а потом задаст вопросы Шага 0.",
+               en:"<strong>How to know it's all in.</strong> Open Claude Code → <kbd>/agents</kbd>: the list should show all 15 under their kebab-case identifiers (<code>discovery-request-agent</code>, <code>context-recovery-agent</code>, … <code>report-translation-agent</code>) — prefixed with <code>product-discovery-flow:</code> if you installed the plugin. Check the skills by typing <kbd>/</kbd> and finding both <code>product-discovery</code> and <code>product-discovery-ru</code> in the list. Run one on a small test brief — it will check the company profile first (Step 0.0), then ask the Step 0 questions."},
+  installall_h:{ru:"Исходник установщика",en:"The installer's source"},
+  installsh_h:{ru:"📄 Исходник <code style='font-size:13px'>install.sh</code>",en:"📄 <code style='font-size:13px'>install.sh</code> source"},
+
+  btn_copy:{ru:"Копировать",en:"Copy"},
+  btn_download:{ru:"Скачать",en:"Download"},
+
+  footer_author:{ru:`Автор: ${AUTHOR_A}`,en:`Author: ${AUTHOR_A}`},
+  footer_line1:{ru:"Product Discovery Flow · методология AJTBD (Иван Замесин) · для Claude Code",en:"Product Discovery Flow · AJTBD methodology (Ivan Zamesin) · for Claude Code"},
+  footer_line2:{ru:"Открытый исходный код под лицензией MIT. Работает для любой компании — всё специфичное живёт в паспорте.",en:"Open source under the MIT license. Works for any company — everything specific lives in the profile."},
+};
+
+/* ---------- phase labels (replace the old per-phase colour coding) ---------- */
+const PHASE_LABEL = {
+  prep:{ru:"Подготовка",en:"Prep"},
+  data:{ru:"Сбор данных",en:"Data"},
+  comp:{ru:"Разведка",en:"Recon"},
+  gate:{ru:"Гейт",en:"Gate"},
+  seg:{ru:"Сегментация",en:"Segments"},
+  rep:{ru:"Отчёт",en:"Report"},
+};
+
+/* ---------- pipeline data — agent identifiers as registered in Claude Code ---------- */
+const PIPE = [
+  {step:{ru:"Шаг 1",en:"Step 1"},phase:"prep",cards:[{n:"discovery-request-agent",d:{ru:"Сырой бриф → структурированный запрос",en:"Raw brief → structured request"}}]},
+  {step:{ru:"Шаг 2",en:"Step 2"},phase:"prep",cards:[{n:"context-recovery-agent",d:{ru:"Поднимает прошлые Discovery-отчёты, ищет белые пятна",en:"Recovers past Discovery reports, finds blind spots"}}]},
+  {step:{ru:"Шаг 3",en:"Step 3"},phase:"data",parallel:true,cards:[
+    {badge:"3a",n:"market-source-map-agent",d:{ru:"Карта рынка и источников",en:"Market & source map"}},
+    {badge:"3b",n:"product-knowledge-agent",d:{ru:"Свои help-доки + инженерная вики",en:"Own help docs + engineering wiki"}},
+    {badge:"3c",n:"internal-data-agent",d:{ru:"Свои метрики / CRM / чат / комьюнити",en:"Own metrics / CRM / chat / community"}}]},
+  {step:{ru:"Шаг 4",en:"Step 4"},phase:"comp",parallel:true,cards:[
+    {badge:"4a",n:"feature-intelligence-agent",d:{ru:"Разбор фичи у конкурентов",en:"Feature teardown vs competitors"}},
+    {badge:"4b",n:"community-signal-intelligence-agent",d:{ru:"Reddit / G2 / Capterra / соцсети",en:"Reddit / G2 / Capterra / social"}},
+    {badge:"4c",n:"trend-analyst",d:{ru:"Слабые сигналы и тренды",en:"Weak signals & trends"}}]},
+  {step:{ru:"Шаг 5 · ГЕЙТ",en:"Step 5 · GATE"},phase:"gate",gate:true,cards:[{badge:"PASS / BLOCK",n:"ajtbd-canon-validator",d:{ru:"BLOCK → стоп, поправить формулировки, перезапуск",en:"BLOCK → stop, fix phrasing, re-run"}}]},
+  {step:{ru:"Шаг 6",en:"Step 6"},phase:"seg",cards:[{n:"ajtbd-segmentation-agent",d:{ru:"Job Graph → сегменты с приоритетами",en:"Job Graph → prioritized segments"}}]},
+  {step:{ru:"Шаг 7",en:"Step 7"},phase:"seg",cards:[{n:"discovery-qa-agent",d:{ru:"QA качества + ручной to-do для PM",en:"Quality QA + manual PM to-do"}}]},
+  {step:{ru:"Шаг 8",en:"Step 8"},phase:"seg",cards:[{n:"internal-data-agent",note:{ru:"(повторно)",en:"(again)"},d:{ru:"Закрывает пробелы из шага 7",en:"Closes gaps from step 7"}}]},
+  {step:{ru:"Шаг 9",en:"Step 9"},phase:"rep",opt:true,cards:[{n:"market-opportunity-roi-agent",d:{ru:"TAM/SAM/SOM — по умолчанию пропускается",en:"TAM/SAM/SOM — skipped by default"}}]},
+  {step:{ru:"Шаг 10",en:"Step 10"},phase:"rep",cards:[{n:"discovery-final-report-agent",d:{ru:"Отчёт (11 секций) → публикация (EN)",en:"Report (11 sections) → publish (EN)"}}]},
+  {step:{ru:"Шаг 10.5 · ГЕЙТ",en:"Step 10.5 · GATE"},phase:"gate",gate:true,cards:[{badge:{ru:"HIGH → стоп",en:"HIGH → stop"},n:"slop-logic-qa-agent",d:{ru:"Ловит AI-слоп и логические дыры",en:"Catches AI slop & logic holes"}}]},
+  {step:{ru:"Шаг 11",en:"Step 11"},phase:"rep",cards:[{n:"report-translation-agent",d:{ru:"Перевод → публикация (если задан язык)",en:"Translation → publish (if a language is set)"}}]},
+];
+
+/* ---------- agents data ----------
+   `slug` is both the filename and the agent's `name:` in its YAML header —
+   since the kebab-case rename they are the same string, and that is what
+   Claude Code shows in /agents. `title` is the human-readable label only. */
+const AGENTS = [
+  {slug:"discovery-request-agent",title:"Discovery Request",step:{ru:"Шаг 1",en:"Step 1"},phase:"prep",model:"sonnet",
+   tools:{ru:"все (нужен только текст)",en:"all (text only)"},needs:[],
+   role:{ru:"Причёсывает сырой бриф в структурированный Discovery Request: research question, сегменты по Job Graph, scope, предположения, ожидаемый результат. Решений намеренно не предлагает.",
+         en:"Turns a raw brief into a structured Discovery Request: research question, segments by Job Graph, scope, assumptions, expected outcome. Deliberately proposes no solutions."}},
+  {slug:"context-recovery-agent",title:"Context Recovery",step:{ru:"Шаг 2",en:"Step 2"},phase:"prep",model:"sonnet",
+   tools:{ru:"все",en:"all"},needs:[{ru:"Архив исследований",en:"Research archive"},{ru:"Firecrawl (опц.)",en:"Firecrawl (opt.)"}],
+   role:{ru:"Читает ваши прошлые Discovery-отчёты (адрес архива — из паспорта компании), достаёт уже изученных конкурентов, задокументированные Jobs (переводя старый Christensen-формат в канон Замесина) и покрытые сегменты. Возвращает список белых пятен. Если архива нет — честно скажет, что это первое исследование по теме.",
+         en:"Reads your past Discovery reports (the archive location comes from the company profile) and extracts already-studied competitors, documented Jobs (converting old Christensen phrasing into the Zamesin canon) and covered segments. Returns a list of blind spots. With no archive, it says plainly that this is the first documented research on the topic."}},
+  {slug:"market-source-map-agent",title:"Market & Source Map",step:{ru:"Шаг 3a",en:"Step 3a"},phase:"data",model:"sonnet",
+   tools:{ru:"WebSearch, WebFetch",en:"WebSearch, WebFetch"},needs:[],
+   role:{ru:"Строит карту рынка: прямые конкуренты, субституты, смежные решения → для каждого сегмент, Job и первичные источники. Отдаёт строго JSON, без прозы.",
+         en:"Builds the market map: direct competitors, substitutes, adjacent solutions → segment, Job and primary sources for each. Returns strict JSON, no prose."}},
+  {slug:"product-knowledge-agent",title:"Product Knowledge",step:{ru:"Шаг 3b",en:"Step 3b"},phase:"data",model:"sonnet",
+   tools:{ru:"все",en:"all"},needs:[{ru:"База знаний / вики",en:"Knowledge base / wiki"},{ru:"Web/Firecrawl",en:"Web/Firecrawl"}],
+   role:{ru:"Прочёсывает вашу собственную базу знаний и внутреннюю инженерную вики (адреса — из паспорта компании): релевантные фичи, техограничения, что уже реализовано или запланировано. Это AS-IS-правда о продукте, с которой сравнивается всё остальное.",
+         en:"Combs your own knowledge base and internal engineering wiki (locations come from the company profile): relevant features, technical limits, what's already shipped or planned. This is the AS-IS truth about the product that everything else is compared against."}},
+  {slug:"internal-data-agent",title:"Internal Data",step:{ru:"Шаги 3c · 8",en:"Steps 3c · 8"},phase:"data",model:"sonnet",
+   tools:{ru:"все",en:"all"},needs:[{ru:"Метрики выручки",en:"Revenue metrics"},{ru:"CRM",en:"CRM"},{ru:"Командный чат",en:"Team chat"},{ru:"Комьюнити",en:"Community"},{ru:"Продуктовая аналитика",en:"Product analytics"}],
+   role:{ru:"Снимает данные с тех платформ, которые подключены <em>у тебя</em> — список берётся из паспорта компании, а не зашит: метрики подписок (MRR/churn/ARPA/LTV), CRM (сделки, win/loss), каналы командного чата, комьюнити, продуктовая аналитика, тикеты поддержки. Даёт количественный + качественный срез с разбивкой по сегментам. Ненастроенный источник пропускает и пишет в пробелы данных.",
+         en:"Pulls data from the platforms <em>you</em> have connected — the list comes from the company profile, nothing is hard-wired: subscription metrics (MRR/churn/ARPA/LTV), CRM (deals, win/loss), team chat channels, community, product analytics, support tickets. Delivers a quantitative + qualitative slice broken down by segment. A source that is not configured gets skipped and logged as a data gap."}},
+  {slug:"feature-intelligence-agent",title:"Feature Intelligence",step:{ru:"Шаг 4a",en:"Step 4a"},phase:"comp",model:"sonnet",
+   tools:{ru:"WebSearch, WebFetch",en:"WebSearch, WebFetch"},needs:[],
+   role:{ru:"Глубокий разбор конкретной фичи у 2–5 конкурентов: какой Core Job закрывает, продуктовая логика, трейд-оффы, готовность к масштабу. Мышление senior PM + discovery lead + архитектор B2B SaaS.",
+         en:"Deep dive on one specific feature across 2–5 competitors: which Core Job it serves, product logic, trade-offs, scale readiness. Thinks as senior PM + discovery lead + B2B SaaS architect."}},
+  {slug:"community-signal-intelligence-agent",title:"Community Signal Intelligence",step:{ru:"Шаг 4b",en:"Step 4b"},phase:"comp",model:"opus",
+   tools:{ru:"WebSearch, WebFetch",en:"WebSearch, WebFetch"},needs:[],
+   role:{ru:"Собирает публичные сигналы (Reddit, G2, Capterra, Trustpilot, соцсети): реальные боли, обходные пути, триггеры переключения и покупки, эмоции — через линзу AJTBD. Единственный агент на Opus.",
+         en:"Gathers public signals (Reddit, G2, Capterra, Trustpilot, social): real pains, workarounds, switching and purchase triggers, emotions — through the AJTBD lens. The only agent on Opus."}},
+  {slug:"trend-analyst",title:"Trend Analyst",step:{ru:"Шаг 4c",en:"Step 4c"},phase:"comp",model:"sonnet",
+   tools:{ru:"WebSearch, WebFetch",en:"WebSearch, WebFetch"},needs:[],
+   role:{ru:"Ловит слабые сигналы и формирующиеся тренды, которых ещё нет у конкурентов и которые пользователи явно не проговаривают: техсдвиги, регуляторка, изменения поведения. Строит 2–4 сценария с диапазонами вероятностей.",
+         en:"Catches weak signals and emerging trends not yet visible in competitors and not explicitly voiced by users: tech shifts, regulation, behavior changes. Builds 2–4 scenarios with probability ranges."}},
+  {slug:"ajtbd-canon-validator",title:"AJTBD Canon Validator",step:{ru:"Шаг 5 · ГЕЙТ",en:"Step 5 · GATE"},phase:"gate",model:"sonnet",
+   tools:{ru:"Read, Grep, Glob, Bash, WebFetch",en:"Read, Grep, Glob, Bash, WebFetch"},needs:[{ru:"Канон NMT на диске",en:"NMT canon on disk"}],
+   role:{ru:"Проверяет каждый Job, уровень и критерий успеха против канона Замесина. Вердикт PASS / BLOCK со списком находок. При BLOCK конвейер стоп. Сам ничего не переписывает. Без канона на диске возвращает CANON UNAVAILABLE и отказывается валидировать по памяти.",
+         en:"Checks every Job, level and success criterion against Zamesin's canon. Verdict PASS / BLOCK with a list of findings. On BLOCK the pipeline stops. Rewrites nothing itself. With no canon on disk it returns CANON UNAVAILABLE rather than validating from memory."}},
+  {slug:"ajtbd-segmentation-agent",title:"AJTBD Segmentation",step:{ru:"Шаг 6",en:"Step 6"},phase:"seg",model:"sonnet",
+   tools:{ru:"WebSearch, WebFetch",en:"WebSearch, WebFetch"},needs:[],
+   role:{ru:"Строит Job Graph (Big → Core → Small → Micro) и группирует людей в сегменты по схожести Job Graph + критериев успеха. Оценивает сегменты по ценности, прибыльности, масштабируемости и Critical Chain.",
+         en:"Builds the Job Graph (Big → Core → Small → Micro) and clusters people into segments by Job Graph + success-criteria similarity. Scores segments on value, profitability, scalability and the Critical Chain."}},
+  {slug:"discovery-qa-agent",title:"Discovery QA & PM Action",step:{ru:"Шаг 7",en:"Step 7"},phase:"seg",model:"sonnet",
+   tools:{ru:"все",en:"all"},needs:[],
+   role:{ru:"Оценивает качество исследования (стратегическое соответствие — по паспорту компании, покрытие сегментов, качество Jobs и доказательств), ставит флаги и формирует список доп-запросов к аналитике + ручной to-do для продакта (интервью, ручные выгрузки, разговоры с продажами).",
+         en:"Audits research quality (strategic fit — against the company profile, segment coverage, Job and evidence quality), raises flags and produces a list of extra analytics queries + a manual PM to-do (interviews, manual exports, talks with Sales)."}},
+  {slug:"market-opportunity-roi-agent",title:"Market Opportunity & ROI",step:{ru:"Шаг 9 · опц.",en:"Step 9 · opt."},phase:"rep",model:"opus",
+   tools:{ru:"все",en:"all"},needs:[{ru:"WebSearch",en:"WebSearch"}],
+   role:{ru:"Считает рыночную возможность: TAM/SAM/SOM двумя методами (top-down + bottom-up), воронку аудитории, ценообразование конкурентов, экономический потенциал сегментов по 4 измерениям. По умолчанию пропускается.",
+         en:"Sizes the opportunity: TAM/SAM/SOM two ways (top-down + bottom-up), audience funnel, competitor pricing, segment economics across 4 dimensions. Skipped by default."}},
+  {slug:"discovery-final-report-agent",title:"Discovery Final Report",step:{ru:"Шаг 10",en:"Step 10"},phase:"rep",model:"sonnet",
+   tools:{ru:"все",en:"all"},needs:[{ru:"Куда публиковать (из паспорта)",en:"Publishing target (from profile)"}],
+   role:{ru:"Форматирует одобренные находки в трёхслойный Discovery-отчёт (11 секций: Exec для руководителей — 1–6, Body для продукта и разработки — 7–9, Appendix — 10–11) и публикует на английском туда, где живёт документация. Новых выводов не придумывает — только форматирует.",
+         en:"Formats approved findings into a three-layer Discovery report (11 sections: Exec for leadership — 1–6, Body for product and engineering — 7–9, Appendix — 10–11) and publishes it in English wherever your docs live. Invents no new conclusions — only formats."}},
+  {slug:"slop-logic-qa-agent",title:"Slop & Logic QA",step:{ru:"Шаг 10.5 · ГЕЙТ",en:"Step 10.5 · GATE"},phase:"gate",model:"sonnet",
+   tools:{ru:"Read, Grep, Glob, Bash, WebFetch",en:"Read, Grep, Glob, Bash, WebFetch"},needs:[],
+   role:{ru:"Читает готовый отчёт (по ссылке, из файла или прямо из текста) и ловит AI-слоп (расплывчатости, circular reasoning, пустые превосходства) и логические нестыковки между секциями — с цитатами и severity HIGH/MED/LOW. Обязан доказать, что реально прочитал документ. При HIGH конвейер стоп.",
+         en:"Reads the finished report (from a link, a file, or pasted text) and catches AI slop (vagueness, circular reasoning, hollow superlatives) and logical inconsistencies between sections — with quotes and HIGH/MED/LOW severity. Must prove it actually read the document. On HIGH the pipeline stops."}},
+  {slug:"report-translation-agent",title:"Report Translation",step:{ru:"Шаг 11",en:"Step 11"},phase:"rep",model:"sonnet",
+   tools:{ru:"все",en:"all"},needs:[{ru:"Куда публиковать (из паспорта)",en:"Publishing target (from profile)"}],
+   role:{ru:"Переводит финальный отчёт с английского на язык, указанный в паспорте компании, сохраняя структуру и форматирование (термины и лейблы AJTBD остаются на английском, Job не превращается в существительное). Публикует перевод отдельной страницей. Если язык не задан — шаг пропускается.",
+         en:"Translates the final report from English into the language set in the company profile, preserving structure and formatting (AJTBD terms and labels stay in English; a Job never degrades into a noun phrase). Publishes the translation as a separate page. If no language is set, the step is skipped."}},
+];
+
+function detectLang(){
+  const saved = localStorage.getItem("df_lang");
+  if(saved==="ru"||saved==="en") return saved;                 // explicit user choice wins
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
+  return nav.startsWith("ru") ? "ru" : "en";                   // otherwise follow browser locale
+}
+let lang = detectLang();
+const $ = s=>document.querySelector(s);
+const tt = (o)=> (o && typeof o==="object") ? (o[lang]??o.en) : o;
+function el(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstChild;}
+
+/* ---------- render pipeline ---------- */
+function renderPipe(){
+  const box = $("#pipe"); box.innerHTML="";
+  PIPE.forEach(row=>{
+    const tag = row.parallel ? `<span class="par">${lang==='ru'?'∥ параллельно':'∥ parallel'}</span>` : (row.opt?`<span class="par">${lang==='ru'?'опц.':'opt.'}</span>`:"");
+    const cards = row.cards.map(c=>{
+      const badge = c.badge ? `<span class="badge">${tt(c.badge)}</span>` : "";
+      const note = c.note ? ` <span style="color:var(--muted);font-weight:400">${tt(c.note)}</span>` : "";
+      return `<div class="pcard${row.gate?' gate':''}"><div class="phead"><span class="pn">${c.n}${note}</span>${badge}</div><div class="pd">${tt(c.d)}</div></div>`;
+    }).join("");
+    box.appendChild(el(`<div class="prow"><div class="pstep">${tt(row.step)} ${tag}</div><div class="pcards">${cards}</div></div>`));
+  });
+}
+
+/* ---------- render agents ---------- */
+function renderAgents(){
+  const grid = $("#agent-grid"); grid.innerHTML="";
+  AGENTS.forEach(a=>{
+    const needs = a.needs.map(n=>`<span class="chip need">${tt(n)}</span>`).join("");
+    const card = el(`<div class="agent${a.phase==='gate'?' is-gate':''}" data-file="files/agents/${a.slug}.md" data-card="agent">
+      <div class="top">
+        <span class="phase">${tt(PHASE_LABEL[a.phase])}</span>
+        <span class="stepb">${tt(a.step)}</span>
+      </div>
+      <h3>${a.title}</h3>
+      <div class="aid">${a.slug}</div>
+      <div class="role">${tt(a.role)}</div>
+      <div class="meta"><span class="chip m">🧠 ${a.model}</span><span class="chip">🔧 ${tt(a.tools)}</span>${needs}</div>
+      <div class="acts">
+        <button class="sbtn src-toggle"></button>
+        <button class="sbtn copy-file">⧉ ${tt(T.btn_copy)}</button>
+        <a class="sbtn" href="files/agents/${a.slug}.md" download>↓ .md</a>
+      </div>
+      <div class="src"><div class="srchead"><span>~/.claude/agents/${a.slug}.md</span></div><pre class="code"></pre></div>
+    </div>`);
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- source toggle labels ---------- */
+function toggleLabel(host){
+  const open = host.querySelector(".src")?.classList.contains("open");
+  const agent = host.dataset.card==="agent";
+  if(agent) return open ? (lang==='ru'?'‹ / › Скрыть':'‹ / › Hide') : (lang==='ru'?'‹ / › Исходник':'‹ / › Source');
+  return open ? (lang==='ru'?'Скрыть':'Hide') : (lang==='ru'?'Показать':'Show');
+}
+function updateToggleLabels(){ document.querySelectorAll(".src-toggle").forEach(b=>{const h=b.closest("[data-file]"); if(h) b.textContent=toggleLabel(h);}); }
+
+/* ---------- install commands ---------- */
+const cmdText = {
+  plugin: `/plugin marketplace add ${REPO}\n/plugin install product-discovery-flow@dervlad`,
+  clone:  `git clone ${REPO_URL}.git\ncd product-discovery-flow\nbash install-local.sh`,
+};
+function buildCmds(){
+  const plugin = $("#plugin-cmd");
+  if(plugin){
+    const note = lang==='ru' ? "# внутри Claude Code:" : "# inside Claude Code:";
+    plugin.innerHTML = `<span class="c">${note}</span><br><span class="p">/plugin</span> marketplace add ${REPO}<br><span class="p">/plugin</span> install product-discovery-flow@dervlad`;
+  }
+  const curl = $("#curl-cmd");
+  if(curl){
+    const note = lang==='ru' ? "# поставит 15 агентов + оба скилла в ~/.claude/" : "# installs 15 agents + both skills into ~/.claude/";
+    curl.innerHTML = `<span class="c">${note}</span><br><span class="p">curl</span> -fsSL ${location.origin}/install.sh | bash`;
+  }
+  const clone = $("#clone-cmd");
+  if(clone){
+    clone.innerHTML = `<span class="p">git</span> clone ${REPO_URL}.git<br><span class="p">cd</span> product-discovery-flow<br><span class="p">bash</span> install-local.sh`;
+  }
+}
+function curlCmd(){ return `curl -fsSL ${location.origin}/install.sh | bash`; }
+
+/* ---------- set language ---------- */
+function setLang(l){
+  lang = l; localStorage.setItem("df_lang", l);
+  document.documentElement.setAttribute("data-lang", l);
+  document.documentElement.lang = l;
+  document.title = T.__title[l];
+  document.querySelectorAll("[data-t]").forEach(e=>{ const k=e.dataset.t; if(T[k]) e.innerHTML = T[k][l]; });
+  document.querySelectorAll(".langbtn").forEach(b=>b.classList.toggle("on", b.dataset.l===l));
+  renderPipe(); renderAgents(); buildCmds(); updateToggleLabels();
+}
+
+/* ---------- interactions ---------- */
+const toast = $("#toast"); let toastT;
+function showToast(msg){ toast.textContent=msg; toast.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>toast.classList.remove("show"),1600); }
+const cache={};
+async function fetchFile(path){ if(cache[path]) return cache[path]; const r=await fetch(path); if(!r.ok) throw new Error("HTTP "+r.status); const t=await r.text(); cache[path]=t; return t; }
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); showToast(lang==='ru'?"Команда скопирована":"Command copied"); }
+  catch(_){ showToast(lang==='ru'?"Не удалось скопировать":"Copy failed"); }
+}
+
+document.addEventListener("click", async (e)=>{
+  const lb = e.target.closest(".langbtn");
+  if(lb){ setLang(lb.dataset.l); return; }
+  if(e.target.id==="copy-plugin"){ await copyText(cmdText.plugin); return; }
+  if(e.target.id==="copy-curl"){ await copyText(curlCmd()); return; }
+  if(e.target.id==="copy-clone"){ await copyText(cmdText.clone); return; }
+  const host = e.target.closest("[data-file]"); if(!host) return;
+  const path = host.getAttribute("data-file");
+  if(e.target.classList.contains("copy-file")){
+    try{ const t=await fetchFile(path); await navigator.clipboard.writeText(t); showToast(lang==='ru'?"Скопировано в буфер":"Copied to clipboard"); }
+    catch(_){ showToast(lang==='ru'?"Ошибка — скачай файл напрямую":"Error — download the file directly"); }
+    return;
+  }
+  if(e.target.classList.contains("src-toggle")){
+    const boxEl = host.querySelector(".src"); const pre = boxEl.querySelector("pre.code");
+    const opening = !boxEl.classList.contains("open");
+    boxEl.classList.toggle("open");
+    if(opening && !pre.dataset.loaded){
+      try{ pre.textContent = await fetchFile(path); pre.dataset.loaded="1"; }
+      catch(_){ pre.textContent = (lang==='ru'?"Не удалось загрузить исходник. Открой файл напрямую: ":"Could not load source. Open the file directly: ")+path; }
+    }
+    updateToggleLabels();
+  }
+});
+
+setLang(lang);
+</script>
+</body>
+</html>

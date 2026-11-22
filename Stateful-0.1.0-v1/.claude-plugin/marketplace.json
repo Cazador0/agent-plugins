@@ -1,0 +1,15 @@
+{
+  "name": "stateful",
+  "description": "Stateful: evidence-aware condition mapping and specification for software features and surfaces.",
+  "owner": {
+    "name": "Saleh Kayyali"
+  },
+  "plugins": [
+    {
+      "name": "stateful",
+      "source": "./",
+      "description": "Seven skills for structural description, condition discovery, human-confirmed triage, specification, audit, prompts, and graphs.",
+      "version": "0.1.0"
+    }
+  ]
+}

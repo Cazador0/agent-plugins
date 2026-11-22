@@ -1,0 +1,5 @@
+JGS Goal-to-Spec Kit - External Release
+Version:    1.3.1
+Tag:        v1.3.1 (apply to the external repo after staging)
+Staged:     2026-06-26T14:05:00+00:00
+Vendor:     JG Systems Consulting Ltd.

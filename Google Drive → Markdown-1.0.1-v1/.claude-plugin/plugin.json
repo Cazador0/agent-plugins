@@ -1,0 +1,22 @@
+{
+  "name": "gdrive-to-markdown",
+  "displayName": "Google Drive → Markdown",
+  "version": "1.0.1",
+  "description": "Imports Google Docs, Sheets and Slides into a clean Markdown knowledge base — in full, auto-filed by content — via the Google Drive connector. No API keys or OAuth setup.",
+  "author": {
+    "name": "Rodion Scryabin (beaverbeard)",
+    "url": "https://github.com/beaverbeard"
+  },
+  "homepage": "https://github.com/beaverbeard/gdrive-to-markdown",
+  "repository": "https://github.com/beaverbeard/gdrive-to-markdown",
+  "license": "MIT",
+  "keywords": [
+    "google-drive",
+    "markdown",
+    "knowledge-base",
+    "import"
+  ],
+  "skills": [
+    "./.claude/skills/"
+  ]
+}

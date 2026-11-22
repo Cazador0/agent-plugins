@@ -1,0 +1,38 @@
+{
+  "name": "software-framework",
+  "description": "Software engineering meta-router — 15 frameworks (Scientific Debugging, Bisection, Observability, Hexagonal, DDD, Event Sourcing/CQRS, Modular Monolith, SOLID, 12-Factor, Resilience Patterns, Strangler Fig, Team Topologies, OWASP Security, CI/CD Basics, API Design). Built on real Korean growth scenarios (Toss, Kakao, Coupang, Naver) and regulatory context (FSC, 전자금융업, PG). Invoke /code.",
+  "version": "0.2.0",
+  "author": {
+    "name": "Choi Hee Chul",
+    "email": "ironyjk@gmail.com"
+  },
+  "homepage": "https://github.com/ironyjk/software-framework",
+  "repository": "https://github.com/ironyjk/software-framework",
+  "license": "MIT",
+  "keywords": [
+    "software-engineering",
+    "ddd",
+    "hexagonal",
+    "microservices",
+    "team-topologies",
+    "korean"
+  ],
+  "skills": [
+    "./code",
+    "./bisection",
+    "./ddd",
+    "./event-sourcing-cqrs",
+    "./hexagonal",
+    "./modular-monolith",
+    "./observability",
+    "./resilience-patterns",
+    "./scientific-debugging",
+    "./solid",
+    "./strangler-fig",
+    "./team-topologies",
+    "./twelve-factor",
+    "./owasp-security",
+    "./cicd-basics",
+    "./api-design"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "sensei-marketplace",
+  "metadata": {
+    "description": "Teaching plugins for Claude Code"
+  },
+  "owner": {
+    "name": "jreynolds-dev"
+  },
+  "plugins": [
+    {
+      "name": "sensei",
+      "description": "A reusable, character-swappable teaching plugin for Claude Code. Turn any project into a guided learning dojo with adaptive difficulty, spaced repetition, and rich session commands.",
+      "author": {
+        "name": "jreynolds-dev"
+      },
+      "source": {
+        "source": "github",
+        "repo": "jreynolds-dev/sensei"
+      },
+      "category": "learning",
+      "homepage": "https://github.com/jreynolds-dev/sensei"
+    }
+  ]
+}

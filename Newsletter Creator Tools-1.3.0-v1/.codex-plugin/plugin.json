@@ -1,0 +1,41 @@
+{
+  "name": "substack-mcp",
+  "version": "1.3.0",
+  "description": "Safe creator operations for Substack: rich drafts, Notes, analytics, and consented subscribers. Long-form posts stay draft-only; Notes publish immediately.",
+  "keywords": [
+    "mcp",
+    "substack",
+    "newsletter",
+    "ai",
+    "claude",
+    "mcp-server",
+    "model-context-protocol",
+    "cli",
+    "markdown",
+    "newsletter-automation",
+    "content-creation"
+  ],
+  "author": {
+    "name": "Conor Bronsdon",
+    "url": "https://github.com/conorbronsdon"
+  },
+  "homepage": "https://github.com/conorbronsdon/substack-mcp",
+  "repository": "https://github.com/conorbronsdon/substack-mcp",
+  "license": "MIT",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Substack MCP",
+    "shortDescription": "Substack drafts, analytics, consented subscribers; Notes publish immediately.",
+    "longDescription": "Runs the published Substack MCP server over stdio for safe creator operations across publications: rich drafts, Notes, analytics, and consented subscribers. Long-form posts have no publish, delete, or schedule tools. Notes publish immediately. Configure your own credentials outside the plugin.",
+    "developerName": "Conor Bronsdon",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "List my recent Substack posts."
+    ]
+  },
+  "skills": "./skills/"
+}

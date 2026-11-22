@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "golang-backend-skills",
+  "version": "1.0.1",
+  "description": "Independent skills for idiomatic Go backend development.",
+  "author": {
+    "name": "Dankosik",
+    "url": "https://github.com/Dankosik"
+  },
+  "homepage": "https://github.com/Dankosik/golang-backend-skills",
+  "repository": "https://github.com/Dankosik/golang-backend-skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "developer-tools",
+    "go",
+    "backend"
+  ],
+  "extensions": {
+    "io.github.dankosik.distribution": {
+      "displayName": "Go Backend Skills",
+      "shortDescription": "Independent skills for idiomatic Go backend development.",
+      "longDescription": "16 independent skills for Go backends, including HTTP, gRPC, concurrency, and persistence. Implement requested behavior, preserve project choices, and verify the specific contract that changed.",
+      "defaultPrompt": [
+        "Implement this Go backend requirement within our existing technical choices. Complete the applicable checks and fix failures introduced by the change.",
+        "Add focused tests for this Go HTTP or gRPC change using the smallest boundary that includes the changed mechanism.",
+        "Diagnose why this Go worker does not stop after cancellation. Explain the cause and verification limits; do not edit files unless fixing is requested."
+      ],
+      "brandColor": "#007D9C",
+      "skillCount": 16
+    }
+  }
+}

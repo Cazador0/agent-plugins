@@ -1,0 +1,19 @@
+{
+    "name": "playcanvas",
+    "owner": {
+        "name": "PlayCanvas",
+        "email": "support@playcanvas.com",
+        "url": "https://playcanvas.com"
+    },
+    "description": "Skills for building with PlayCanvas products",
+    "version": "0.6.2",
+    "plugins": [
+        {
+            "name": "playcanvas",
+            "source": "./",
+            "description": "Skills for building applications with PlayCanvas Engine",
+            "category": "development",
+            "keywords": ["playcanvas", "3d", "webgl", "webgpu", "game-engine"]
+        }
+    ]
+}

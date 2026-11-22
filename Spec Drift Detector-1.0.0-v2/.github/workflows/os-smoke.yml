@@ -1,0 +1,70 @@
+# OS smoke (T7 residual): Linux/macOS matrix.
+# Two independent layers:
+#   1. golden-corpus — ast-grep rule bundle check (no API key needed).
+#   2. plugin-smoke  — headless init→report over a Korean-named path.
+#      Requires the ANTHROPIC_API_KEY secret; self-skips when absent,
+#      mirroring the CI gate convention (absence never fails the build).
+name: os-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "commands/**"
+      - "hooks/**"
+      - ".github/workflows/os-smoke.yml"
+
+jobs:
+  golden-corpus:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ast-grep and jq
+        run: |
+          npm install -g @ast-grep/cli@0.44.1
+          if ! command -v jq >/dev/null 2>&1; then
+            if [ "$(uname)" = "Darwin" ]; then brew install jq; else sudo apt-get update && sudo apt-get install -y jq; fi
+          fi
+      - name: Run golden corpus
+        run: sh skills/drift-detection/rules/__tests__/run-golden.sh
+
+  plugin-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for API key (self-skip when absent)
+        id: gate
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then echo "run=true" >> "$GITHUB_OUTPUT";
+          else echo "run=false" >> "$GITHUB_OUTPUT"; echo "ANTHROPIC_API_KEY not set — smoke skipped (not a failure)"; fi
+      - name: Install Claude Code
+        if: steps.gate.outputs.run == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Smoke — fixture report under a Korean-named path
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -eu
+          WORK="$RUNNER_TEMP/한글 경로/스모크"
+          mkdir -p "$WORK"
+          cp -r test-fixtures/sample-project/. "$WORK/"
+          rm -f "$WORK"/EXPECTED*.md
+          PLUGIN_DIR="$GITHUB_WORKSPACE"
+          cd "$WORK"
+          claude --plugin-dir "$PLUGIN_DIR" --permission-mode acceptEdits \
+            -p "/spec-drift:report" > report.out 2>&1 || { cat report.out; exit 1; }
+          # The report must classify items and update the checklist in place.
+          grep -Eiq 'missing|silent-fail|hardcode-debt|changed|done' report.out
+          grep -q 'Current implementation status' SPEC_CHECKLIST.md
+          echo "smoke OK on ${{ matrix.os }} (Korean path)"

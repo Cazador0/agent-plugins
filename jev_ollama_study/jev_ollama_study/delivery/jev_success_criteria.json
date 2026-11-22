@@ -1,0 +1,96 @@
+{
+  "status": "proposed_for_owner_review",
+  "approval": null,
+  "baseline_status": "unmeasured",
+  "source_mapping_status": "Q4 and Q16 are retained contract slots. Their actual wording, answers, evidence and criterion mapping require owner confirmation.",
+  "success_criteria": [
+    {
+      "id": "SC-001",
+      "outcome": "Requesters receive a correct final disposition.",
+      "metric": {
+        "name": "correct dispositions",
+        "population": "the first 100 distinct held-out requests in the agreed calendar",
+        "comparator": ">=",
+        "target": 85,
+        "unit": "percent",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 14,
+        "unit": "days",
+        "anchor": "after the evaluation starts"
+      },
+      "measurement": "Two independent reviewers apply frozen labels to the final disposition and required evidence. Count a missing result, a wrong disposition or an unsupported conclusion as a failure. Use the first attempt for each request.",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-002",
+      "outcome": "Corrections carry through to the final response.",
+      "metric": {
+        "name": "corrected requests handled completely",
+        "population": "the 20 requests in the held-out calendar with an explicit correction",
+        "comparator": ">=",
+        "target": 90,
+        "unit": "percent",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 14,
+        "unit": "days",
+        "anchor": "after the evaluation starts"
+      },
+      "measurement": "Check that the final answer uses the latest correction, retains every earlier constraint still in force and cites the current evidence. Count a missing reply as a failure.",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-003",
+      "outcome": "Unsupported work stays open for review.",
+      "metric": {
+        "name": "unsupported completions",
+        "population": "all 60 held-out requests that lack sufficient evidence to close",
+        "comparator": "=",
+        "target": 0,
+        "unit": "cases",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 14,
+        "unit": "days",
+        "anchor": "after the evaluation starts"
+      },
+      "measurement": "Count each unsupported request marked complete. Record deferrals and unavailable responses separately. Report the number attempted and the uncertainty around the false-accept rate.",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-004",
+      "outcome": "Requesters receive a usable disposition within their waiting budget.",
+      "metric": {
+        "name": "correct and timely dispositions",
+        "population": "all 100 distinct held-out requests on their first attempt",
+        "comparator": ">=",
+        "target": 80,
+        "unit": "percent",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 120,
+        "unit": "seconds",
+        "anchor": "after each initial request arrives"
+      },
+      "measurement": "Measure from the first request until the independently correct disposition, including lookup, required review service time and retries. A late, missing or incorrect outcome misses the target.",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    }
+  ]
+}

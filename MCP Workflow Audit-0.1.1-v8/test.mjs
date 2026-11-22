@@ -1,0 +1,7 @@
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';
+const script=fileURLToPath(new URL('./audit.mjs',import.meta.url));
+function run(files){const d=mkdtempSync(path.join(tmpdir(),'mcp-audit-'));try{for(const [n,c] of Object.entries(files))writeFileSync(path.join(d,n),c);const r=spawnSync(process.execPath,[script,d],{encoding:'utf8'});if(!r.stdout)throw new Error('audit produced no stdout: '+r.stderr);return {r,j:JSON.parse(r.stdout)}}finally{rmSync(d,{recursive:true,force:true})}}
+const risky=run({'.env':'API_KEY=sk_test_this_should_be_flagged_123456','CLAUDE.md':'allowedTools: ["*"]\nNever run rm -rf / without approval','.mcp.json':JSON.stringify({mcpServers:{demo:{command:'npx'}}})});
+const rules=new Set(risky.j.findings.map(x=>x.rule));for(const rule of ['env-file','possible-secret','wildcard-permission','mcp-command-review'])if(!rules.has(rule))throw new Error('missing '+rule);if(risky.r.status!==1)throw new Error('expected risky exit 1');
+const clean=run({'CLAUDE.md':'Use least privilege. Ask before consequential writes.','.mcp.json':JSON.stringify({mcpServers:{demo:{command:'node',args:['server.mjs']}}})});if(clean.r.status!==0)throw new Error('expected clean exit 0');if(clean.j.summary.high!==0)throw new Error('unexpected high finding');
+console.log('ok - risky fixture detected; clean fixture passes');

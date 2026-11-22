@@ -1,0 +1,19 @@
+# Release-repo .gitignore (Goal-to-Spec Kit)
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+
+# Visual-QA screenshot artifacts (untracked per UX standard)
+.playwright-mcp/
+
+# Local working notes (not for public distribution)
+PUBLISHING.md
+
+# Generated logo rasters (upload artifacts; SVG source is docs/logo.svg)
+jgs-logo-*.png
+jgs-logo-*.jpg
+jgs-logo-*.gif
+.superpowers/
+docs/superpowers/

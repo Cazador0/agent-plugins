@@ -1,0 +1,24 @@
+{
+  "name": "council",
+  "displayName": "Configurable Council",
+  "version": "0.2.2",
+  "description": "Convenes a council of AI advisors you configure, from a bundled preset or a lineup you design, to pressure-test a question or decision: each advisor takes a distinct view, they critique one another anonymously, and you get one clear verdict and a first step.",
+  "author": {
+    "name": "Robin Cannon",
+    "url": "https://github.com/shinytoyrobots"
+  },
+  "homepage": "https://github.com/shinytoyrobots/configurable-council",
+  "repository": "https://github.com/shinytoyrobots/configurable-council",
+  "license": "MIT",
+  "icon": "./assets/icon.png",
+  "keywords": [
+    "council",
+    "llm-council",
+    "decision-making",
+    "advisors",
+    "peer-review",
+    "synthesis",
+    "agent-skills",
+    "grok-build"
+  ]
+}

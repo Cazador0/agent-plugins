@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--no-usage-statistics"
+      ]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--browser",
+        "chrome",
+        "--caps",
+        "vision,pdf,devtools",
+        "--grant-permissions",
+        "clipboard-read,clipboard-write",
+        "--redact-url-params",
+        "access_token,code,token"
+      ]
+    }
+  }
+}

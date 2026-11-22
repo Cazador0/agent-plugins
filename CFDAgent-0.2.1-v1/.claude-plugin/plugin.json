@@ -1,0 +1,22 @@
+{
+  "name": "cfdagent",
+  "displayName": "CFDAgent",
+  "version": "0.2.1",
+  "description": "An open-ended CFD companion for modeling, solver choice, execution, validation, and reproducible working notes.",
+  "author": {
+    "name": "Zhaoyue Xu"
+  },
+  "homepage": "https://github.com/XuZhaoyue1995/cfdagent",
+  "repository": "https://github.com/XuZhaoyue1995/cfdagent",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "cfd",
+    "computational-fluid-dynamics",
+    "fluid-mechanics",
+    "simulation",
+    "hpc",
+    "slurm",
+    "research"
+  ],
+  "skills": "./skills/"
+}

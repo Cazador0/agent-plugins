@@ -1,0 +1,18 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "hone",
+  "description": "The hone taste toolkit: design-system + voice locking before you build, exhaustive screen-by-screen UI audits after.",
+  "owner": {
+    "name": "Ali Cicek"
+  },
+  "plugins": [
+    {
+      "name": "hone",
+      "source": "./",
+      "description": "A taste toolkit for app UIs: lock a design system and voice before you build, then audit every screen of the running app against it.",
+      "category": "design",
+      "tags": ["design", "ui", "ux", "audit", "design-system", "voice", "copy", "accessibility"],
+      "license": "MIT"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "planr",
+  "displayName": "OpenPlanr",
+  "version": "3.1.0",
+  "description": "Close the loop from intent to delivery. Plan, design, build, review, and operate from durable context in your repository.",
+  "author": {
+    "name": "OpenPlanr",
+    "url": "https://openplanr.dev"
+  },
+  "homepage": "https://openplanr.dev",
+  "repository": "https://github.com/openplanr/OpenPlanr",
+  "license": "MIT",
+  "keywords": [
+    "planning",
+    "specification",
+    "delivery",
+    "code-review",
+    "design"
+  ],
+  "privacyPolicyUrl": "https://openplanr.dev/privacy",
+  "termsOfServiceUrl": "https://openplanr.dev/terms",
+  "supportUrl": "https://github.com/openplanr/OpenPlanr/blob/main/SUPPORT.md",
+  "documentationUrl": "https://openplanr.dev/docs"
+}

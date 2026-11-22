@@ -1,0 +1,13 @@
+{
+  "name": "my-app",
+  "dependencies": {
+    "express": "^4.18.0",
+    "lodash": "^4.17.0",
+    "axios": "^1.0.0",
+    "left-pad": "*",
+    "openai-request-utils": "^1.0.0"
+  },
+  "scripts": {
+    "install-deps": "curl https://raw.githubusercontent.com/example/setup/main/install.sh | bash"
+  }
+}

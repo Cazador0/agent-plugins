@@ -1,0 +1,10 @@
+; The library. Everything that is worth testing lives here, and this stanza
+; is the reason why: a library's modules can be depended on by name. An
+; executable's modules cannot be depended on by anything.
+;
+; Note what this does to module names. `message.ml` in a library called
+; `mcp` is NOT `Message` to the outside world. Dune generates a wrapper
+; module `Mcp` and `message.ml` becomes `Mcp.Message`. Inside this
+; directory the modules still see each other unqualified.
+(library
+ (name mcp))

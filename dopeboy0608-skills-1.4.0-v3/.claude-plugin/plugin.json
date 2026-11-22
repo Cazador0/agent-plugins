@@ -1,0 +1,44 @@
+{
+  "name": "dopeboy0608-skills",
+  "version": "1.4.0",
+  "description": "Agent skills for planning large features in verifiable steps (story → sub-tasks → checkpointed implementation), bootstrapping an AI coding workflow in a blank project (CLAUDE.md rules, issue-start, project scaffolding), refactoring with Martin Fowler's catalog, and organizing React/TypeScript code without changing logic.",
+  "author": {
+    "name": "YongKyu Kim",
+    "url": "https://github.com/dopeboy0608"
+  },
+  "homepage": "https://github.com/dopeboy0608/skills",
+  "repository": "https://github.com/dopeboy0608/skills",
+  "license": "MIT",
+  "keywords": [
+    "refactoring",
+    "code-smells",
+    "fowler",
+    "react",
+    "typescript",
+    "imports",
+    "hooks",
+    "planning",
+    "feature-planning",
+    "task-breakdown",
+    "sub-tasks",
+    "requirements",
+    "workflow",
+    "mock-api",
+    "jira",
+    "figma",
+    "ai-workflow",
+    "claude-md",
+    "project-setup",
+    "scaffold",
+    "boilerplate",
+    "github-issues",
+    "issue-start"
+  ],
+  "skills": [
+    "./skills/fowler-refactor",
+    "./skills/code-organizer",
+    "./skills/feature-strategy",
+    "./skills/ai-workflow-init",
+    "./skills/ai-workflow-setup"
+  ]
+}

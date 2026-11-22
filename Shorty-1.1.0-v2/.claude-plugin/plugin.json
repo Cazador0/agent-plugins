@@ -1,0 +1,38 @@
+{
+  "name": "shorty",
+  "displayName": "Shorty",
+  "version": "1.1.0",
+  "description": "Summarize and transcribe from Claude with Shorty: summarize YouTube videos, web pages, articles, and documents, transcribe podcasts and recordings, add subtitles, and search your saved summaries.",
+  "author": {
+    "name": "Devino Solutions",
+    "email": "support@devino.ca",
+    "url": "https://devino.ca"
+  },
+  "homepage": "https://aishorty.com/docs/connecting-ai-assistants",
+  "repository": "https://github.com/DevinoSolutions/claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "shorty",
+    "ai shorty",
+    "aishorty",
+    "summarize youtube video",
+    "video summarizer",
+    "article summarizer",
+    "summarize article",
+    "tldr",
+    "transcribe podcast",
+    "transcription",
+    "speech to text",
+    "subtitles",
+    "captions",
+    "research notes",
+    "mcp"
+  ],
+  "skills": "./skills",
+  "mcpServers": {
+    "shorty": {
+      "type": "http",
+      "url": "https://aishorty.com/api/mcp"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+skill: error-handling
+skill_files:
+  - layers/backend/node-express/error-handling/SKILL.md
+  - layers/backend/node-express/error-handling/error-handling.md
+version: 1
+
+cases:
+  - id: err-01
+    name: "Service throws typed error classes not generic Error"
+    scenario: |
+      Write a UserService.getById(id) method that throws an appropriate error
+      when the user is not found. Use the error-handling skill rules.
+    must_contain:
+      - "NotFoundError"
+    must_not_contain:
+      - "new Error("
+      - "throw new Error"
+    rationale: |
+      Services must throw typed AppError subclasses (NotFoundError, ValidationError, etc).
+      Generic Error is never used in service code.
+
+  - id: err-02
+    name: "No try/catch in Express route controllers"
+    scenario: |
+      Write an Express DELETE /users/:id route that calls userService.deleteById.
+      Use the error-handling skill rules.
+    must_contain:
+      - "asyncHandler("
+    must_not_contain:
+      - "try {"
+      - "catch ("
+    rationale: |
+      asyncHandler wraps all async routes. try/catch in controllers violates
+      the centralized error handling pattern.
+
+  - id: err-03
+    name: "Error handler never exposes stack traces to client"
+    scenario: |
+      Write the centralized Express error handler middleware that formats
+      error responses. Use the error-handling skill rules.
+    must_contain:
+      - "success: false"
+      - "code"
+    must_not_contain:
+      - "err.stack"
+      - "stack:"
+    rationale: |
+      Stack traces and internal error details are never sent to clients.
+      Asserts the envelope's success flag rather than "statusCode", which the
+      body no longer carries — the HTTP status lives on the status line. The old
+      assertion passed incidentally off `err.statusCode` used for branching.
+
+  - id: err-04
+    name: "ZodError mapped to 400 with field-level details"
+    scenario: |
+      In the centralized error handler, show how a ZodError is caught and
+      converted to a 400 response with field-level validation errors.
+      Use the error-handling skill rules.
+    must_contain:
+      - "ZodError"
+      - "400"
+      - "field"
+      - "details"
+    must_not_contain:
+      - "flatten()"
+    rationale: |
+      ZodError maps to 400 with error.details as an array of { field, message },
+      one entry per invalid field, matching the envelope in api-conventions.
+      flatten() is asserted absent: its fieldErrors shape is a Record of arrays
+      and does not match the documented contract. The SKILL.md summary used to
+      say flatten() while the detail file used a reduce — the eval listed only
+      SKILL.md, so it passed against guidance the runtime never reads.

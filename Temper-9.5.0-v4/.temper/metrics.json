@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "project": null,
+  "reviews": {
+    "total": 1,
+    "issues_by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 1
+    },
+    "issues_by_category": {
+      "security": 0,
+      "performance": 0,
+      "quality": 1,
+      "logic": 2,
+      "architecture": 0,
+      "test_gap": 0,
+      "consistency": 1
+    },
+    "auto_fixed": 4,
+    "suppressed": 2,
+    "acceptance_rate": 1.0
+  },
+  "coverage_history": [],
+  "test_count_history": [],
+  "patterns": {},
+  "plans": {
+    "created": 0,
+    "completed": 0,
+    "in_progress": 0,
+    "abandoned": 0
+  },
+  "fixes": {
+    "total": 0,
+    "rca_used": 0
+  },
+  "baseline": {
+    "date": null,
+    "coverage": null,
+    "violations": null
+  },
+  "scenarios": {
+    "total_verified": 0,
+    "total_passed": 0,
+    "total_failed": 0,
+    "total_missing": 0,
+    "mutations_caught": 0,
+    "mutations_missed": 0
+  },
+  "evidence": {
+    "proven": 0,
+    "heuristic": 0,
+    "semantic": 0
+  }
+}

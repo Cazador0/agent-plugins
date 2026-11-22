@@ -1,0 +1,24 @@
+{
+  "name": "venture",
+  "version": "0.1.0",
+  "description": "Business copilot: market research, competitor analysis, customer discovery, PMF assessment, GTM strategy, business model — chained through a per-venture workspace. Works in Persian and English.",
+  "author": {
+    "name": "Parsa",
+    "email": "kzn.parsa@icloud.com",
+    "url": "https://github.com/heyparsadev"
+  },
+  "homepage": "https://github.com/heyparsadev/claude-venture-plugin",
+  "repository": "https://github.com/heyparsadev/claude-venture-plugin",
+  "license": "MIT",
+  "keywords": [
+    "startup",
+    "business",
+    "market research",
+    "competitive analysis",
+    "customer discovery",
+    "product-market fit",
+    "gtm",
+    "unit economics",
+    "persian"
+  ]
+}

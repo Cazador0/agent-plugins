@@ -1,0 +1,14 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "hone",
+  "version": "1.1.0",
+  "description": "A taste toolkit for app UIs. /hone:design turns a raw product idea into a locked design system and voice pack before code gets written; /hone:audit drives every screen of the running app, screenshots and accessibility-scans them all, judges them against that pack plus 15 archetype playbooks, and writes a file-pinned fix spec. For builders who want apps that don't look or read AI-generated.",
+  "author": {
+    "name": "Ali Cicek",
+    "url": "https://github.com/alicicek"
+  },
+  "homepage": "https://github.com/alicicek/hone#readme",
+  "repository": "https://github.com/alicicek/hone",
+  "license": "MIT",
+  "keywords": ["design", "ui", "ux", "audit", "design-system", "voice", "copy", "accessibility"]
+}

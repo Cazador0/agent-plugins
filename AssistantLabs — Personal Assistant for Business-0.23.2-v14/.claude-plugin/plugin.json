@@ -1,0 +1,39 @@
+{
+	"name": "assistantlabs",
+	"displayName": "AssistantLabs — Personal Assistant for Business",
+	"version": "0.23.2",
+	"description": "Your personal assistant for business. WhatsApp Business automation, Instagram and email replies, helpdesk and customer support, CRM and lead follow-up, appointment booking, social media, email marketing and Meta ads, for small businesses and Shopify stores. You approve everything that reaches a customer.",
+	"author": {
+		"name": "AssistantLabs",
+		"url": "https://assistantlabs.io"
+	},
+	"homepage": "https://assistantlabs.io/claude",
+	"icon": "./icon.png",
+	"license": "SEE LICENSE IN LICENSE",
+	"keywords": [
+		"assistantlabs",
+		"helpdesk",
+		"personal-assistant",
+		"ai-assistant",
+		"whatsapp",
+		"whatsapp-business",
+		"whatsapp-automation",
+		"crm",
+		"lead-management",
+		"customer-support",
+		"instagram",
+		"messenger",
+		"appointments",
+		"booking",
+		"landing-pages",
+		"email-marketing",
+		"social-media",
+		"meta-ads",
+		"shopify",
+		"ecommerce",
+		"small-business",
+		"automation",
+		"agency"
+	],
+	"repository": "https://github.com/Assistant-Labs/claude-plugin"
+}

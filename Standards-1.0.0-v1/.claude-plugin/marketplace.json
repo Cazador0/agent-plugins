@@ -1,0 +1,15 @@
+{
+  "name": "standards",
+  "description": "Official standards.new plugins for Claude Code and Cowork.",
+  "owner": {
+    "name": "standards.new",
+    "email": "contact@standards.new"
+  },
+  "plugins": [
+    {
+      "name": "standards",
+      "source": "./",
+      "description": "Connect Claude to your Standards workspace — CRM, documents and memory with a data model your team declares — to search, count, create and update records and file documents, with the rights of your role."
+    }
+  ]
+}

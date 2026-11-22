@@ -1,0 +1,20 @@
+{
+  "name": "ddna",
+  "displayName": "DDNA",
+  "version": "1.4.1",
+  "description": "Connect Claude to DDNA and do anything Project Chat can: requirements, Project Intent, the engineering model and bill of materials, change control, technical reviews, DFMEA, deliverables, tasks, gates, and stand-ups, using your own DDNA account and permissions.",
+  "author": {
+    "name": "Defense DNA",
+    "email": "contact@defense-dna.com",
+    "url": "https://www.defense-dna.com"
+  },
+  "homepage": "https://github.com/DDNA-Engineering/ddna-plugins",
+  "repository": "https://github.com/DDNA-Engineering/ddna-plugins",
+  "license": "Apache-2.0",
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://github.com/DDNA-Engineering/ddna-plugins/blob/main/plugins/ddna/README.md",
+  "supportUrl": "https://www.defense-dna.com/support",
+  "privacyPolicyUrl": "https://www.defense-dna.com/privacy",
+  "termsOfServiceUrl": "https://www.defense-dna.com/terms",
+  "keywords": ["ddna", "requirements", "systems-engineering", "intent", "bom", "dfmea", "change-control", "tasks", "gitea", "mcp"]
+}

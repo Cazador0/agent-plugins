@@ -1,0 +1,12 @@
+{
+  "name": "writers-room",
+  "displayName": "Writers' Room",
+  "version": "1.0.0",
+  "description": "Claude skills for screenwriters. They give notes on your pages. They never write the script for you.",
+  "author": {
+    "name": "Craig Henry"
+  },
+  "homepage": "https://github.com/tessera1985/writers-room",
+  "repository": "https://github.com/tessera1985/writers-room",
+  "license": "MIT"
+}

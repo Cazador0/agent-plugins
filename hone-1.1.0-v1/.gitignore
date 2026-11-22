@@ -1,0 +1,4 @@
+.DS_Store
+.claude/settings.local.json
+plans/
+.playwright-mcp/

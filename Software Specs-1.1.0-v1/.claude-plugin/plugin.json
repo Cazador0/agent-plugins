@@ -1,0 +1,25 @@
+{
+  "name": "software-specs",
+  "displayName": "Software Specs",
+  "description": "Skills for speccing software and projects, including diagrams and technical proposals.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Vaneeza-7"
+  },
+  "homepage": "https://github.com/Vaneeza-7/software-specs-skills",
+  "repository": "https://github.com/Vaneeza-7/software-specs-skills",
+  "documentationUrl": "https://github.com/Vaneeza-7/software-specs-skills#readme",
+  "supportUrl": "https://github.com/Vaneeza-7/software-specs-skills/issues",
+  "privacyPolicyUrl": "https://github.com/Vaneeza-7/software-specs-skills/blob/main/PRIVACY.md",
+  "license": "MIT",
+  "keywords": [
+    "specs",
+    "diagrams",
+    "architecture",
+    "data-flow",
+    "process-flow",
+    "technical-proposal",
+    "implementation-plan",
+    "milestones"
+  ]
+}

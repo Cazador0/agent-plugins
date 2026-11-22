@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "specsgraph": {
+      "type": "http",
+      "url": "https://mcp.specsgraph.io/mcp"
+    }
+  }
+}

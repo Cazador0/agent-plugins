@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "intent-verify",
+  "displayName": "intent-verify",
+  "description": "Compare markdown acceptance items with repository lexical evidence for advisory spec-drift review.",
+  "version": "0.2.1",
+  "author": {
+    "name": "Rolando Bosch",
+    "url": "https://github.com/hermes-labs-ai"
+  },
+  "homepage": "https://github.com/hermes-labs-ai/intent-verify",
+  "repository": "https://github.com/hermes-labs-ai/intent-verify",
+  "license": "Apache-2.0",
+  "keywords": ["spec-drift", "acceptance-criteria", "coverage", "developer-tools"]
+}

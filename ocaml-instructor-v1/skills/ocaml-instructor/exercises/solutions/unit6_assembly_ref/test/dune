@@ -1,0 +1,13 @@
+; `(tests (names ...))` — plural. The singular `(test (name X))` declares
+; exactly ONE executable; a second .ml file in this directory is silently
+; unreachable and dune does not warn. That silence is what made the frame
+; test appear to do nothing at first.
+;
+; `(libraries mcp)` is what makes `Mcp` visible. Delete it and both files
+; here fail with `Unbound module Mcp` — not `Unbound module Frame`.
+;
+; No alcotest. A (test) stanza builds an executable, dune runs it, and a
+; non-zero exit is a failure. That is the entire contract.
+(tests
+ (names test_message test_frame)
+ (libraries mcp))

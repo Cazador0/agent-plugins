@@ -1,0 +1,12 @@
+design-dev-bridge
+Copyright 2026 Hironobu Kimura
+
+This product includes material derived from the "stitch-skills" project
+(the "extract-design-md" skill):
+https://github.com/google-labs-code/stitch-skills
+Copyright Google LLC
+Licensed under the Apache License, Version 2.0.
+
+The derived skill ("write-design-system-doc") has been substantially
+modified. See the notice at the top of its SKILL.md for a summary of
+changes. This project is not affiliated with or endorsed by Google.

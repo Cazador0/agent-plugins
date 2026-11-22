@@ -1,0 +1,18 @@
+{
+  "name": "sweetclaude-stable",
+  "description": "SweetClaude stable channel \u2014 the 4.x line, tracked on main.",
+  "owner": {
+    "name": "Carson Sweet"
+  },
+  "plugins": [
+    {
+      "name": "sweetclaude",
+      "description": "SweetClaude stable channel (4.x).",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/carson-sweet/sweetclaude.git",
+        "ref": "main"
+      }
+    }
+  ]
+}

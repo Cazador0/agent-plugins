@@ -1,0 +1,13 @@
+{
+  "name": "prompt-master",
+  "version": "1.0.1",
+  "description": "Rewrites rough prompts into clear ones and recommends which model and effort level to use for a task.",
+  "author": {
+    "name": "Nishkarsh Shah"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/nishkarsh-shah/prompt-master",
+  "repository": "https://github.com/nishkarsh-shah/prompt-master",
+  "privacyPolicyUrl": "https://github.com/nishkarsh-shah/prompt-master/blob/main/claude/plugin/PRIVACY.md",
+  "supportUrl": "https://github.com/nishkarsh-shah/prompt-master/issues"
+}

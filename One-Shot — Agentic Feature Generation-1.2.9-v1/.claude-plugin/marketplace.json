@@ -1,0 +1,48 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "one-shot-plugin-marketplace",
+  "description": "One-Shot agentic feature generation plugin for Claude Code",
+  "owner": {
+    "name": "Usman Mughal",
+    "email": "musman.mughal@taleemabad.com"
+  },
+  "plugins": [
+    {
+      "name": "one-shot-prompting",
+      "displayName": "One-Shot \u2014 Agentic Feature Generation",
+      "description": "Generates production-ready features that fit your existing codebase. Reads your code, understands your patterns, and writes idiomatic code with tests, migrations, and wiring included. Supports FastAPI, Django, Spring Boot, Go, Node.js, NestJS.",
+      "author": {
+        "name": "Usman Mughal"
+      },
+      "category": "development",
+      "homepage": "https://github.com/usmanmughaltaleemabad/One-Shot-Plugin",
+      "license": "MIT",
+      "source": {
+        "source": "github",
+        "repo": "usmanmughaltaleemabad/One-Shot-Plugin",
+        "ref": "master",
+        "sha": "461cf4737e53f7e79039a53d601520464a5fea95"
+      },
+      "tags": [
+        "code-generation",
+        "agentic",
+        "fastapi",
+        "django",
+        "spring",
+        "go",
+        "nestjs",
+        "tdd",
+        "multi-agent"
+      ],
+      "keywords": [
+        "one-shot",
+        "agentic",
+        "code-generation",
+        "feature-generation",
+        "architect-agent",
+        "critic-loop"
+      ],
+      "repository": "https://github.com/usmanmughaltaleemabad/One-Shot-Plugin"
+    }
+  ]
+}

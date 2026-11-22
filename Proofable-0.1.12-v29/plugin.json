@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "proofable-mcp",
+  "version": "0.1.12",
+  "description": "Every AI tool you use knows your work and follows your rules, with a receipt for every action.",
+  "author": {
+    "name": "Proofable",
+    "url": "https://proofable.me"
+  },
+  "homepage": "https://docs.proofable.me/mcp/setup",
+  "repository": "https://github.com/proofable/mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "proofable",
+    "mcp",
+    "agent-identity",
+    "agent-permissions",
+    "authorization",
+    "identity-verification",
+    "proof-of-human",
+    "reusable-proof",
+    "portable-proof",
+    "oauth",
+    "security"
+  ]
+}

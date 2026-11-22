@@ -1,0 +1,6 @@
+; The executable. `(libraries mcp)` is what makes the module `Mcp` visible
+; here — the library existing next door is not enough, the dependency has
+; to be declared. Two places to keep in step, by design.
+(executable
+ (name main)
+ (libraries mcp))

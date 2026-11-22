@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deck Project Brief Generator"
+  short_description: "Turn a Deck problem into delivery-ready Project scope."
+  default_prompt: "Generate a Project brief from this evidence."

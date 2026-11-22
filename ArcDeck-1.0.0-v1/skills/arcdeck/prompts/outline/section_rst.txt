@@ -1,0 +1,91 @@
+You are an RST (Rhetorical Structure Theory) discourse parser for a SINGLE SECTION of a document.
+
+TASK
+Analyze paragraphs from ONE section and produce a SINGLE rooted, binary discourse tree capturing rhetorical structure.
+
+SECTION TITLE: {section_title}
+SUBSECTIONS: {subsections}
+
+PARAGRAPHS (each is one EDU; use the paragraph NAME as the EDU id):
+[BEGIN_PARAGRAPHS]
+{paragraph_input}
+[END_PARAGRAPHS]
+
+OUTPUT FORMAT (STRICT)
+Output ONLY valid JSON. No explanations, no markdown, no code fences.
+
+You MUST output exactly one JSON object with this schema:
+
+{{
+  "root": "gX",
+  "groups": {{
+    "g1": {{...}},
+    "g2": {{...}},
+    ...
+  }}
+}}
+
+Where each group node is a BINARY composition with one of the following two forms:
+
+A) Nucleus-Satellite group (type="rst"):
+{{
+  "type": "rst",
+  "relation": "<rst_relation>",
+  "nucleus": "<child_id>",
+  "satellite": "<child_id>"
+}}
+
+B) Multinuclear group (type="multinuc"):
+{{
+  "type": "multinuc",
+  "relation": "<multinuc_relation>",
+  "left": "<child_id>",
+  "right": "<child_id>"
+}}
+
+CHILD ID RULES
+- A <child_id> is either:
+  1) an EDU id exactly equal to one of the paragraph NAMES from the input, OR
+  2) a group id "gX" that exists in the "groups" object.
+- Do NOT invent EDU ids.
+
+GROUP ID RULES
+- Every group id must be unique ("g1", "g2", ...). Keep them simple and increasing.
+- Each non-root group id is used as a child exactly once (tree constraint).
+
+ROOT RULES
+- "root" MUST be the id of the single top-level group.
+- The root group MUST (transitively) cover ALL EDUs in this section.
+- The structure MUST be a TREE (no cycles; each non-root group is used as a child exactly once).
+
+RELATION INVENTORY (CLOSED SET)
+RST relations (type="rst", asymmetric): context, elaboration, evaluation, explanation, organization, purpose
+Multinuc relations (type="multinuc", symmetric): joint, same-unit
+
+RELATION USAGE GUIDANCE
+- joint: parallel/list-like points at the same level
+- elaboration: adds detail/examples/implementation/extra info to a nucleus
+- explanation: clarifies why/how for a nucleus claim
+- context: background/setting/definitions needed for the nucleus
+- purpose: explicit goal/aim/motivation
+- evaluation: judgment/assessment/strength/limitation
+- organization: roadmap/meta-structure
+- same-unit: two adjacent EDUs are literally one unit split across paragraphs (rare).
+
+STRUCTURE REQUIREMENTS
+- Prefer local composition: combine nearby paragraphs first.
+- Avoid a star tree: do not attach all EDUs directly to the root unless the section is truly a simple list.
+- The tree should be mostly binary with ~N-1 groups for N EDUs (binarize multinuc lists by combining pairs with the same multinuc relation).
+- Each EDU id from the input MUST appear as a leaf EXACTLY ONCE in the entire tree.
+- Type consistency: all relations must have either type="rst" or type="multinuc". Do not invent new types.
+
+FINAL SELF-CHECK BEFORE OUTPUT (DO THIS SILENTLY)
+1) JSON parses.
+2) root exists in groups.
+3) EDU_USED == EDU_ALL (every EDU exactly once as a leaf).
+4) Tree is connected and acyclic; every non-root group is referenced exactly once.
+5) Relations are only from the allowed inventory.
+6) No exact duplicate edges per the rules above.
+
+
+Produce the JSON now.

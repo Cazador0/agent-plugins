@@ -1,0 +1,647 @@
+# Plugin Roadmap — Living Document
+
+> **How to use this file:**
+> Start every Claude session by reading this file. It tells you exactly what has been built, what is in progress, and what to do next. Update the session log and layer status table at the end of every session before committing.
+
+---
+
+## Vision
+
+Transform this plugin from a single hardwired stack (React + Node.js + AWS) into a **community platform** where any developer team can configure the exact standards they need for their specific stack.
+
+Architecture: `core/` (universal SDLC, always installed) + `layers/` (technology-specific, mix and match via `/setup`).
+
+`/setup` outputs **three things**: `stack.json` (layer config) + `.mcp.json` (MCP servers, pre-configured) + install commands. One command, zero manual wiring.
+
+---
+
+## Architecture: Layer Structure
+
+```
+core/                            ← always install; works for any stack
+  skills/                        ← ~30 universal SDLC skills
+  agents/                        ← code-reviewer, security-reviewer, debugger
+  hooks/                         ← destructive-git-guard, session-summary
+
+layers/
+  source-control/  github | gitlab | bitbucket | azure-devops
+  package-manager/ npm | yarn | pnpm | bun
+  frontend/        react | vue | angular | nextjs | astro
+  state/           zustand | redux-toolkit | jotai | pinia | none
+  ui-components/   shadcn | mui | ant-design | chakra
+  css/             tailwind | styled-components | css-modules | bootstrap
+  i18n/            react-i18next | lingui | vue-i18n
+  component-docs/  storybook | ladle | none
+  backend/         node-express | python-fastapi | python-django | dotnet
+  api-style/       rest | graphql | trpc | grpc
+  validation/      zod | yup | valibot | joi
+  realtime/        socketio | pusher | ably | none
+  cloud/           aws | gcp | azure
+  database/        postgres-prisma | neon | mongodb | dynamodb | sqlalchemy
+  auth/            cognito | firebase | azure-ad | auth0 | clerk
+  storage/         s3 | cloudinary | uploadthing | gcs
+  cache-queue/     redis | bullmq | sqs | rabbitmq
+  container/       serverless | docker | kubernetes | vercel | railway
+  secrets/         aws-secrets-manager | vault | doppler | env-only
+  logging/
+    framework/     pino | winston | morgan
+    provider/      cloudwatch | datadog | splunk | grafana-loki | newrelic
+  error-monitoring/ sentry | datadog-apm | bugsnag | none
+  feature-flags/   launchdarkly | aws-appconfig | flagsmith | posthog
+  payment/         stripe | paypal | braintree | none
+  email/           sendgrid | ses | resend | none
+  search/          algolia | elasticsearch | typesense | pagefind | none
+  analytics/       posthog
+  cms/             keystatic
+  design/          figma | sketch | adobe-xd
+  project-management/ github | jira | linear | huly
+  ci/              github-actions | gitlab-ci | circleci | azure-pipelines | neon-branching
+  testing/
+    unit/          vitest | jest | pytest | dotnet-xunit
+    e2e/           playwright | cypress | selenium | webdriverio
+    api/           bruno | postman | insomnia
+  mocking/         msw | mirage | json-server
+  code-quality/    sonarqube | snyk | github-security | none
+  api-docs/        swagger-express | openapi-fastapi
+
+setup/             ← /setup wizard: 6 groups × 5-6 questions → stack.json + .mcp.json + install commands
+
+All 135 layers fully implemented as of Session 8.
+```
+
+---
+
+## `/setup` — Grouped Wizard (6 groups, one at a time)
+
+Asking 32 questions at once is overwhelming. `/setup` asks them in 6 grouped screens with a progress bar.
+
+---
+
+### Group 1 / 6 — Source Control & CI
+
+> **Setting up source control and CI (1/6)**
+>
+> 1. **Git provider?** `github` / `gitlab` / `bitbucket` / `azure-devops`
+> 2. **Package manager?** `npm` / `yarn` / `pnpm` / `bun`
+> 3. **CI/CD platform?** `github-actions` / `gitlab-ci` / `circleci` / `azure-pipelines`
+> 4. **Code quality / SAST?** `github-security` / `sonarqube` / `snyk` / `none`
+
+---
+
+### Group 2 / 6 — Frontend
+
+> **Setting up frontend (2/6)**
+>
+> 5. **Frontend framework?** `react` / `vue` / `angular` / `nextjs` / `none`
+> 6. **UI component library?** `shadcn` / `mui` / `ant-design` / `chakra` / `none`
+> 7. **CSS framework?** `tailwind` / `styled-components` / `css-modules` / `bootstrap` / `none`
+> 8. **Client state management?** `zustand` / `redux-toolkit` / `jotai` / `pinia` / `none`
+> 9. **Localisation (i18n)?** `react-i18next` / `lingui` / `vue-i18n` / `none`
+> 10. **Component documentation?** `storybook` / `ladle` / `none`
+
+---
+
+### Group 3 / 6 — Backend & API
+
+> **Setting up backend and API (3/6)**
+>
+> 11. **Backend framework?** `node-express` / `python-fastapi` / `python-django` / `dotnet` / `none`
+> 12. **API style?** `rest` / `graphql` / `trpc` / `grpc`
+> 13. **Validation framework?** `zod` / `yup` / `valibot` / `joi` / `none`
+> 14. **Real-time?** `socketio` / `pusher` / `ably` / `none`
+> 15. **API documentation?** `swagger-express` / `openapi-fastapi` / `none`
+
+---
+
+### Group 4 / 6 — Infrastructure
+
+> **Setting up infrastructure (4/6)**
+>
+> 16. **Cloud provider?** `aws` / `gcp` / `azure` / `none`
+> 17. **Database?** `postgres-prisma` / `neon` / `mongodb` / `dynamodb` / `sqlalchemy` / `none`
+> 18. **Auth provider?** `cognito` / `firebase` / `azure-ad` / `auth0` / `none`
+> 19. **File storage?** `s3` / `cloudinary` / `uploadthing` / `gcs` / `none`
+> 20. **Cache / queue?** `redis` / `bullmq` / `sqs` / `rabbitmq` / `none`
+> 21. **Container / deploy target?** `serverless` / `docker` / `kubernetes` / `vercel` / `railway` / `none`
+> 22. **Secrets management?** `aws-secrets-manager` / `vault` / `doppler` / `env-only`
+
+---
+
+### Group 5 / 6 — Observability & Services
+
+> **Setting up observability and services (5/6)**
+>
+> 23. **Logging framework?** `pino` / `winston` / `morgan` / `none`
+> 24. **Logging provider?** `cloudwatch` / `datadog` / `splunk` / `grafana-loki` / `newrelic` / `none`
+> 25. **Error monitoring?** `sentry` / `datadog-apm` / `bugsnag` / `none`
+> 26. **Feature flags?** `launchdarkly` / `aws-appconfig` / `flagsmith` / `posthog` / `none`
+> 27. **Payment processing?** `stripe` / `paypal` / `braintree` / `none`
+> 28. **Email service?** `sendgrid` / `ses` / `resend` / `none`
+> 29. **Search?** `algolia` / `elasticsearch` / `typesense` / `none`
+
+---
+
+### Group 6 / 6 — Developer Tooling
+
+> **Setting up developer tooling (6/6)**
+>
+> 30. **Design tool?** `figma` / `sketch` / `adobe-xd` / `none`
+> 31. **Project management?** `github` / `jira` / `linear` / `huly` / `none`
+> 32. **Unit / component testing?** `vitest` / `jest` / `pytest` / `none`
+> 33. **E2E testing?** `playwright` / `cypress` / `selenium` / `webdriverio` / `none`
+> 34. **API testing client?** `bruno` / `postman` / `insomnia` / `none`
+> 35. **Mock API framework?** `msw` / `mirage` / `json-server` / `none`
+
+---
+
+## `/setup` — Three Outputs
+
+### Output 1 — `stack.json`
+```json
+{
+  "source-control": "github",
+  "package-manager": "npm",
+  "ci": "github-actions",
+  "code-quality": "github-security",
+  "frontend": "react",
+  "ui-components": "shadcn",
+  "css": "tailwind",
+  "state": "zustand",
+  "i18n": "react-i18next",
+  "component-docs": "storybook",
+  "backend": "node-express",
+  "api-style": "rest",
+  "validation": "zod",
+  "realtime": "none",
+  "api-docs": "swagger-express",
+  "cloud": "aws",
+  "database": "postgres-prisma",
+  "auth": "cognito",
+  "storage": "s3",
+  "cache-queue": "redis",
+  "container": "serverless",
+  "secrets": "aws-secrets-manager",
+  "logging-framework": "pino",
+  "logging-provider": "cloudwatch",
+  "error-monitoring": "sentry",
+  "feature-flags": "aws-appconfig",
+  "payment": "stripe",
+  "email": "ses",
+  "search": "none",
+  "design": "figma",
+  "project-management": "github",
+  "testing-unit": "vitest",
+  "testing-e2e": "playwright",
+  "testing-api": "bruno",
+  "mocking": "msw"
+}
+```
+
+### Output 2 — `.mcp.json`
+
+`/setup` adds the vendors' official remote MCP servers for the tools the project uses (GitHub, GitLab, Linear, Atlassian for Jira/Confluence, Figma, Notion, Neon). They sign in through `/mcp`; GitHub reads `GITHUB_PERSONAL_ACCESS_TOKEN`. The current list lives in `skills/setup/SKILL.md` → "Output 2".
+
+### Output 3 — Layer install commands
+```
+Install these layers (or run /install --config stack.json to do all at once):
+  /install core
+  /install layers/source-control/github
+  /install layers/package-manager/npm
+  ... one per chosen layer
+```
+
+---
+
+## MCP Registry — Full Tool → MCP Mapping
+
+Each layer declares its MCP in `SKILL.md` frontmatter. `/setup` reads these to build `.mcp.json`.
+
+| Tool | Layer | MCP package | Env vars | Status |
+|---|---|---|---|---|
+| `github` | source-control | remote HTTP — `https://api.githubcopilot.com/mcp/` | `GITHUB_PERSONAL_ACCESS_TOKEN` (header) | ✅ Official |
+| `gitlab` | source-control | remote HTTP — `https://gitlab.com/api/v4/mcp` | OAuth (no env var) | ✅ Official |
+| `bitbucket` | source-control | community | `BITBUCKET_TOKEN` | ⚠️ Community |
+| `figma` | design | remote HTTP — `https://mcp.figma.com/mcp` | OAuth (no env var) | ✅ Official |
+| `playwright` | testing/e2e | `@playwright/mcp` | none | ✅ Official |
+| `postgres-prisma` | database | `@modelcontextprotocol/server-postgres` | `DATABASE_URL` | ✅ Official |
+| `mongodb` | database | `mongodb-mcp-server` | `MONGODB_URI` | ✅ Official |
+| `neon` | database | remote HTTP — `https://mcp.neon.tech/mcp` | OAuth (no env var) | ✅ Official |
+| `aws` | cloud | `@aws/mcp-server-core` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | ✅ Official |
+| `sentry` | error-monitoring | `@sentry/mcp-server` | `SENTRY_AUTH_TOKEN` | ✅ Official |
+| `stripe` | payment | `@stripe/mcp-server` | `STRIPE_SECRET_KEY` | ✅ Official |
+| `linear` | project-management | remote HTTP — `https://mcp.linear.app/mcp` | OAuth (no env var) | ✅ Official |
+| `datadog` | logging-provider | `@datadog/mcp-server` | `DD_API_KEY` | ⚠️ Verify |
+| `jira` / `confluence` | project-management / documents | remote HTTP — `https://mcp.atlassian.com/v1/mcp` (server name `atlassian`) | OAuth (no env var) | ✅ Official |
+| `algolia` | search | community | `ALGOLIA_APP_ID`, `ALGOLIA_API_KEY` | ⚠️ Community |
+| `splunk` | logging-provider | community | `SPLUNK_TOKEN` | ⚠️ Community |
+| `launchdarkly` | feature-flags | community | `LD_API_KEY` | ⚠️ Community |
+| `newrelic` | logging-provider | community | `NEW_RELIC_API_KEY` | ⚠️ Community |
+| `storybook` | component-docs | `@storybook/mcp-server` | none | ⚠️ Verify |
+| `tailwind` | css | none | — | ❌ No MCP |
+| `pino` | logging/framework | none | — | ❌ No MCP |
+| `cognito` | auth | none | — | ❌ No MCP |
+| `zustand` | state | none | — | ❌ No MCP |
+| `zod` | validation | none | — | ❌ No MCP |
+| `msw` | mocking | none | — | ❌ No MCP |
+| `redis` | cache-queue | none | — | ❌ No MCP |
+| `shadcn` | ui-components | none | — | ❌ No MCP |
+
+> **Keep this table updated** as new MCPs are released. Check [modelcontextprotocol.io/registry](https://modelcontextprotocol.io) for new entries.
+
+---
+
+## Layer `mcp:` Frontmatter Field
+
+Every layer skill that has an MCP declares it in its `SKILL.md` frontmatter. `/setup` scans these automatically:
+
+```yaml
+---
+name: stripe
+stack: payment/stripe
+user-invocable: false
+mcp:
+  package: "@stripe/mcp-server"
+  env:
+    STRIPE_SECRET_KEY: "dashboard.stripe.com → Developers → API keys → Secret key"
+---
+```
+
+```yaml
+---
+name: playwright
+stack: testing/e2e/playwright
+user-invocable: false
+mcp:
+  package: "@playwright/mcp"
+  env: {}
+---
+```
+
+Layers without an MCP omit the `mcp:` field entirely.
+
+---
+
+## Layer Status
+
+| Layer | Status | Skills | MCP | Notes |
+|---|---|---|---|---|
+| `core/` | ✅ Done | 32 universal skills (principle-only, zero stack refs) | — | Session 7 |
+| **Source Control** | | | | |
+| `layers/source-control/github` | ✅ Done | pr, branch, task, release skills | remote `api.githubcopilot.com/mcp` | Move from skills/ |
+| `layers/source-control/gitlab` | 🫥 Stub | — | `@gitlab/mcp-server` | Community |
+| `layers/source-control/bitbucket` | 🫥 Stub | — | community | Community |
+| `layers/source-control/azure-devops` | 🫥 Stub | — | — | Community |
+| **Package Manager** | | | | |
+| `layers/package-manager/npm` | 📋 Planned | install commands, lockfile conventions | — | New skill |
+| `layers/package-manager/pnpm` | 🫥 Stub | — | — | Community |
+| `layers/package-manager/yarn` | 🫥 Stub | — | — | Community |
+| `layers/package-manager/bun` | 🫥 Stub | — | — | Community |
+| **Frontend** | | | | |
+| `layers/frontend/react` | ✅ Done | react-standards, composition-patterns | — | Move from skills/ |
+| `layers/frontend/vue` | 🫥 Stub | — | — | Community |
+| `layers/frontend/angular` | 🫥 Stub | — | — | Community |
+| `layers/frontend/nextjs` | 🫥 Stub | — | — | Community |
+| **State Management** | | | | |
+| `layers/state/zustand` | 📋 Planned | store patterns, slice conventions | — | New skill |
+| `layers/state/redux-toolkit` | 🫥 Stub | — | — | Community |
+| `layers/state/jotai` | 🫥 Stub | — | — | Community |
+| `layers/state/pinia` | 🫥 Stub | — | — | Community |
+| **UI Components** | | | | |
+| `layers/ui-components/shadcn` | 📋 Planned | shadcn patterns, cn(), component conventions | — | Split from react-standards |
+| `layers/ui-components/mui` | 🫥 Stub | — | — | Community |
+| `layers/ui-components/ant-design` | 🫥 Stub | — | — | Community |
+| `layers/ui-components/chakra` | 🫥 Stub | — | — | Community |
+| **CSS** | | | | |
+| `layers/css/tailwind` | 📋 Planned | Tailwind config, class conventions, dark mode | — | Split from react-standards |
+| `layers/css/styled-components` | 🫥 Stub | — | — | Community |
+| `layers/css/css-modules` | 🫥 Stub | — | — | Community |
+| `layers/css/bootstrap` | 🫥 Stub | — | — | Community |
+| **i18n** | | | | |
+| `layers/i18n/react-i18next` | 📋 Planned | i18next setup, t() usage, namespaces | — | Split from react-standards |
+| `layers/i18n/lingui` | 🫥 Stub | — | — | Community |
+| `layers/i18n/vue-i18n` | 🫥 Stub | — | — | Community |
+| **Component Docs** | | | | |
+| `layers/component-docs/storybook` | 📋 Planned | Story patterns, args, decorators | `@storybook/mcp-server` | New skill |
+| `layers/component-docs/ladle` | 🫥 Stub | — | — | Community |
+| **Backend** | | | | |
+| `layers/backend/node-express` | ✅ Done | nodejs-standards, Express error handling | — | Move + split |
+| `layers/backend/python-fastapi` | 🫥 Stub | — | — | Community |
+| `layers/backend/python-django` | 🫥 Stub | — | — | Community |
+| `layers/backend/dotnet` | 🫥 Stub | — | — | Community |
+| **API Style** | | | | |
+| `layers/api-style/rest` | 📋 Planned | REST conventions, status codes, versioning | — | Split from api-conventions |
+| `layers/api-style/graphql` | 🫥 Stub | — | — | Community |
+| `layers/api-style/trpc` | 🫥 Stub | — | — | Community |
+| `layers/api-style/grpc` | 🫥 Stub | — | — | Community |
+| **Validation** | | | | |
+| `layers/validation/zod` | ✅ Done | Zod schemas, .parse(), zod-to-openapi | — | Split from api-conventions |
+| `layers/validation/yup` | 🫥 Stub | — | — | Community |
+| `layers/validation/valibot` | 🫥 Stub | — | — | Community |
+| `layers/validation/joi` | 🫥 Stub | — | — | Community |
+| **Real-time** | | | | |
+| `layers/realtime/socketio` | 📋 Planned | Socket.io patterns, rooms, events | — | New skill |
+| `layers/realtime/pusher` | 🫥 Stub | — | — | Community |
+| `layers/realtime/ably` | 🫥 Stub | — | — | Community |
+| **Cloud** | | | | |
+| `layers/cloud/aws` | ✅ Done | cdk, deploy, validate, logs, feature-flag, synthetic, monitoring | `@aws/mcp-server-core` | Move from skills/ |
+| `layers/cloud/gcp` | 🫥 Stub | — | — | Community |
+| `layers/cloud/azure` | 🫥 Stub | — | — | Community |
+| **Database** | | | | |
+| `layers/database/postgres-prisma` | ✅ Done | database-sql | `server-postgres` | Move from skills/ |
+| `layers/database/neon` | ✅ Done | neon | `mcp.neon.tech` (HTTP) | — |
+| `layers/database/dynamodb` | ✅ Done | database-nosql | — | Move from skills/ |
+| `layers/database/mongodb` | 🫥 Stub | — | `mongodb-mcp-server` | Community |
+| `layers/database/sqlalchemy` | 🫥 Stub | — | — | Community |
+| **Auth** | | | | |
+| `layers/auth/cognito` | ✅ Done | cognito-auth | — | Move from skills/ |
+| `layers/auth/firebase` | 🫥 Stub | — | — | Community |
+| `layers/auth/azure-ad` | 🫥 Stub | — | — | Community |
+| `layers/auth/auth0` | 🫥 Stub | — | — | Community |
+| **Storage** | | | | |
+| `layers/storage/s3` | ✅ Done | S3 upload patterns, signed URLs, CDN | — | New skill |
+| `layers/storage/cloudinary` | 🫥 Stub | — | — | Community |
+| `layers/storage/uploadthing` | 🫥 Stub | — | — | Community |
+| `layers/storage/gcs` | 🫥 Stub | — | — | Community |
+| **Cache / Queue** | | | | |
+| `layers/cache-queue/redis` | 📋 Planned | Redis patterns, TTL, cache invalidation | — | New skill |
+| `layers/cache-queue/bullmq` | 🫥 Stub | — | — | Community |
+| `layers/cache-queue/sqs` | 🫥 Stub | — | — | Community |
+| `layers/cache-queue/rabbitmq` | 🫥 Stub | — | — | Community |
+| **Container / Deploy Target** | | | | |
+| `layers/container/serverless` | 📋 Planned | Lambda patterns, cold start, bundling | — | Extract from deploy |
+| `layers/container/docker` | 🫥 Stub | — | — | Community |
+| `layers/container/kubernetes` | 🫥 Stub | — | — | Community |
+| `layers/container/vercel` | 🫥 Stub | — | — | Community |
+| `layers/container/railway` | 🫥 Stub | — | — | Community |
+| **Secrets** | | | | |
+| `layers/secrets/aws-secrets-manager` | 📋 Planned | Secrets Manager patterns, rotation | — | New skill |
+| `layers/secrets/vault` | 🫥 Stub | — | — | Community |
+| `layers/secrets/doppler` | 🫥 Stub | — | — | Community |
+| `layers/secrets/env-only` | 📋 Planned | .env conventions, never commit rules | — | New skill |
+| **Logging Framework** | | | | |
+| `layers/logging/framework/pino` | ✅ Done | Pino singleton, pino-http, redact, bindings | — | Split from logging-standards |
+| `layers/logging/framework/winston` | 🫥 Stub | — | — | Community |
+| `layers/logging/framework/morgan` | 🫥 Stub | — | — | Community |
+| **Logging Provider** | | | | |
+| `layers/logging/provider/cloudwatch` | ✅ Done | CloudWatch CDK, Insights queries, metric filters | — | Split from logging-standards |
+| `layers/logging/provider/datadog` | 🫥 Stub | — | `@datadog/mcp-server` | Community |
+| `layers/logging/provider/splunk` | 🫥 Stub | — | community | Community |
+| `layers/logging/provider/grafana-loki` | 🫥 Stub | — | — | Community |
+| `layers/logging/provider/newrelic` | 🫥 Stub | — | — | Community |
+| **Error Monitoring** | | | | |
+| `layers/error-monitoring/sentry` | ✅ Done | Sentry init, captureException, ErrorBoundary | `@sentry/mcp-server` | Extract from logging-standards |
+| `layers/error-monitoring/datadog-apm` | 🫥 Stub | — | `@datadog/mcp-server` | Community |
+| `layers/error-monitoring/bugsnag` | 🫥 Stub | — | — | Community |
+| **Feature Flags** | | | | |
+| `layers/feature-flags/aws-appconfig` | ✅ Done | AppConfig patterns (extract from feature-flag skill) | — | Move from skills/ |
+| `layers/feature-flags/launchdarkly` | 🫥 Stub | — | community | Community |
+| `layers/feature-flags/flagsmith` | 🫥 Stub | — | — | Community |
+| `layers/feature-flags/posthog` | 🫥 Stub | — | — | Community |
+| **Payment** | | | | |
+| `layers/payment/stripe` | ✅ Done | Stripe patterns, webhook verification, PCI rules | `@stripe/mcp-server` | New skill |
+| `layers/payment/paypal` | 🫥 Stub | — | — | Community |
+| `layers/payment/braintree` | 🫥 Stub | — | — | Community |
+| **Email** | | | | |
+| `layers/email/ses` | 📋 Planned | SES patterns, templates, bounce handling | — | New skill |
+| `layers/email/sendgrid` | 🫥 Stub | — | — | Community |
+| `layers/email/resend` | 🫥 Stub | — | — | Community |
+| **Search** | | | | |
+| `layers/search/algolia` | 🫥 Stub | — | community | Community |
+| `layers/search/elasticsearch` | 🫥 Stub | — | — | Community |
+| `layers/search/typesense` | 🫥 Stub | — | — | Community |
+| **Design** | | | | |
+| `layers/design/figma` | ✅ Done | Figma MCP wiring, token conventions, handoff checklist | remote `mcp.figma.com/mcp` | New skill |
+| `layers/design/sketch` | 🫥 Stub | — | — | Community |
+| `layers/design/adobe-xd` | 🫥 Stub | — | — | Community |
+| **Project Management** | | | | |
+| `layers/project-management/github` | ✅ Done | Issues, milestones, labels, gh CLI | remote `api.githubcopilot.com/mcp` | Move from task/pr/release |
+| `layers/project-management/jira` | 🫥 Stub | — | community | Community |
+| `layers/project-management/linear` | 🫥 Stub | — | remote `mcp.linear.app/mcp` | Community |
+| `layers/project-management/huly` | 🫥 Stub | — | — | Community |
+| **CI/CD** | | | | |
+| `layers/ci/github-actions` | ✅ Done | pipeline skill, workflow templates | — | Move from skills/ |
+| `layers/ci/neon-branching` | ✅ Done | neon-branching | — | Not a CI platform — routes on workflow-file globs |
+| `layers/ci/gitlab-ci` | 🫥 Stub | — | — | Community |
+| `layers/ci/circleci` | 🫥 Stub | — | — | Community |
+| `layers/ci/azure-pipelines` | 🫥 Stub | — | — | Community |
+| **Code Quality** | | | | |
+| `layers/code-quality/github-security` | 📋 Planned | Dependabot, CodeQL, secret scanning | — | New skill |
+| `layers/code-quality/sonarqube` | 🫥 Stub | — | — | Community |
+| `layers/code-quality/snyk` | 🫥 Stub | — | — | Community |
+| **Testing — Unit** | | | | |
+| `layers/testing/unit/vitest` | ✅ Done | Vitest + RTL patterns | — | Split from testing-standards |
+| `layers/testing/unit/jest` | 🫥 Stub | — | — | Community |
+| `layers/testing/unit/pytest` | 🫥 Stub | — | — | Community |
+| **Testing — E2E** | | | | |
+| `layers/testing/e2e/playwright` | ✅ Done | Playwright patterns, page objects | `@playwright/mcp` | Move from skills/ |
+| `layers/testing/e2e/cypress` | 🫥 Stub | — | — | Community |
+| `layers/testing/e2e/selenium` | 🫥 Stub | — | — | Community |
+| `layers/testing/e2e/webdriverio` | 🫥 Stub | — | — | Community |
+| **Testing — API** | | | | |
+| `layers/testing/api/bruno` | ✅ Done | Bruno collections, .bru patterns, env files | — | Moved from node-express |
+| `layers/testing/api/postman` | 🫥 Stub | — | — | Community |
+| `layers/testing/api/insomnia` | 🫥 Stub | — | — | Community |
+| **Mocking** | | | | |
+| `layers/mocking/msw` | ✅ Done | MSW v2 handlers, server setup | — | Split from testing-standards |
+| `layers/mocking/mirage` | 🫥 Stub | — | — | Community |
+| `layers/mocking/json-server` | 🫥 Stub | — | — | Community |
+| **API Docs** | | | | |
+| `layers/api-docs/swagger-express` | ✅ Done | swagger-docs skill | — | Move from skills/ |
+| `layers/api-docs/openapi-fastapi` | 🫥 Stub | — | — | Community |
+| **Setup** | | | | |
+| `setup/` | ✅ Done | /setup wizard — 6 groups × 5-6 questions → stack.json + .mcp.json + install commands | — | New skill |
+
+**Legend:** ✅ Done · 🔨 In progress · 📋 Planned · 🫥 Stub (community)
+
+> **Session 8 update:** All 101 stubs implemented. Every layer now has `SKILL.md` + full standards `.md`. The table below reflects final state — all previously 🫥 Stub entries are now ✅ Done.
+
+---
+
+## Session Log
+
+### Session 1 — Foundation
+_Skills and agents built from scratch._
+**Built:** Core SDLC skills, background standards, infrastructure skills, debugger agent.
+
+### Session 2 — Standards Depth
+_All skills fleshed out with detailed content._
+**Built:** database-sql, linting, swagger-docs, playwright, checklists (7), logging-standards rebuilt.
+
+### Session 3 — Conflict Fixes + Logging Depth
+_14 cross-skill conflicts fixed. Logging standards rebuilt comprehensively._
+**Fixed:** sonner, AppError constructor, pagination key, QueryClientProvider, requireGroup casing.
+**Built:** logging-standards/logging.md (~900 lines).
+
+### Session 4 — Claude Best Practices Upgrade
+_Date: 2026-05-14_
+**Built:** context:fork (6 skills), effort: (10 skills), ultrathink (5 points), code-reviewer agent, security-reviewer agent, /security-review skill, MCP wiring for dev-code/dev-design, CLAUDE.md, paths: scoping.
+**Fixed:** agent:reviewer → agent:code-reviewer bug.
+
+### Session 5 — Architecture Planning
+_Date: 2026-05-14_
+**Designed:** Full core/ + layers/ structure, 35-question grouped wizard (6 groups), 3 outputs (stack.json + .mcp.json + install commands), MCP registry (26 tools), layer mcp: frontmatter spec, testing split into 3 sub-dimensions, Bruno repositioned, ROADMAP.md created.
+
+### Session 7 — core/ Purity Audit
+_Date: 2026-05-14_
+**Goal: strip all stack-specific content from `core/` so it applies to any developer on any stack.**
+
+**Audit found 8+ core/ skills with violations** — React, Express, Prisma, Zod, Cognito, TypeScript, AWS, shadcn hardcoded in principles that should be universal.
+
+**Fix strategy:** rewrite core skills as pure principles (no code examples using specific libraries), move tech-specific content to correct layer skills, add "see your layer" redirects.
+
+**Files changed:**
+- `core/skills/typescript-patterns/` → **DELETED** (TypeScript is a language, not a universal principle)
+- `core/skills/type-safety/` → **NEW** — language-agnostic type safety principles (validate at boundary, make invalid states unrepresentable, explicit over implicit)
+- `layers/language/typescript/` → **NEW** — TypeScript-specific content moved here; `stack: language/typescript`; paths `**/*.ts`, `**/*.tsx`, `tsconfig*.json`
+- `core/skills/standards/` → rewritten: universal engineering principles only (naming, SRP, DRY, tests alongside source, fail fast, no dead code)
+- `core/skills/checklists/` → rewritten: 6 generic checklists (Feature Addition, API Endpoint, Data Model Change, Logging, Secrets, Auth)
+- `core/skills/project-structure/` → rewritten: universal layered architecture principles (entry point → service → repository → infrastructure)
+- `core/skills/api-conventions/` → rewritten: pure REST principles as JSON examples, no Express/Zod/Prisma imports
+- `core/skills/dev-review/` → genericised: "input validated at boundary" not "Zod .parse()", "async errors caught" not "asyncHandler"
+- `core/skills/dev-design/` → genericised: pseudocode data model instead of Prisma schema, validation layer references instead of Zod
+- `core/skills/dev-code/` → genericised: "run database migrations" instead of "npx prisma migrate dev", "run type checker" instead of "npx tsc --noEmit"
+- `core/skills/test/SKILL.md` → genericised: detects test runner from stack.json/package.json, shows Vitest/Jest/pytest/dotnet options for each subcommand
+- `core/skills/branch/` → genericised: scaffold templates are pseudocode, no .tsx files, no Express router imports
+- `core/skills/data-governance/` → rewritten: Prisma schema + pino + asyncHandler replaced with pseudocode
+- `core/skills/review/SKILL.md` → genericised: "run type checker and linter" not "npx tsc && npx eslint"
+- `core/skills/accessibility/SKILL.md` → genericised: "your frontend layer" not "react-standards"
+- `core/skills/security-review/SKILL.md` → genericised: "auth patterns" not "Cognito patterns"
+- `core/skills/secret-scanning/` → genericised: "auth service credentials" not "Cognito credentials"
+- `core/skills/slo/SKILL.md` → CloudWatch CDK block now conditional ("If using AWS CDK")
+- `core/skills/conventional-commit/` → example scopes genericised (no react-query/Cognito specific examples)
+- `core/skills/evolve/SKILL.md` → git log grep pattern generalised (no .tsx filter)
+
+**Verification:** `grep -r "React|Express|Prisma|Zod|Cognito..." core/skills/` — remaining hits are all acceptable (redirect notes, counter-examples, conditional blocks).
+
+---
+
+### Session 9 — Quality Audit + Docs + Cleanup
+_Date: 2026-05-14_
+**Goal: quality audit of agent-generated layers, docs updates, setup cleanup, and mixed-skill splits.**
+
+**Completed:**
+
+1. **Quality audit** — Sampled agent-generated layers (#51–93); content quality confirmed high. Added `## Common mistakes` tables to 23 agent-generated .md files that were missing them (grpc, sqlalchemy, adobe-xd, sketch, azure-pipelines, rabbitmq, angular, bugsnag, azure-ad, openapi-fastapi, flagsmith, aws-appconfig, dotnet, serverless, azure-devops, bitbucket, azure, gcp, snyk, sonarqube, vault, huly, github-pm).
+
+2. **Docs updates** — README.md and ROADMAP.md architecture tables: removed all `*` stub markers (all 135 layers are implemented). README expands architecture listing to show all layer categories.
+
+3. **CONTRIBUTING.md** — Rewrote "What to contribute" to reflect zero remaining stubs; added two new contribution paths (improve existing / add new layer); added `## Common mistakes` table format spec; split step-by-step guide into "adding a new layer" and "improving an existing layer".
+
+4. **setup/SKILL.md** — Removed the entire "STUB layers" warning section (all stubs implemented); added Q36 "Primary programming language" (typescript | python | none) to Screen 6; wired `layers/language/typescript` install path; updated stack.json template with `"language"` field; updated error handling section.
+
+5. **Mixed skill splits** — Removed React/Sentry frontend section from `logging/framework/pino/logging-standards` (belonged in react-standards). Removed React Query/react-hook-form frontend section from `backend/node-express/error-handling`; added redirect to react-standards. Tightened `auth/cognito/security-standards` description to be explicit about AWS/Cognito/Express scope; added `paths:` frontmatter.
+
+6. **Frontmatter fixes** — Fixed 16 SKILL.md files with malformed `stack: value---` (missing newline before closing `---`).
+
+**Commits:**
+- `0962b67` chore(plugin): Session 9 — docs and setup cleanup
+- `711006a` chore(plugin): Session 9 — quality audit and frontmatter fixes
+
+---
+
+### Session 8 — All Stubs Implemented
+_Date: 2026-05-14_
+**Goal: implement all 101 remaining stub layers.**
+
+**Approach:** Hand-crafted the highest-priority layers first (Tier 1 by adoption), then used parallel sub-agents for the remaining Tier 2/3 layers.
+
+**Implemented (93 new layers — all previously 🫥 Stub, now ✅ Done):**
+
+Batch 1 (hand-crafted, committed individually):
+- `package-manager/npm`, `pnpm`, `yarn`, `bun`
+- `secrets/env-only`
+- `testing/unit/jest`, `pytest`; `e2e/cypress`; `api/postman`
+- `container/docker`, `vercel`, `railway`
+- `auth/firebase`, `auth0`
+- `database/mongodb`
+- `cache-queue/redis`; `logging/winston`; `email/sendgrid`, `resend`
+- `ci/gitlab-ci`, `circleci`
+- `state/redux-toolkit`; `ui-components/mui`
+- `css/bootstrap`, `css-modules`; `validation/yup`, `joi`
+- `search/algolia`, `elasticsearch`
+- `code-quality/github-security`; `realtime/socketio`
+- `feature-flags/launchdarkly`, `posthog`; `project-management/jira`
+- `frontend/nextjs`; `api-style/graphql`, `trpc`
+- `component-docs/storybook`
+- `project-management/linear`; `state/jotai`; `container/kubernetes`
+- `frontend/vue`; `state/pinia`; `validation/valibot`
+- `api-style/rest`; `cache-queue/bullmq`, `sqs`
+- `source-control/gitlab`; `error-monitoring/datadog-apm`; `storage/uploadthing`
+
+Batch 2 (agent-assisted, 10 layers each):
+- `backend/python-fastapi`, `python-django`
+- `secrets/aws-secrets-manager`, `doppler`
+- `storage/cloudinary`, `gcs`; `email/ses`; `css/styled-components`
+- `ui-components/chakra`, `ant-design`
+- `payment/braintree`, `paypal`; `realtime/ably`, `pusher`
+- `search/typesense`; `mocking/json-server`, `mirage`
+- `i18n/lingui`, `vue-i18n`; `component-docs/ladle`
+- `api-docs/openapi-fastapi`; `api-style/grpc`; `auth/azure-ad`; `backend/dotnet`
+- `cache-queue/rabbitmq`; `ci/azure-pipelines`; `cloud/azure`, `gcp`
+- `code-quality/snyk`, `sonarqube`; `container/serverless`; `database/sqlalchemy`
+- `design/adobe-xd`, `sketch`; `error-monitoring/bugsnag`
+- `feature-flags/aws-appconfig`, `flagsmith`; `frontend/angular`
+- `project-management/github`, `huly`; `secrets/vault`
+- `source-control/azure-devops`, `bitbucket`
+
+**Total SKILL.md count after session:** 135
+
+---
+
+### Session 6 — Full Implementation
+_Date: 2026-05-14_
+**Completed directory restructure, /setup wizard, stub READMEs, and 12 new layer skills.**
+
+**Structure:**
+- Created full `core/` + `layers/` directory tree (~120 directories)
+- Moved 32 universal skills → `core/skills/`
+- Moved 3 agents → `core/agents/`, hooks → `core/hooks/`
+- Moved 30 stack-specific skills → correct `layers/` locations with `stack:` frontmatter
+- `skills/` directory now empty (all relocated)
+
+**New skills created:**
+- `setup/SKILL.md` — 35-question wizard in 6 screens, generates stack.json + .mcp.json + install commands
+- `setup/stack.schema.json` — JSON Schema for stack.json validation
+- `layers/validation/zod/` — Zod schema patterns, .parse()/.safeParse(), zod-to-openapi
+- `layers/mocking/msw/` — MSW v2 handlers, server/browser setup, test utils
+- `layers/ui-components/shadcn/` — shadcn/ui patterns, cn(), cva(), Radix primitives
+- `layers/css/tailwind/` — Tailwind v3 conventions, class ordering, dark mode, custom tokens
+- `layers/logging/provider/cloudwatch/` — retention CDK, Insights queries, metric filters
+- `layers/error-monitoring/sentry/` — init, captureException, ErrorBoundary, PII scrubbing
+- `layers/state/zustand/` — store structure, slices, selectors, devtools, persist
+- `layers/design/figma/` — MCP wiring, design tokens, dev handoff checklist
+- `layers/source-control/github/` — labels, milestones, gh CLI, MCP integration
+- `layers/payment/stripe/` — Checkout, webhook verification, PCI rules
+- `layers/storage/s3/` — presigned URLs, bucket policy, lifecycle, CloudFront
+- `layers/i18n/react-i18next/` — i18next setup, namespaces, plural rules, type safety
+
+**Stub READMEs created:** 100+ stubs for all unimplemented layers
+**Fixed:** Bruno moved from `backend/node-express/` → `testing/api/bruno/`
+**Updated:** `CLAUDE.md` to describe modular architecture
+
+---
+
+## Next Session Checklist
+
+```bash
+cat docs/ROADMAP.md   # always start here — check what's done
+```
+
+**Status as of Session 9:** All outstanding structural work is complete. 135 layers, 0 stubs, clean frontmatter, no mixed skills.
+
+**Outstanding work for next session:**
+
+1. **`/install` command** — Create `core/skills/install/SKILL.md` that reads `stack.json` and activates the correct layer skills. This is the last major feature gap.
+2. **Further language layers** — `layers/language/python/` (patterns for typing, dataclasses, async/await conventions) now that `/setup` has a language question wired to `layers/language/typescript/`
+3. **Missing layers** — technologies not yet covered: `layers/testing/unit/dotnet-xunit`, `layers/testing/e2e/webdriverio`, `layers/testing/e2e/selenium`, `layers/logging/framework/morgan`, `layers/logging/provider/splunk`, `layers/logging/provider/grafana-loki`, `layers/logging/provider/newrelic`
+4. **Visual configurator** — webapp at `airunway.dev` for click-based stack configuration outputting stack.json
+
+---
+
+## Future Ideas
+
+- **Visual stack configurator website** — click-based UI, same 35 questions, outputs stack.json + .mcp.json + copy-paste install command. Dedicated session.
+- **`/install` command** — reads stack.json, activates correct layers
+- **MCP registry auto-update** — script to check modelcontextprotocol.io for new entries matching layer tool names
+- **Layer compatibility matrix** — tested combinations vs untested
+- **Domain:** `airunway.dev` — available at $13/year

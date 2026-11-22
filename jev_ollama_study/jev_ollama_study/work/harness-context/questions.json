@@ -1,0 +1,503 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-20T23:36:48+00:00",
+  "snapshot_id": "8deefc82bb1e62b5e7e84321bc12cd7618c5a1fc7163f6c83ab9a93faa051417",
+  "repo_id": "badd383a9afcb77c710cc89af34eba82f2fbc065d3fc5fcbdcaea95b3d189f1c",
+  "manifest": "/workspace/scratch/12b2b4e49e9e/work/harness-context/snapshot/manifest.json",
+  "questions": [
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:133.",
+      "detail": "docs/BENCHMARKS.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 133,
+          "end_line": 133
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-0a4d8ebb31bc7af3ba30"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in docs/EXPERIMENTS.md:3.",
+      "detail": "BENCHMARKS.md",
+      "evidence": [
+        {
+          "path": "docs/EXPERIMENTS.md",
+          "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+          "start_line": 3,
+          "end_line": 3
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-0dac5857a44aa973af75"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in docs/EXPERIMENTS.md:3.",
+      "detail": "SETUP.md",
+      "evidence": [
+        {
+          "path": "docs/EXPERIMENTS.md",
+          "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+          "start_line": 3,
+          "end_line": 3
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-365f0f38b820cfff8b7d"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:197.",
+      "detail": "CONTRIBUTING.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 197,
+          "end_line": 197
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-432f338abec9d2a1432c"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:137.",
+      "detail": "docs/BENCHMARKS.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 137,
+          "end_line": 137
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-4983a13383842a1e0a52"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:97.",
+      "detail": "docs/SETUP.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 97,
+          "end_line": 97
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-8d3528e2d477f694e5b5"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:202.",
+      "detail": "third_party/README.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 202,
+          "end_line": 202
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-a35262a7b355b9186b2f"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:204.",
+      "detail": "dependencies/README.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 204,
+          "end_line": 204
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-b8c1a12bcc907f4d1f89"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:132.",
+      "detail": "docs/BENCHMARKS.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 132,
+          "end_line": 132
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-c1337ae9e2491eb559c4"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:131.",
+      "detail": "docs/BENCHMARKS.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 131,
+          "end_line": 131
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-c2bc16f2849585098ed8"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:106.",
+      "detail": "docs/SETUP.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 106,
+          "end_line": 106
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-cabb7ebf3eaf8b0e2500"
+    },
+    {
+      "kind": "broken_link",
+      "prompt": "Repair or retire the unavailable Markdown reference in README.md:107.",
+      "detail": "docs/SETUP.md",
+      "evidence": [
+        {
+          "path": "README.md",
+          "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+          "start_line": 107,
+          "end_line": 107
+        }
+      ],
+      "priority": 2,
+      "choices": [
+        {
+          "id": "keep",
+          "label": "Still relevant",
+          "action": "keep",
+          "description": "Keep this context with its current scope."
+        },
+        {
+          "id": "update",
+          "label": "Update context",
+          "action": "update",
+          "description": "Record corrected wording without editing the source automatically."
+        },
+        {
+          "id": "retire",
+          "label": "Historical only",
+          "action": "retire",
+          "description": "Retain the source but exclude this claim from current guidance."
+        },
+        {
+          "id": "defer",
+          "label": "Unsure / investigate",
+          "action": "defer",
+          "description": "Leave the issue unresolved and do not learn from it."
+        }
+      ],
+      "id": "Q-faef73d8829c195f5c36"
+    }
+  ],
+  "limits": "Heuristics detect review cues. An agent must read the remaining chunks and add semantic findings.",
+  "queue_id": "7d234ededaee3a6fb64e0149315655c9cd7c223214ecff6d502d7671f66ab38c"
+}

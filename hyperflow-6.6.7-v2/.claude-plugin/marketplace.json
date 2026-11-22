@@ -1,0 +1,39 @@
+{
+  "name": "hyperflow-marketplace",
+  "owner": {
+    "name": "Mohammed Abdelhady",
+    "url": "https://github.com/Mohammed-Abdelhady"
+  },
+  "metadata": {
+    "description": "Claude Code-first Markdown orchestration; Codex preview and OpenCode compatibility shim",
+    "version": "6.6.7"
+  },
+  "plugins": [
+    {
+      "name": "hyperflow",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Mohammed-Abdelhady/hyperflow.git"
+      },
+      "description": "Lightweight Markdown-only orchestration for Claude Code: hyperflow, plan, dispatch, trace, audit, deploy, and handoff across Direct/Focused/Deep lanes, with inert startup, durable context, independent review, and gated Git handoff.",
+      "version": "6.6.7",
+      "author": {
+        "name": "Mohammed Abdelhady",
+        "url": "https://github.com/Mohammed-Abdelhady"
+      },
+      "keywords": [
+        "agent-orchestration",
+        "project-memory",
+        "multi-session",
+        "markdown",
+        "doctrine",
+        "direct-focused-deep",
+        "code-review",
+        "token-efficient",
+        "orchestration",
+        "git-handoff"
+      ],
+      "strict": true
+    }
+  ]
+}

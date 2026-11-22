@@ -1,0 +1,43 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs'),path=require('path');const d=process.env.CLAUDE_PROJECT_DIR||process.cwd();const f=path.join(d,'.handoff','handoff.md');if(fs.existsSync(f)){const raw=fs.readFileSync(f,'utf8');const m=raw.match(/^---\\n([\\s\\S]*?)\\n---/);if(m){const fl={};for(const line of m[1].split('\\n')){const i=line.indexOf(':');if(i>0)fl[line.slice(0,i).trim()]=line.slice(i+1).trim();}const age=(Date.now()-new Date(fl.date).getTime())/86400000;if(Number.isFinite(age)&&age<=7){console.log('CONTEXT HANDOFF FOUND — restore this context before doing anything else:');console.log('---');console.log(raw);console.log('---');console.log('Begin from first uncompleted Next Step. Never retry Failed Approaches.')}}}\"",
+            "timeout": 5,
+            "statusMessage": "Restoring session context"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"process.stdout.write(JSON.stringify({systemMessage:'CRITICAL: Context is about to be compressed. Delegate to the handoff-drafter subagent NOW per AGENTS.md (pass it this project absolute root path) before this happens. Do not skip this step.'}))\"",
+            "timeout": 5,
+            "statusMessage": "Saving handoff before compaction"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs'),path=require('path');const d=process.env.CLAUDE_PROJECT_DIR||process.cwd();const f=path.join(d,'.handoff','handoff.md');let m='';if(!fs.existsSync(f))m='No handoff file found. If this session had meaningful work, delegate to the handoff-drafter subagent per AGENTS.md before ending.';else{const age=(Date.now()-fs.statSync(f).mtimeMs)/1000;if(age>300)m='HANDOFF STALE (last saved '+Math.round(age/60)+' min ago). Delegate to the handoff-drafter subagent per AGENTS.md to update session context.'}if(m)process.stdout.write(JSON.stringify({systemMessage:m}))\"",
+            "timeout": 5,
+            "statusMessage": "Checking handoff status"
+          }
+        ]
+      }
+    ]
+  }
+}

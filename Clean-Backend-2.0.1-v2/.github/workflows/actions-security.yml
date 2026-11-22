@@ -1,0 +1,58 @@
+name: Actions Security
+
+# Audits the workflows themselves. zizmor is a security auditor (template
+# injection, unpinned actions, credential leaks); actionlint is a correctness
+# linter (YAML, expressions, shellcheck of `run:` blocks) — they don't overlap.
+#
+# Both jobs run with only `contents: read` so they behave identically on
+# same-repo and fork PRs. Findings fail the job and print to the log; we trade
+# the code-scanning SARIF integration for uniform fork-safety.
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "release-please-config.json"
+      - ".release-please-manifest.json"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+  schedule:
+    - cron: "0 5 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: actions-security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@cc914d7f3750a2d13d75c7f184a1060aa0e9d482 # v0.6.4
+        with:
+          advanced-security: false
+
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: reviewdog/action-actionlint@2085657ab2c7f48c58edcc767fba576f63bea76b # v1.77.0
+        with:
+          reporter: local
+          filter_mode: nofilter
+          fail_level: error

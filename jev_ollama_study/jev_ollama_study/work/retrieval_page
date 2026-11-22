@@ -1,0 +1,15 @@
+p.page("6  /  Repository retrieval experiment", "A code reference can point to the right file and still miss the answer")
+p.p("We tested three ways to select evidence from all 45 Python files in the pinned Harness² package. Twelve frozen questions each had a required path and line span. Six constituted the development set and six were reserved for a second comparison. The study author chose both sets before running the search. An independently authored user holdout remains necessary for generalization. "+ref("H1","H2","H3","H6"))
+p.h("Same questions, same lexical search, three chunk boundaries")
+p.p("The first strategy starts a new chunk at a class or function definition and caps longer sections at 256 lexical units. Fixed windows use 256 or 512 units. All three permit 64 units of overlap. Search uses the same path/content term score with inverse file-frequency weighting and length normalization. A packet can contain up to three chunks and 1,024 distinct source positions. Lexical units here are words, numbers, underscores and punctuation. Model-specific tokenization belongs in the Mac experiment.")
+p.table(["Strategy","Development hits<br/>first / packet","Reserved hits<br/>first / packet","Median reserved<br/>packet units"],[
+["Class/function, cap 256","5/6  •  6/6","1/6  •  <b>2/6</b>","483.5"],
+["Fixed windows, 256","2/6  •  4/6","0/6  •  <b>1/6</b>","768"],
+["Fixed windows, 512","4/6  •  4/6","1/6  •  <b>1/6</b>","1,019"],
+],[166,113,117,124],True)
+p.p("A first hit requires the first chunk to contain the entire gold span. A packet hit allows any selected chunks together to cover it. Locating the right filename earns no credit by itself. Repeated evaluation with two different interpreter hash seeds returned identical per-question results.")
+p.h("What the misses tell us")
+p.p("For the question about duplicate stage labels, the function-aware arm returned ledger.py lines 103–113, which describe the error. The decisive logic is at lines 90–100, where labels are counted and the budget is checked. For a different question, the same arm retrieved the whole marginal-cost calculation and its nonpositive-gain branch. The evidence file lists all 36 query/strategy outcomes and their source ranges. "+ref("H2"))
+p.box("<b>Interpretation.</b> The function-aware strategy used less context and recovered one more reserved answer than either fixed-window strategy. Four of its six reserved packets still lacked the complete evidence. Expand a promising hit to the enclosing function before judging the answer. Test that refinement, or a hierarchical retriever, on new questions before adopting it.")
+p.p("To reproduce, check out the stated Harness² commit and run the companion against its checkout. The command verifies the package fingerprint before using frozen line references.","small",5)
+p.code(["python3 jev_ollama_eval.py retrieval /path/to/harness2 > retrieval.json"])

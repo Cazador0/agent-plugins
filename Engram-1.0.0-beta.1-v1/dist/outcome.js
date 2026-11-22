@@ -1,0 +1,45 @@
+import { strengthenEdge } from './utils.js';
+import { reconsolidate } from './extractor.js';
+import { computeFSRSUpdate } from './consolidator.js';
+/**
+ * Record the outcome of recalled memories for the feedback loop.
+ * On "helpful" outcomes, triggers reconsolidation and co-recall edge strengthening.
+ */
+export async function recordRecallOutcome(config, storage, chunkIds, outcome, conversationId, recentMessages) {
+    const timestamp = new Date().toISOString();
+    for (const id of chunkIds) {
+        const chunk = await storage.getChunk(id);
+        if (!chunk)
+            continue;
+        const outcomes = [...chunk.recallOutcomes, { conversationId, outcome, timestamp }];
+        let importance = chunk.importance;
+        if (outcome === 'helpful')
+            importance = Math.min(1.0, importance + 0.05);
+        else if (outcome === 'corrected')
+            importance = Math.max(0.1, importance - 0.1);
+        else if (outcome === 'irrelevant')
+            importance = Math.max(0.1, importance - 0.05);
+        // FSRS stability update
+        const fsrsUpdate = config.enableFSRS ? computeFSRSUpdate(chunk, outcome) : {};
+        await storage.updateChunk(id, { recallOutcomes: outcomes, importance, ...fsrsUpdate });
+        if (outcome === 'helpful') {
+            for (const otherId of chunkIds) {
+                if (otherId === id)
+                    continue;
+                const edges = strengthenEdge(chunk.relatedMemories, otherId, 0.1);
+                if (edges.some(e => e.targetId === otherId)) {
+                    await storage.updateChunk(id, { relatedMemories: edges });
+                }
+            }
+            if (recentMessages && recentMessages.length > 0) {
+                try {
+                    await reconsolidate(config, storage, chunk, recentMessages);
+                }
+                catch {
+                    // Reconsolidation is best-effort
+                }
+            }
+        }
+    }
+}
+//# sourceMappingURL=outcome.js.map

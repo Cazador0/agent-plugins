@@ -1,0 +1,259 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "agents/**"
+      - "skills/**"
+      - "workflows/**"
+      - "hooks/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/**"
+      - ".claude-plugin/**"
+      - "VERSION"
+      - ".release-please-manifest.json"
+  push:
+    branches: [main]
+    paths:
+      - "agents/**"
+      - "skills/**"
+      - "workflows/**"
+      - "hooks/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/**"
+      - ".claude-plugin/**"
+      - "VERSION"
+      - ".release-please-manifest.json"
+
+# Cancel in-progress runs when a new run is triggered
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Shared environment variables
+  PROJECT_ROOT: ${{ github.workspace }}
+  GITHUB_WORKSPACE: ${{ github.workspace }}
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.test-type }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        test-type: [unit, integration, e2e]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Cache test dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            tests/bats-core
+          key: bats-${{ hashFiles('**/.gitmodules') }}
+          restore-keys: |
+            bats-
+
+      - name: Setup test environment
+        run: |
+          echo "Setting up test environment for ${{ matrix.test-type }} tests..."
+
+          # Ensure submodules are properly initialized
+          git submodule update --init --recursive
+
+      - name: Run ${{ matrix.test-type }} tests
+        id: test-execution
+        run: |
+          echo "Running ${{ matrix.test-type }} test suite..."
+          cd tests
+          ./run-tests.sh --verbose --tap --${{ matrix.test-type }}
+
+      - name: Generate test summary
+        if: always()
+        run: |
+          echo "## ${{ matrix.test-type }} Test Results" >> $GITHUB_STEP_SUMMARY
+          echo "**Status**: ${{ steps.test-execution.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Test Type**: ${{ matrix.test-type }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Runner**: Ubuntu Latest" >> $GITHUB_STEP_SUMMARY
+          echo "**Date**: $(date)" >> $GITHUB_STEP_SUMMARY
+
+  plugin-validation:
+    name: Plugin Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate plugin.json
+        run: |
+          echo "Validating .claude-plugin/plugin.json..."
+          if ! jq empty .claude-plugin/plugin.json 2>/dev/null; then
+            echo "FAIL: plugin.json is not valid JSON"
+            exit 1
+          fi
+          for field in name description version; do
+            if ! jq -e "has(\"$field\")" .claude-plugin/plugin.json > /dev/null 2>&1; then
+              echo "FAIL: plugin.json missing required field: $field"
+              exit 1
+            fi
+          done
+          echo "PASS: plugin.json is valid"
+
+      - name: Validate version consistency
+        run: |
+          echo "Validating version references are in sync..."
+          ./scripts/check-version-sync.sh
+
+      - name: Validate workflow scripts load
+        run: |
+          echo "Validating workflows/*.js load..."
+          ./scripts/check-workflow-scripts.sh
+
+      - name: Validate script permissions
+        run: |
+          echo "Validating tracked shell scripts are executable..."
+          ./scripts/check-script-permissions.sh
+
+      - name: Validate skill folders are self-contained
+        run: |
+          echo "Validating no skill symlink escapes its skill folder..."
+          ./scripts/check-skill-links.sh
+
+      - name: Validate hooks.json
+        run: |
+          echo "Validating hooks/hooks.json..."
+          if ! jq empty hooks/hooks.json 2>/dev/null; then
+            echo "FAIL: hooks.json is not valid JSON"
+            exit 1
+          fi
+          echo "PASS: hooks.json is valid"
+
+      - name: Validate skill files exist
+        run: |
+          echo "Checking skills/*/SKILL.md..."
+          count=0
+          for f in skills/*/SKILL.md; do
+            if [ ! -f "$f" ]; then
+              echo "FAIL: no SKILL.md files found"
+              exit 1
+            fi
+            echo "  Found: $f"
+            count=$((count + 1))
+          done
+          echo "PASS: $count skill files found"
+
+      - name: Install Claude Code CLI
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Validate manifests with claude plugin validate --strict
+        run: |
+          claude plugin validate --strict .claude-plugin/plugin.json
+          claude plugin validate --strict .
+
+      - name: Validate agent files exist
+        run: |
+          echo "Checking agents/*.md..."
+          count=0
+          for f in agents/*.md; do
+            if [ ! -f "$f" ]; then
+              echo "FAIL: no agent .md files found"
+              exit 1
+            fi
+            echo "  Found: $f"
+            count=$((count + 1))
+          done
+          echo "PASS: $count agent files found"
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run ShellCheck
+        run: make lint
+
+  format-checks:
+    name: Format Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate SKILL.md frontmatter
+        run: |
+          failed=0
+          for f in skills/*/SKILL.md; do
+            echo "Checking $f..."
+            # Extract frontmatter (between first and second ---)
+            frontmatter=$(sed -n '/^---$/,/^---$/p' "$f")
+            for field in name description; do
+              if ! echo "$frontmatter" | grep -q "^${field}:"; then
+                echo "  FAIL: missing '$field' in frontmatter"
+                failed=1
+              fi
+            done
+          done
+          if [ "$failed" -eq 1 ]; then exit 1; fi
+          echo "PASS: all SKILL.md files have required frontmatter"
+
+      - name: Validate agent frontmatter
+        run: |
+          failed=0
+          for f in agents/*.md; do
+            echo "Checking $f..."
+            frontmatter=$(sed -n '/^---$/,/^---$/p' "$f")
+            for field in name description tools; do
+              if ! echo "$frontmatter" | grep -q "^${field}:"; then
+                echo "  FAIL: missing '$field' in frontmatter of $f"
+                failed=1
+              fi
+            done
+          done
+          if [ "$failed" -eq 1 ]; then exit 1; fi
+          echo "PASS: all agent files have required frontmatter"
+
+      - name: Validate agent prompt length
+        run: |
+          failed=0
+          for f in agents/*.md; do
+            # Count lines after frontmatter (after second ---)
+            body_lines=$(awk 'BEGIN{n=0} /^---$/{n++; next} n>=2{print}' "$f" | wc -l)
+            body_lines=$((body_lines))
+            if [ "$body_lines" -gt 50 ]; then
+              echo "FAIL: $f has $body_lines body lines (max 50)"
+              failed=1
+            else
+              echo "OK: $f has $body_lines body lines"
+            fi
+          done
+          if [ "$failed" -eq 1 ]; then exit 1; fi
+          echo "PASS: all agents under 50 body lines"
+
+      - name: Check for placeholder text
+        run: |
+          failed=0
+          for f in agents/*.md skills/*/SKILL.md; do
+            # Strip inline code spans before checking for placeholders
+            if sed 's/`[^`]*`//g' "$f" | grep -qE '\bTODO\b|\bTBD\b|\bPLACEHOLDER\b'; then
+              echo "FAIL: placeholder text found in $f"
+              sed 's/`[^`]*`//g' "$f" | grep -nE '\bTODO\b|\bTBD\b|\bPLACEHOLDER\b'
+              failed=1
+            fi
+          done
+          if [ "$failed" -eq 1 ]; then exit 1; fi
+          echo "PASS: no placeholder text found"

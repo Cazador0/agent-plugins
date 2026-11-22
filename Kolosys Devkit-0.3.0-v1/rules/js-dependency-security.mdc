@@ -1,0 +1,39 @@
+---
+description: JavaScript/TypeScript dependency vulnerability policy — always audit after dependency changes, auto-fix what's safe, and ask the user how to handle unfixable vulnerabilities. Apply when adding, updating, or removing npm packages, or editing package.json or lockfiles.
+globs: "**/package.json,**/package-lock.json,**/pnpm-lock.yaml,**/yarn.lock,**/bun.lock,**/bun.lockb"
+alwaysApply: false
+---
+
+# JS Dependency Security
+
+Every dependency change in a JavaScript/TypeScript project must be followed by a vulnerability check. Never leave known vulnerabilities unaddressed and unreported.
+
+## Workflow
+
+1. **Audit after every dependency change** — after any install, add, update, or removal, run the audit for the project's package manager:
+   - npm: `npm audit`
+   - pnpm: `pnpm audit`
+   - yarn: `yarn npm audit`
+   - bun: `bun audit`
+2. **Apply safe fixes automatically** — run `npm audit fix` (or the package-manager equivalent). This only applies semver-compatible upgrades and is safe to run without asking.
+3. **Re-audit** to confirm what remains.
+4. **Unfixable vulnerabilities: stop and ask the user.** Never silently accept them, and never run `npm audit fix --force` on your own — it applies breaking major-version upgrades.
+
+## Prompting on Unfixable Vulnerabilities
+
+When vulnerabilities survive `npm audit fix`, report each one (package, severity, advisory, why it's unfixable) and prompt the user to choose how to proceed:
+
+- **Force the fix** — `npm audit fix --force`; warn which packages take breaking major bumps.
+- **Override the transitive dep** — pin a patched version via `overrides` (npm), `pnpm.overrides`, or `resolutions` (yarn).
+- **Replace the package** — swap the vulnerable dependency for a maintained alternative.
+- **Accept the risk** — leave it in place; note the advisory and rationale where the project tracks such decisions.
+
+Recommend one option based on severity and blast radius: dev-only, low-severity advisories usually warrant acceptance or an override; critical/high advisories in production dependencies warrant a fix or replacement.
+
+## Hard Rules
+
+- Never run `npm audit fix --force` without explicit user approval.
+- Never complete a task that changed dependencies without reporting the audit result.
+- Critical/high vulnerabilities in production dependencies are blockers — resolve or get an explicit user decision before moving on.
+
+Deeper workflows (report interpretation, license compliance, supply-chain review): `security` skill → `references/dependency-audit.md`.

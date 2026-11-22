@@ -1,0 +1,173 @@
+{
+  "source": "https://www.ansight.ai/skills",
+  "files": [
+    {
+      "source": "agents/ansight-annotate-session/SKILL.md",
+      "destination": "skills/ansight-annotate-session/SKILL.md",
+      "sourceSha256": "bb926d705de4bb4c19d12d700d58823b040f6ee0808974a5e7c545f93dc56510",
+      "sha256": "1fd254d15ef73dcac3b3cf201c4e2f5430a8c9c25b3610cb92f5b0b65f7f424b"
+    },
+    {
+      "source": "agents/ansight-app-inspection.md",
+      "destination": "skills/ansight-app-inspection/SKILL.md",
+      "sourceSha256": "9fd77189476a43427684c84454027af2610547ec27bd9796bd570249f6c937fa",
+      "sha256": "a832ca9cc32037b736b689087331fe671b3b0a8e0250cba75a7f122f94049471"
+    },
+    {
+      "source": "android/ansight-app-inspection-android.md",
+      "destination": "skills/ansight-app-inspection-android/SKILL.md",
+      "sourceSha256": "140230650af17a26c2de70a3771d7974c6d7848b19d0f2a2122d5d17138e3356",
+      "sha256": "16f1abbf3b24aad0ab91854aa389d3156d587010a143c2b6b2a0aecc7cdc5190"
+    },
+    {
+      "source": "cordova/ansight-app-inspection-cordova.md",
+      "destination": "skills/ansight-app-inspection-cordova/SKILL.md",
+      "sourceSha256": "ce60ba82d789812f794e716ac79458f032649451c1dd36e55ba13311535fffe0",
+      "sha256": "92c0eb37695f4c7961f5c33a1cb74168f748f46a1fb882a4fe950041a893f60d"
+    },
+    {
+      "source": "dotnet/ansight-app-inspection-dotnet.md",
+      "destination": "skills/ansight-app-inspection-dotnet/SKILL.md",
+      "sourceSha256": "6b7694ad138644cbf41dc8c8b158fc5cfd2e51617b544b8fd2d0c38e4e1c971d",
+      "sha256": "afcc6dc9b5f67a385c6d78a34a844860783fc83e863a4f3de304fb1afeea3a6b"
+    },
+    {
+      "source": "flutter/ansight-app-inspection-flutter.md",
+      "destination": "skills/ansight-app-inspection-flutter/SKILL.md",
+      "sourceSha256": "65e5b6dd47a4459e7e38d5236550db9dba31237639587d90325888fb7b07fd51",
+      "sha256": "28727650ab33cbbd62ad40215ec782cac3c62dde1565ebfee5ba3cab4d45fef8"
+    },
+    {
+      "source": "ios/ansight-app-inspection-ios.md",
+      "destination": "skills/ansight-app-inspection-ios/SKILL.md",
+      "sourceSha256": "7e04e9db3caf4f81f689ef8892ca2f9c7883ae293fee98604c82dbdf9c2164a3",
+      "sha256": "c1ab5505cb519e75aada5e7b041ab603d406a7e0663a3dd5561673059172847c"
+    },
+    {
+      "source": "react-native/ansight-app-inspection-react-native.md",
+      "destination": "skills/ansight-app-inspection-react-native/SKILL.md",
+      "sourceSha256": "84b10238d85eb7b3ea4ed96e757238be05f3b7d8568c07540aa5917d4cb0ec0a",
+      "sha256": "8b888b32d788a66c6b921f1d23b22f4a5083d9b7b3ca8345c843102ccc64c3dc"
+    },
+    {
+      "source": "agents/ansight-assess-automation-readiness/SKILL.md",
+      "destination": "skills/ansight-assess-automation-readiness/SKILL.md",
+      "sourceSha256": "92c45bed9b05cbe5c3a1136acca1ccd61ca607d70e5ef809abf127cbd059d2b1",
+      "sha256": "7ae4e03980268511b52bee46089872608317ed5ae2f40981fac822f0da4e07dc"
+    },
+    {
+      "source": "agents/ansight-assess-automation-readiness/scripts/score_readiness.py",
+      "destination": "skills/ansight-assess-automation-readiness/scripts/score_readiness.py",
+      "sourceSha256": "53680648f34df71439762fe057ebcbf2c56a4b1ce2c36fa88f70c70d8e72a0e0",
+      "sha256": "53680648f34df71439762fe057ebcbf2c56a4b1ce2c36fa88f70c70d8e72a0e0"
+    },
+    {
+      "source": "ansight-cli-setup.md",
+      "destination": "skills/ansight-cli-setup/SKILL.md",
+      "sourceSha256": "cf0f9f7681771454adb7f8c3bdc575b6c67e89b553e3483096d075099700999a",
+      "sha256": "f15f138ff03dde31a68040588d1229d8971ed8a9650c92c0a14e48c594f4dde5"
+    },
+    {
+      "source": "android/ansight-create-remote-tool-android.md",
+      "destination": "skills/ansight-create-remote-tool-android/SKILL.md",
+      "sourceSha256": "8798b99b36342f3bb9210a2863608aef4759970feee1035ccacc72aaf45b20f1",
+      "sha256": "3f18f52939de90e39f229dc966b90dd9f7d423c73b39e4f27fd97a697f41bbd7"
+    },
+    {
+      "source": "cordova/ansight-create-remote-tool-cordova.md",
+      "destination": "skills/ansight-create-remote-tool-cordova/SKILL.md",
+      "sourceSha256": "6ca832b93d0e4781ddd4897354201d7c1de1d25cb3a0427e5ef73489fc27a4e1",
+      "sha256": "7f578249f9226b4843124ec8bb49d9b71cf410505cd23c9dcb32aba4923e583d"
+    },
+    {
+      "source": "dotnet/ansight-create-remote-tool-dotnet.md",
+      "destination": "skills/ansight-create-remote-tool-dotnet/SKILL.md",
+      "sourceSha256": "db7ff1afff5455df398a7ba52565f8c75940f62332f19180abc941b57f9021d6",
+      "sha256": "c5d14b85cbc9be07accbbe06efd8ba6e0c703e88b81a5301192290e1d75f3562"
+    },
+    {
+      "source": "flutter/ansight-create-remote-tool-flutter.md",
+      "destination": "skills/ansight-create-remote-tool-flutter/SKILL.md",
+      "sourceSha256": "3e1da2036ed1759e19b9456cfbdbea3182a07a30828f436acc50c209177a7107",
+      "sha256": "95c41bf2eee0e8eaf7c51477b90b5b2321d662a75950a242c1e4b5057f1cff74"
+    },
+    {
+      "source": "ios/ansight-create-remote-tool-ios.md",
+      "destination": "skills/ansight-create-remote-tool-ios/SKILL.md",
+      "sourceSha256": "e50d74f32e09bca198ab14aeda3ebd6e562a49cf71af4df4503290e71a2ae1e0",
+      "sha256": "ff3ab2b7ce730a53fec5b68f097f28b97266f5c6443989f47768d1c4b71b2bfc"
+    },
+    {
+      "source": "react-native/ansight-create-remote-tool-react-native.md",
+      "destination": "skills/ansight-create-remote-tool-react-native/SKILL.md",
+      "sourceSha256": "36e90cabe89db973118504a756d5884b54c8c3871a7f10d598e27f33a4925954",
+      "sha256": "e6a311bf46d5ac76033884fa14c631d8d3e1e68f44d513063fc813faf5e25c1e"
+    },
+    {
+      "source": "ansight-install.md",
+      "destination": "skills/ansight-install/SKILL.md",
+      "sourceSha256": "b1b2be62e5c6066fff070dad534a4baefbf81422008b4f82bbfbd972cd6f6a01",
+      "sha256": "47ab5ad0b1b91d486d3d0f7c8434a1efc3f672d8379cb89f190a83898770d852"
+    },
+    {
+      "source": "android/ansight-install-android.md",
+      "destination": "skills/ansight-install-android/SKILL.md",
+      "sourceSha256": "2ab834c52c61b5e5b0e33e37c9416202e8fb674ec2afca6b7f75deb0e5f5e9b0",
+      "sha256": "dde9944ad06b10d3536f170db767662953f813a19c47276fba3b07e2eb70687a"
+    },
+    {
+      "source": "cordova/ansight-install-cordova.md",
+      "destination": "skills/ansight-install-cordova/SKILL.md",
+      "sourceSha256": "6aa6cccd16463b733dd583f8d31fba99556f279e633a313eba48f509a9a1190b",
+      "sha256": "e3cbbed2f6b9430b5afc4738c91b43610ae6f15eabca0004195b3187a24346e4"
+    },
+    {
+      "source": "dotnet/ansight-install-dotnet.md",
+      "destination": "skills/ansight-install-dotnet/SKILL.md",
+      "sourceSha256": "46c02e496265ce3266995195ede98d28d1bb431ca751984198589dcefba797f2",
+      "sha256": "ed26958fab3e5f07b6816b709ab80c925c043e3bb3f2238d1da91bd79563226a"
+    },
+    {
+      "source": "flutter/ansight-install-flutter.md",
+      "destination": "skills/ansight-install-flutter/SKILL.md",
+      "sourceSha256": "5e6f9e740665e534055af6a8740356e5948168082da251135f2e6fd4455186b8",
+      "sha256": "764f0c0f1ecef9516f49668818b19b09f0822114066fa7fd285abd29dae14db6"
+    },
+    {
+      "source": "ios/ansight-install-ios.md",
+      "destination": "skills/ansight-install-ios/SKILL.md",
+      "sourceSha256": "fa363741af82eed7d360a7305e43b3288597cb43617723075102f47dac699022",
+      "sha256": "d95ac63408b75bee5e200ba592df3625b56d5ba14abaa015f308803052aa7da4"
+    },
+    {
+      "source": "react-native/ansight-install-react-native.md",
+      "destination": "skills/ansight-install-react-native/SKILL.md",
+      "sourceSha256": "41b63dfbfacda886de36e7bf88898f13518a538ac2f410c2589ba25b057c018f",
+      "sha256": "5ff9711ab9dbfe82de09a34e40fcbd62d4d93edfa0e54cd5a81675f9b95b9111"
+    },
+    {
+      "source": "agents/ansight-investigate-session/SKILL.md",
+      "destination": "skills/ansight-investigate-session/SKILL.md",
+      "sourceSha256": "732a039e02909561715f7298e2b451e5cc2a7c5f374b151a272d67ad68b8d32e",
+      "sha256": "fe06ceb506253f49dd92ec2b2b591c8e498d06819d646409757bbf191cf2e06e"
+    },
+    {
+      "source": "agents/ansight-operate-live-app/SKILL.md",
+      "destination": "skills/ansight-operate-live-app/SKILL.md",
+      "sourceSha256": "59a40b783f344c0d8e296e780f99ed2b6012fadf4a470ab57f00191f66368309",
+      "sha256": "9f4ccff6b96c7b7a0b0e63048588a8fabf3290538ea0846953ba5356f51a3cc1"
+    },
+    {
+      "source": "agents/ansight-ui-testing/SKILL.md",
+      "destination": "skills/ansight-ui-testing/SKILL.md",
+      "sourceSha256": "14cec1597fd202d356200ffa416843699a1749554ed87a727d5c553c288af9d2",
+      "sha256": "eb4d0c4ef138892084b92f50eb5d68de3446fd68138044b4d2887c2c3a847649"
+    },
+    {
+      "source": "agents/ansight-use-remote-app-tools/SKILL.md",
+      "destination": "skills/ansight-use-remote-app-tools/SKILL.md",
+      "sourceSha256": "22323882e03f9cc0fbf567ba33947e4fd895f305eebc1c7bb058511b3bdea260",
+      "sha256": "743584e4b1e04bd79531372f7e93f7fbaa852e1e0e556383450517ce9e6006ed"
+    }
+  ]
+}

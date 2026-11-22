@@ -1,0 +1,21 @@
+{
+  "name": "non-dev-output",
+  "version": "1.1.0",
+  "description": "Explains tech in human language. Auto-detects confusion → analogy mode. Auto-detects writing requests → natural Korean prose. No commands needed.",
+  "author": {
+    "name": "calmtiger86",
+    "url": "https://github.com/calmtiger86"
+  },
+  "homepage": "https://github.com/calmtiger86/non-dev-output",
+  "repository": "https://github.com/calmtiger86/non-dev-output",
+  "license": "MIT",
+  "keywords": [
+    "korean",
+    "non-developer",
+    "output-clarity",
+    "analogy",
+    "writing",
+    "hooks",
+    "accessibility"
+  ]
+}

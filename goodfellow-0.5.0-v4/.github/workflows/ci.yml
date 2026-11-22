@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test deps
+        run: |
+          pip install pytest
+          # The red and mutation checks run tests in bubblewrap. Ubuntu 24.04
+          # restricts unprivileged user namespaces through AppArmor; lift it on
+          # this throwaway runner so the sandbox tests run instead of skipping.
+          sudo apt-get update -q && sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Run tests
+        env:
+          GOODFELLOW_REQUIRE_SANDBOX_TESTS: "1"
+        run: cd scripts && python -m pytest -v
+      - name: Lint shell scripts
+        run: |
+          # shellcheck is preinstalled on ubuntu-latest runners.
+          shopt -s nullglob
+          scripts=(scripts/*.sh)
+          if [ ${#scripts[@]} -eq 0 ]; then
+            echo "No shell scripts to lint"
+            exit 0
+          fi
+          for f in "${scripts[@]}"; do
+            echo "==> bash -n $f"
+            bash -n "$f"
+          done
+          echo "==> shellcheck ${scripts[*]}"
+          shellcheck "${scripts[@]}"
+      - name: Check for project-specific references
+        run: |
+          if grep -r "openclaw\|son-of-anton\|ANTON_SESSION\|anton/\|shipline" --include="*.md" --include="*.py" --include="*.sh" . | grep -v '.github/'; then
+            echo "ERROR: Found project-specific references"
+            exit 1
+          fi
+      - name: Validate plugin structure
+        run: |
+          for skill in brainstorm review-doc plan execute ship codex-review triage snap-compact close branch prune-stale public-pr; do
+            if [ ! -f "skills/$skill/SKILL.md" ]; then
+              echo "ERROR: Missing skills/$skill/SKILL.md"
+              exit 1
+            fi
+          done
+          if [ ! -f ".claude-plugin/plugin.json" ]; then
+            echo "ERROR: Missing .claude-plugin/plugin.json"
+            exit 1
+          fi
+          python -c "import json; json.load(open('.claude-plugin/plugin.json'))"
+          python -c "import json; json.load(open('.claude-plugin/marketplace.json'))"
+          echo "Plugin structure valid"
+      - name: Check version consistency
+        run: python scripts/check_version_consistency.py
+      - name: Lint CHANGELOG (Keep a Changelog)
+        run: python scripts/release_notes.py lint

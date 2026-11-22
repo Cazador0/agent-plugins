@@ -1,0 +1,37 @@
+{
+  "name": "xyo-skills",
+  "owner": {
+    "name": "XYO Foundation",
+    "email": "support@xylabs.com"
+  },
+  "metadata": {
+    "description": "XYO and XL1 agent skills for building dApps on the XL1 blockchain. Covers XYO primitives, XL1 chain operations, scaffold tooling, testing, and prescriptive design patterns. Requires companion ariestools-skills for xy-development and xy-toolchain.",
+    "version": "1.1.38"
+  },
+  "plugins": [
+    {
+      "name": "xyo-skills",
+      "description": "XYO and XL1 agent skills for building dApps on the XL1 blockchain. Covers XYO primitives, XL1 chain operations, scaffold tooling, testing, and prescriptive design patterns. Requires companion ariestools-skills for xy-development and xy-toolchain.",
+      "version": "1.1.38",
+      "author": {
+        "name": "XYO Foundation"
+      },
+      "source": "./",
+      "category": "developer-tools",
+      "tags": [
+        "xl1",
+        "xyo",
+        "blockchain",
+        "dapp",
+        "typescript"
+      ],
+      "keywords": [
+        "xl1",
+        "xyo",
+        "blockchain",
+        "dapp",
+        "typescript"
+      ]
+    }
+  ]
+}

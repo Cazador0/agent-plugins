@@ -1,0 +1,2167 @@
+{
+  "ActiveCall": {
+    "description": "Indicates whether the mobile device had an active call (cellular or VoIP) at the time of the request. Available from SDK 2.16.0+ on iOS and Android.\n",
+    "type": "boolean"
+  },
+  "Architecture": {
+    "description": "Integer representing the CPU architecture exposed by the browser.",
+    "examples": [
+      127
+    ],
+    "type": "integer"
+  },
+  "Audio": {
+    "description": "AudioContext fingerprint or negative status when unavailable. The negative statuses can be:\n- -1: A permanent status for those browsers which are known to always suspend audio context\n- -2: A permanent status for browsers that don't support the signal\n- -3: A temporary status that means that an unexpected timeout has happened\n",
+    "examples": [
+      124.04347745512496
+    ],
+    "type": "number"
+  },
+  "BatteryCharging": {
+    "description": "When `true`, the device is currently charging. Available only for web devices on Chromium-based browsers.",
+    "type": "boolean"
+  },
+  "BatteryLevel": {
+    "description": "Battery charge level as a percentage (0-100). Available for Android, iOS, and web devices. On web, only available in Chromium-based browsers.",
+    "examples": [
+      75
+    ],
+    "maximum": 100,
+    "minimum": 0,
+    "type": "integer"
+  },
+  "BatteryLowPowerMode": {
+    "description": "Whether the device's low power mode is enabled. Available only for Android and iOS devices.",
+    "type": "boolean"
+  },
+  "BotInfo": {
+    "additionalProperties": true,
+    "description": "Extended bot information.",
+    "properties": {
+      "category": {
+        "description": "The type and purpose of the bot.\n",
+        "type": "string"
+      },
+      "confidence": {
+        "description": "Confidence level of the bot identification.",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
+      },
+      "identity": {
+        "description": "The verification status of the bot's identity:\n * `verified` - well-known bot with publicly verifiable identity, directed by the bot provider.\n * `signed` - bot that signs its platform via Web Bot Auth, directed by the bot provider's customers.\n * `spoofed` - bot that claims a public identity but fails verification.\n * `unknown` - bot that does not publish a verifiable identity.\n",
+        "enum": [
+          "verified",
+          "signed",
+          "spoofed",
+          "unknown"
+        ],
+        "type": "string"
+      },
+      "name": {
+        "description": "The specific name or identifier of the bot.",
+        "examples": [
+          "ClaudeBot",
+          "Browserbase Agent",
+          "Googlebot",
+          "GPTBot",
+          "ChatGPT-User"
+        ],
+        "type": "string"
+      },
+      "provider": {
+        "description": "The organization or company operating the bot.",
+        "examples": [
+          "Anthropic",
+          "Browserbase",
+          "Google",
+          "OpenAI"
+        ],
+        "type": "string"
+      },
+      "provider_url": {
+        "description": "The URL of the bot provider's website.",
+        "examples": [
+          "https://chatgpt.com"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "category",
+      "provider",
+      "name",
+      "identity",
+      "confidence"
+    ],
+    "type": "object"
+  },
+  "BotResult": {
+    "description": "Bot detection result:\n * `bad` - bad bot detected, such as Selenium, Puppeteer, Playwright, headless browsers, and so on\n * `good` - good bot detected, such as Google bot, Baidu Spider, AlexaBot and so on\n * `not_detected` - the visitor is not a bot\n",
+    "enum": [
+      "bad",
+      "good",
+      "not_detected"
+    ],
+    "type": "string"
+  },
+  "BotType": {
+    "description": "Additional classification of the bot type if detected.\n",
+    "examples": [
+      "chatgpt_agent"
+    ],
+    "type": "string"
+  },
+  "BrowserDetails": {
+    "additionalProperties": true,
+    "properties": {
+      "browser_full_version": {
+        "examples": [
+          "74.0.3729"
+        ],
+        "type": "string"
+      },
+      "browser_major_version": {
+        "examples": [
+          "74"
+        ],
+        "type": "string"
+      },
+      "browser_name": {
+        "examples": [
+          "Chrome"
+        ],
+        "type": "string"
+      },
+      "device": {
+        "examples": [
+          "Other"
+        ],
+        "type": "string"
+      },
+      "os": {
+        "examples": [
+          "Windows"
+        ],
+        "type": "string"
+      },
+      "os_version": {
+        "examples": [
+          "7"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "browser_name",
+      "browser_full_version",
+      "browser_major_version",
+      "os",
+      "os_version",
+      "device"
+    ],
+    "type": "object"
+  },
+  "BundleId": {
+    "description": "Bundle ID of the iOS application integrated with the Fingerprint SDK for the event.\n",
+    "examples": [
+      "com.foo.app"
+    ],
+    "type": "string"
+  },
+  "Canvas": {
+    "additionalProperties": true,
+    "description": "Canvas fingerprint containing winding flag plus geometry/text hashes.",
+    "properties": {
+      "geometry": {
+        "description": "Hash of geometry rendering output or `unsupported` markers.",
+        "examples": [
+          "db3c1462576a399a03ae93d0ab9eb5c4"
+        ],
+        "type": "string"
+      },
+      "text": {
+        "description": "Hash of text rendering output or `unsupported` markers.",
+        "examples": [
+          "70c3d3f7eb4408dc37a6bf8af1c51029"
+        ],
+        "type": "string"
+      },
+      "winding": {
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "ClientReferrer": {
+    "description": "Client Referrer field corresponds to the `document.referrer` field gathered during an identification request. The value is an empty string if the user navigated to the page directly (not through a link, but, for example, by using a bookmark).\n",
+    "examples": [
+      "https://example.com/blog/my-article"
+    ],
+    "type": "string"
+  },
+  "ClonedApp": {
+    "description": "Android specific cloned application detection. There are 2 values: \n* `true` - Presence of app cloners work detected (e.g. fully cloned application found or launch of it inside of a not main working profile detected).\n* `false` - No signs of cloned application detected or the client is not Android.\n",
+    "type": "boolean"
+  },
+  "ColorDepth": {
+    "description": "Screen color depth in bits.",
+    "examples": [
+      24
+    ],
+    "type": "integer"
+  },
+  "CookiesEnabled": {
+    "description": "Whether the cookies are enabled in the browser.",
+    "type": "boolean"
+  },
+  "DateTimeLocale": {
+    "description": "Locale derived from the Intl.DateTimeFormat API. Negative values indicate known error states. The negative statuses can be:\n- \"-1\": A permanent status for browsers that don't support Intl API.\n- \"-2\": A permanent status for browsers that don't supportDateTimeFormat constructor.\n- \"-3\": A permanent status for browsers in which DateTimeFormat locale is undefined or null.\n",
+    "examples": [
+      "en-US"
+    ],
+    "type": "string"
+  },
+  "DeveloperTools": {
+    "description": "`true` if the browser has DevTools open (Chrome, Firefox) or the Android/iOS device has Developer Tools enabled, `false` otherwise.\n",
+    "type": "boolean"
+  },
+  "Device": {
+    "description": "Device model or family extracted from the user agent string. On web, this field is also present inside `browser_details`.\n",
+    "examples": [
+      "Generic Smartphone",
+      "Desktop",
+      "iPhone"
+    ],
+    "type": "string"
+  },
+  "DeviceDetails": {
+    "additionalProperties": true,
+    "description": "Native, SDK-collected mobile device identification signals (manufacturer, model, and OS version). Structurally separate from the top-level `device`, `os`, and `os_version` fields and from `browser_details`, all of which are derived from user-agent parsing rather than native SDK signals.",
+    "properties": {
+      "device_manufacturer": {
+        "description": "Raw device manufacturer string as reported by the device OS. Not normalized: casing is vendor-defined (samsung, Xiaomi, OPPO, HUAWEI). Always `Apple` on iOS.",
+        "examples": [
+          "samsung",
+          "Apple"
+        ],
+        "type": "string"
+      },
+      "device_model": {
+        "description": "Raw device model identifier, as reported by the mobile OS.",
+        "examples": [
+          "SM-G991U",
+          "iPhone14,5"
+        ],
+        "type": "string"
+      },
+      "os_version": {
+        "description": "Mobile operating system version. Component count is not fixed and must not be assumed by consumers: iOS always reports `major.minor.patch` (e.g. `17.4.1`), while Android's precision varies by OS era and which raw signal resolved it — `major` only (`9`, `13`) since Android 10 dropped point releases, `major.minor` (`16.1`) from Android 16 (API 36+) reintroducing a minor component, or a genuine `major.minor.patch` (`8.1.0`) on pre-Android 10 devices that shipped real point releases. Never a fabricated/zero-padded component.",
+        "examples": [
+          "9",
+          "16.1",
+          "8.1.0",
+          "17.4.1"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "DeviceManufacturer": {
+    "description": "Device manufacturer string. Available only for Android and iOS devices.",
+    "examples": [
+      "Apple"
+    ],
+    "type": "string"
+  },
+  "DeviceMemory": {
+    "description": "Rounded amount of RAM in gigabytes. Available for browsers, Android, and iOS devices.",
+    "examples": [
+      8
+    ],
+    "minimum": 0,
+    "type": "integer"
+  },
+  "DeviceModel": {
+    "description": "Device model string. Available only for Android and iOS devices.",
+    "examples": [
+      "iPhone 15 Pro"
+    ],
+    "type": "string"
+  },
+  "Emoji": {
+    "additionalProperties": true,
+    "description": "Bounding box metrics describing how the emoji glyph renders.",
+    "properties": {
+      "bottom": {
+        "examples": [
+          32
+        ],
+        "type": "number"
+      },
+      "font": {
+        "description": "Font family reported by the browser when drawing the emoji.",
+        "examples": [
+          "Times"
+        ],
+        "type": "string"
+      },
+      "height": {
+        "examples": [
+          18
+        ],
+        "type": "number"
+      },
+      "left": {
+        "examples": [
+          8
+        ],
+        "type": "number"
+      },
+      "right": {
+        "examples": [
+          1608
+        ],
+        "type": "number"
+      },
+      "top": {
+        "examples": [
+          14
+        ],
+        "type": "number"
+      },
+      "width": {
+        "examples": [
+          1600
+        ],
+        "type": "number"
+      },
+      "x": {
+        "examples": [
+          8
+        ],
+        "type": "number"
+      },
+      "y": {
+        "examples": [
+          14
+        ],
+        "type": "number"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "Emulator": {
+    "description": "Android specific emulator detection. There are 2 values: \n* `true` - Emulated environment detected (e.g. launch inside of AVD). \n* `false` - No signs of emulated environment detected or the client is not Android.\n",
+    "type": "boolean"
+  },
+  "EnvironmentId": {
+    "description": "Environment ID of the event.",
+    "examples": [
+      "ae_47abaca3db2c7c43"
+    ],
+    "type": "string"
+  },
+  "Event": {
+    "additionalProperties": true,
+    "description": "Contains results from Fingerprint Identification and all active Smart Signals. Some Smart Signals are only supported for certain device types, these fields will be omitted for events not generated from the supported devices. Consult the [Smart Signals reference](https://docs.fingerprint.com/docs/smart-signals-reference) for more details.",
+    "properties": {
+      "active_call": {
+        "$ref": "#/$defs/ActiveCall"
+      },
+      "bot": {
+        "$ref": "#/$defs/BotResult"
+      },
+      "bot_info": {
+        "$ref": "#/$defs/BotInfo"
+      },
+      "bot_type": {
+        "$ref": "#/$defs/BotType"
+      },
+      "browser_details": {
+        "$ref": "#/$defs/BrowserDetails"
+      },
+      "bundle_id": {
+        "$ref": "#/$defs/BundleId"
+      },
+      "client_referrer": {
+        "$ref": "#/$defs/ClientReferrer"
+      },
+      "cloned_app": {
+        "$ref": "#/$defs/ClonedApp"
+      },
+      "developer_tools": {
+        "$ref": "#/$defs/DeveloperTools"
+      },
+      "device": {
+        "$ref": "#/$defs/Device"
+      },
+      "device_details": {
+        "$ref": "#/$defs/DeviceDetails"
+      },
+      "emulator": {
+        "$ref": "#/$defs/Emulator"
+      },
+      "environment_id": {
+        "$ref": "#/$defs/EnvironmentId"
+      },
+      "event_id": {
+        "$ref": "#/$defs/EventId"
+      },
+      "factory_reset_timestamp": {
+        "$ref": "#/$defs/FactoryReset"
+      },
+      "frida": {
+        "$ref": "#/$defs/Frida"
+      },
+      "high_activity_device": {
+        "$ref": "#/$defs/HighActivity"
+      },
+      "identification": {
+        "$ref": "#/$defs/Identification"
+      },
+      "incognito": {
+        "$ref": "#/$defs/Incognito"
+      },
+      "incremental_identification_status": {
+        "$ref": "#/$defs/IncrementalIdentificationStatus"
+      },
+      "ip_address": {
+        "$ref": "#/$defs/IpAddress"
+      },
+      "ip_blocklist": {
+        "$ref": "#/$defs/IPBlockList"
+      },
+      "ip_info": {
+        "$ref": "#/$defs/IPInfo"
+      },
+      "jailbroken": {
+        "$ref": "#/$defs/Jailbroken"
+      },
+      "labels": {
+        "$ref": "#/$defs/Labels"
+      },
+      "linked_id": {
+        "$ref": "#/$defs/LinkedId"
+      },
+      "location_spoofing": {
+        "$ref": "#/$defs/LocationSpoofing"
+      },
+      "mitm_attack": {
+        "$ref": "#/$defs/MitMAttack"
+      },
+      "os": {
+        "$ref": "#/$defs/Os"
+      },
+      "os_version": {
+        "$ref": "#/$defs/OsVersion"
+      },
+      "package_name": {
+        "$ref": "#/$defs/PackageName"
+      },
+      "privacy_settings": {
+        "$ref": "#/$defs/PrivacySettings"
+      },
+      "proximity": {
+        "$ref": "#/$defs/Proximity"
+      },
+      "proxy": {
+        "$ref": "#/$defs/Proxy"
+      },
+      "proxy_confidence": {
+        "$ref": "#/$defs/ProxyConfidence"
+      },
+      "proxy_details": {
+        "$ref": "#/$defs/ProxyDetails"
+      },
+      "proxy_ml_score": {
+        "$ref": "#/$defs/ProxyMLScore"
+      },
+      "rare_device": {
+        "$ref": "#/$defs/RareDevice"
+      },
+      "rare_device_percentile_bucket": {
+        "$ref": "#/$defs/RareDevicePercentileBucket"
+      },
+      "raw_device_attributes": {
+        "$ref": "#/$defs/RawDeviceAttributes"
+      },
+      "replayed": {
+        "$ref": "#/$defs/Replayed"
+      },
+      "root_apps": {
+        "$ref": "#/$defs/RootApps"
+      },
+      "rule_action": {
+        "$ref": "#/$defs/EventRuleAction"
+      },
+      "sdk": {
+        "$ref": "#/$defs/SDK"
+      },
+      "simulator": {
+        "$ref": "#/$defs/Simulator"
+      },
+      "source": {
+        "$ref": "#/$defs/EventSource"
+      },
+      "supplementary_id_high_recall": {
+        "$ref": "#/$defs/SupplementaryIDHighRecall"
+      },
+      "suspect": {
+        "$ref": "#/$defs/Suspect"
+      },
+      "suspect_score": {
+        "$ref": "#/$defs/SuspectScore"
+      },
+      "tags": {
+        "$ref": "#/$defs/Tags"
+      },
+      "tampering": {
+        "$ref": "#/$defs/Tampering"
+      },
+      "tampering_confidence": {
+        "$ref": "#/$defs/TamperingConfidence"
+      },
+      "tampering_details": {
+        "$ref": "#/$defs/TamperingDetails"
+      },
+      "tampering_ml_score": {
+        "$ref": "#/$defs/TamperingMlScore"
+      },
+      "timestamp": {
+        "$ref": "#/$defs/Timestamp"
+      },
+      "url": {
+        "$ref": "#/$defs/Url"
+      },
+      "user_agent": {
+        "$ref": "#/$defs/UserAgent"
+      },
+      "velocity": {
+        "$ref": "#/$defs/Velocity"
+      },
+      "virtual_machine": {
+        "$ref": "#/$defs/VirtualMachine"
+      },
+      "virtual_machine_ml_score": {
+        "$ref": "#/$defs/VirtualMachineMLScore"
+      },
+      "vpn": {
+        "$ref": "#/$defs/Vpn"
+      },
+      "vpn_confidence": {
+        "$ref": "#/$defs/VpnConfidence"
+      },
+      "vpn_methods": {
+        "$ref": "#/$defs/VpnMethods"
+      },
+      "vpn_ml_score": {
+        "$ref": "#/$defs/VpnMLScore"
+      },
+      "vpn_origin_country": {
+        "$ref": "#/$defs/VpnOriginCountry"
+      },
+      "vpn_origin_timezone": {
+        "$ref": "#/$defs/VpnOriginTimezone"
+      }
+    },
+    "required": [
+      "event_id",
+      "timestamp"
+    ],
+    "type": "object"
+  },
+  "EventId": {
+    "description": "Unique identifier of the user's request. The first portion of the event_id is a unix epoch milliseconds timestamp.\n",
+    "examples": [
+      "1708102555327.NLOjmg"
+    ],
+    "type": "string"
+  },
+  "EventRuleAction": {
+    "additionalProperties": true,
+    "description": "Describes the action the client should take, according to the rule in the ruleset that matched the event. When getting an event by event ID, the rule_action will only be included when the ruleset_id query parameter is specified.",
+    "oneOf": [
+      {
+        "$ref": "#/$defs/EventRuleActionAllow"
+      },
+      {
+        "$ref": "#/$defs/EventRuleActionBlock"
+      }
+    ],
+    "type": "object"
+  },
+  "EventRuleActionAllow": {
+    "additionalProperties": true,
+    "description": "Informs the client that the request should be forwarded to the origin with optional request header modifications.",
+    "properties": {
+      "request_header_modifications": {
+        "$ref": "#/$defs/RequestHeaderModifications"
+      },
+      "rule_expression": {
+        "$ref": "#/$defs/RuleExpression"
+      },
+      "rule_id": {
+        "$ref": "#/$defs/RuleId"
+      },
+      "ruleset_id": {
+        "$ref": "#/$defs/RulesetId"
+      },
+      "type": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/RuleActionType"
+          },
+          {
+            "const": "allow"
+          }
+        ]
+      }
+    },
+    "required": [
+      "ruleset_id",
+      "type"
+    ],
+    "type": "object"
+  },
+  "EventRuleActionBlock": {
+    "additionalProperties": true,
+    "description": "Informs the client the request should be blocked using the response described by this rule action.",
+    "properties": {
+      "body": {
+        "$ref": "#/$defs/RuleActionBody"
+      },
+      "headers": {
+        "description": "A list of headers to send.",
+        "items": {
+          "$ref": "#/$defs/RuleActionHeaderField"
+        },
+        "type": "array"
+      },
+      "rule_expression": {
+        "$ref": "#/$defs/RuleExpression"
+      },
+      "rule_id": {
+        "$ref": "#/$defs/RuleId"
+      },
+      "ruleset_id": {
+        "$ref": "#/$defs/RulesetId"
+      },
+      "status_code": {
+        "$ref": "#/$defs/StatusCode"
+      },
+      "type": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/RuleActionType"
+          },
+          {
+            "const": "block"
+          }
+        ]
+      }
+    },
+    "required": [
+      "ruleset_id",
+      "type"
+    ],
+    "type": "object"
+  },
+  "EventSearch": {
+    "additionalProperties": true,
+    "description": "Contains a list of all identification events matching the specified search criteria.",
+    "properties": {
+      "events": {
+        "items": {
+          "$ref": "#/$defs/Event"
+        },
+        "type": "array"
+      },
+      "pagination_key": {
+        "description": "Use this value in the `pagination_key` parameter to request the next page of search results.",
+        "examples": [
+          "S9rgMMUb4z3X5t5pr_tSgoSZlmyF0O8X7kCV2m981-iY1LmRTjraa1rTk3L-hQExnDWCi0RA-zAIjaVSTNO2AN2eqQWgzT0RjbieMxRfSdkM-HmOhdOgdQvYfPG3vqU1DJKh4Q"
+        ],
+        "type": "string"
+      },
+      "total_hits": {
+        "description": "This value represents the total number of events matching the search query, up to the limit provided in the `total_hits` query parameter. Only present if the `total_hits` query parameter was provided.",
+        "examples": [
+          100
+        ],
+        "type": "integer"
+      }
+    },
+    "required": [
+      "events"
+    ],
+    "type": "object"
+  },
+  "EventSource": {
+    "description": "Identifies how the event was generated.\n- `device` - the event was generated by the JS agent or a mobile SDK running on an end-user device.\n- `edge` - the event was generated by the Automation Intelligence API (`/edge` endpoint), analyzing a request intercepted at the edge.\n",
+    "enum": [
+      "device",
+      "edge"
+    ],
+    "type": "string"
+  },
+  "FactoryReset": {
+    "description": "The time of the most recent factory reset that happened on the **mobile device** is expressed as Unix epoch time. When a factory reset cannot be detected on the mobile device or when the request is initiated from a browser,  this field will correspond to the *epoch* time (i.e 1 Jan 1970 UTC) as a value of 0. See [Factory Reset Detection](https://docs.fingerprint.com/docs/smart-signals-reference#factory-reset-detection) to learn more about this Smart Signal.\n",
+    "examples": [
+      1708102555327
+    ],
+    "type": "integer"
+  },
+  "FontHash": {
+    "description": "Unique identifier for the user’s installed fonts.",
+    "examples": [
+      "e9f96f6c0e2c0b3a7a8b1d2c3e4f5a6b"
+    ],
+    "type": "string"
+  },
+  "FontPreferences": {
+    "additionalProperties": true,
+    "description": "Baseline measurement of canonical fonts rendered on the device. Numeric width metrics, in CSS pixels, for the canonical fonts collected by the agent.\n",
+    "properties": {
+      "apple": {
+        "examples": [
+          147.5625
+        ],
+        "type": "number"
+      },
+      "default": {
+        "examples": [
+          147.5625
+        ],
+        "type": "number"
+      },
+      "min": {
+        "examples": [
+          9.234375
+        ],
+        "type": "number"
+      },
+      "mono": {
+        "examples": [
+          133.0625
+        ],
+        "type": "number"
+      },
+      "sans": {
+        "examples": [
+          144.015625
+        ],
+        "type": "number"
+      },
+      "serif": {
+        "examples": [
+          147.5625
+        ],
+        "type": "number"
+      },
+      "system": {
+        "examples": [
+          146.09375
+        ],
+        "type": "number"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "Fonts": {
+    "description": "List of fonts detected on the device.",
+    "examples": [
+      [
+        "Arial Unicode MS",
+        "Gill Sans",
+        "Helvetica Neue",
+        "Menlo"
+      ]
+    ],
+    "items": {
+      "examples": [
+        "Arial Unicode MS"
+      ],
+      "type": "string"
+    },
+    "type": "array"
+  },
+  "Frida": {
+    "description": "[Frida](https://frida.re/docs/) detection for Android and iOS devices. There are 2 values:\n* `true` - Frida detected\n* `false` - No signs of Frida or the client is not a mobile device.\n",
+    "type": "boolean"
+  },
+  "Geolocation": {
+    "additionalProperties": true,
+    "properties": {
+      "accuracy_radius": {
+        "description": "The IP address is likely to be within this radius (in km) of the specified location.",
+        "examples": [
+          20
+        ],
+        "minimum": 0,
+        "type": "integer"
+      },
+      "city_name": {
+        "examples": [
+          "Prague"
+        ],
+        "type": "string"
+      },
+      "continent_code": {
+        "examples": [
+          "EU"
+        ],
+        "maxLength": 2,
+        "minLength": 2,
+        "type": "string"
+      },
+      "continent_name": {
+        "examples": [
+          "Europe"
+        ],
+        "type": "string"
+      },
+      "country_code": {
+        "examples": [
+          "CZ"
+        ],
+        "maxLength": 2,
+        "minLength": 2,
+        "type": "string"
+      },
+      "country_name": {
+        "examples": [
+          "Czechia"
+        ],
+        "type": "string"
+      },
+      "latitude": {
+        "examples": [
+          50.05
+        ],
+        "maximum": 90,
+        "minimum": -90,
+        "type": "number"
+      },
+      "longitude": {
+        "examples": [
+          14.4
+        ],
+        "maximum": 180,
+        "minimum": -180,
+        "type": "number"
+      },
+      "postal_code": {
+        "examples": [
+          "150 00"
+        ],
+        "type": "string"
+      },
+      "subdivisions": {
+        "items": {
+          "properties": {
+            "iso_code": {
+              "examples": [
+                "10"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "examples": [
+                "Hlavni mesto Praha"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "iso_code",
+            "name"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "timezone": {
+        "examples": [
+          "Europe/Prague"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "HardwareConcurrency": {
+    "description": "Number of logical CPU cores reported by the browser.",
+    "examples": [
+      10
+    ],
+    "type": "integer"
+  },
+  "HighActivity": {
+    "description": "Flag indicating if the request came from a high-activity visitor.",
+    "type": "boolean"
+  },
+  "IPBlockList": {
+    "additionalProperties": true,
+    "properties": {
+      "attack_source": {
+        "description": "IP address was part of a known network attack (SSH/HTTPS).",
+        "type": "boolean"
+      },
+      "email_spam": {
+        "description": "IP address was part of a known email spam attack (SMTP).",
+        "type": "boolean"
+      },
+      "tor_node": {
+        "description": "IP address was part of known TOR network activity.",
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "IPInfo": {
+    "additionalProperties": true,
+    "description": "Details about the request IP address. Has separate fields for v4 and v6 IP address versions.",
+    "properties": {
+      "v4": {
+        "$ref": "#/$defs/IPInfoV4"
+      },
+      "v6": {
+        "$ref": "#/$defs/IPInfoV6"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "IPInfoV4": {
+    "additionalProperties": true,
+    "properties": {
+      "address": {
+        "examples": [
+          "94.142.239.124"
+        ],
+        "format": "ipv4",
+        "type": "string"
+      },
+      "asn": {
+        "examples": [
+          "396982",
+          "16509",
+          "701"
+        ],
+        "type": "string"
+      },
+      "asn_name": {
+        "examples": [
+          "Google LLC",
+          "Amazon.com, Inc.",
+          "Verizon Business"
+        ],
+        "type": "string"
+      },
+      "asn_network": {
+        "examples": [
+          "34.160.0.0/12",
+          "3.208.0.0/12",
+          "173.56.0.0/16"
+        ],
+        "type": "string"
+      },
+      "asn_type": {
+        "examples": [
+          "hosting",
+          "isp",
+          "business",
+          "education"
+        ],
+        "type": "string"
+      },
+      "datacenter_name": {
+        "examples": [
+          "Google Cloud",
+          "Amazon AWS"
+        ],
+        "type": "string"
+      },
+      "datacenter_result": {
+        "description": "When true, the request originated from a datacenter.",
+        "type": "boolean"
+      },
+      "geolocation": {
+        "$ref": "#/$defs/Geolocation"
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "type": "object"
+  },
+  "IPInfoV6": {
+    "additionalProperties": true,
+    "properties": {
+      "address": {
+        "examples": [
+          "2001:db8:3333:4444:5555:6666:7777:8888"
+        ],
+        "format": "ipv6",
+        "type": "string"
+      },
+      "asn": {
+        "examples": [
+          "396982",
+          "16509",
+          "701"
+        ],
+        "type": "string"
+      },
+      "asn_name": {
+        "examples": [
+          "Google LLC",
+          "Amazon.com, Inc.",
+          "Verizon Business"
+        ],
+        "type": "string"
+      },
+      "asn_network": {
+        "examples": [
+          "2001:4860:4801:10::/64",
+          "2600:1f00::/24",
+          "2001:4868:800::/40"
+        ],
+        "type": "string"
+      },
+      "asn_type": {
+        "examples": [
+          "hosting",
+          "isp",
+          "business",
+          "education"
+        ],
+        "type": "string"
+      },
+      "datacenter_name": {
+        "examples": [
+          "Google Cloud",
+          "Amazon AWS"
+        ],
+        "type": "string"
+      },
+      "datacenter_result": {
+        "description": "When true, the request originated from a datacenter.",
+        "type": "boolean"
+      },
+      "geolocation": {
+        "$ref": "#/$defs/Geolocation"
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "type": "object"
+  },
+  "Identification": {
+    "additionalProperties": true,
+    "properties": {
+      "confidence": {
+        "$ref": "#/$defs/IdentificationConfidence"
+      },
+      "first_seen_at": {
+        "description": "Unix epoch time milliseconds timestamp indicating the time at which this visitor ID was first seen. example: `1758069706642` - Corresponding to Wed Sep 17 2025 00:41:46 GMT+0000\n",
+        "examples": [
+          1708102555327
+        ],
+        "type": "integer"
+      },
+      "last_seen_at": {
+        "description": "Unix epoch time milliseconds timestamp indicating the time at which this visitor ID was last seen. example: `1758069706642` - Corresponding to Wed Sep 17 2025 00:41:46 GMT+0000\n",
+        "examples": [
+          1708102555327
+        ],
+        "type": "integer"
+      },
+      "visitor_found": {
+        "description": "Attribute represents if a visitor had been identified before.",
+        "type": "boolean"
+      },
+      "visitor_id": {
+        "description": "String of 20 characters that uniquely identifies the visitor's browser or mobile device.",
+        "examples": [
+          "Ibk1527CUFmcnjLwIs4A9"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "visitor_id",
+      "visitor_found"
+    ],
+    "type": "object"
+  },
+  "IdentificationConfidence": {
+    "additionalProperties": true,
+    "description": "The confidence score represents the probability of a false-positive identification. To learn more, visit [Confidence Score](https://docs.fingerprint.com/docs/identification-accuracy-and-confidence#confidence-score). Please note that the confidence score is not yet supported for [High Recall ID](https://docs.fingerprint.com/docs/supplementary-identifiers-highrecall). ",
+    "properties": {
+      "comment": {
+        "examples": [
+          "Low confidence due to bot signals"
+        ],
+        "type": "string"
+      },
+      "score": {
+        "description": "A floating-point number between 0 and 1 that represents the probability of a false-positive identification. For High Recall ID, this value is 0. ",
+        "examples": [
+          0.97
+        ],
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+      },
+      "version": {
+        "description": "The version name of the method used to calculate the confidence score. For High Recall ID, this value is \"Not Supported\". ",
+        "examples": [
+          "1.1"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "score"
+    ],
+    "type": "object"
+  },
+  "Incognito": {
+    "description": "`true` if we detected incognito mode used in the browser, `false` otherwise.\n",
+    "type": "boolean"
+  },
+  "IncrementalIdentificationStatus": {
+    "description": "Only included for requests using incremental identification.\n- `partially_completed` - Indicates this event corresponds to a 'minimal' request. Smart Signals, even if included in your plan, are not computed; hence, their values must be ignored.\n- `completed` - Indicates this event corresponds to a 'complete' request. Smart Signals, if included in your plan, are computed; hence, their values are valid and relevant. \n",
+    "enum": [
+      "partially_completed",
+      "completed"
+    ],
+    "type": "string"
+  },
+  "IndexedDb": {
+    "description": "Whether IndexedDB is available.",
+    "type": "boolean"
+  },
+  "Integration": {
+    "additionalProperties": true,
+    "properties": {
+      "name": {
+        "description": "The name of the specific integration.",
+        "examples": [
+          "fingerprint-pro-react"
+        ],
+        "type": "string"
+      },
+      "subintegration": {
+        "properties": {
+          "name": {
+            "description": "The name of the specific subintegration.",
+            "examples": [
+              "preact"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "description": "The version of the specific subintegration.",
+            "examples": [
+              "10.21.0"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "version": {
+        "description": "The version of the specific integration.",
+        "examples": [
+          "3.11.10"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "IpAddress": {
+    "description": "IP address of the requesting browser or bot.",
+    "examples": [
+      "61.127.217.15"
+    ],
+    "type": "string"
+  },
+  "Jailbroken": {
+    "description": "iOS specific jailbreak detection. There are 2 values: \n* `true` - Jailbreak detected.\n* `false` - No signs of jailbreak or the client is not iOS.\n",
+    "type": "boolean"
+  },
+  "KeyboardLayoutHash": {
+    "description": "Unique identifier for the user's keyboard layout.",
+    "examples": [
+      "3f33b68235d36b8821147349f1161379"
+    ],
+    "type": "string"
+  },
+  "KeyboardLayoutName": {
+    "description": "Name of the user's configured keyboard layout as a BCP 47-style identifier. Only available in Chromium-based browsers, omitted otherwise.",
+    "examples": [
+      "en-US",
+      "de-DE",
+      "ja-JP"
+    ],
+    "type": "string"
+  },
+  "Labels": {
+    "description": "Each label returns a prediction (true or false) for a specific use case (label field) based on a machine learning score. The machine learning score is determined by a model trained on customer data for that use case. This field is in the beta phase and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/).\n",
+    "items": {
+      "properties": {
+        "label": {
+          "description": "Customer-facing label name defined by the customer.",
+          "examples": [
+            "automation_tool"
+          ],
+          "type": "string"
+        },
+        "ml_score": {
+          "description": "Raw model score between 0 and 1.",
+          "examples": [
+            0.95
+          ],
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "prediction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "type": "object"
+    },
+    "type": "array"
+  },
+  "Languages": {
+    "description": "Navigator languages reported by the agent including fallbacks. Each inner array represents ordered language preferences reported by different APIs. Available for browsers, iOS, and Android devices.\n",
+    "items": {
+      "items": {
+        "examples": [
+          "en-US"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "type": "array"
+  },
+  "LinkedId": {
+    "description": "A customer-provided ID that was sent with the request.",
+    "examples": [
+      "somelinkedId"
+    ],
+    "type": "string"
+  },
+  "LocalStorage": {
+    "description": "Whether localStorage is available.",
+    "type": "boolean"
+  },
+  "LocationSpoofing": {
+    "description": "Flag indicating whether the request came from a mobile device with location spoofing enabled.",
+    "type": "boolean"
+  },
+  "Math": {
+    "description": "Hash of Math APIs used for entropy collection.",
+    "examples": [
+      "5f030fa7d2e5f9f757bfaf81642eb1a6"
+    ],
+    "type": "string"
+  },
+  "MitMAttack": {
+    "description": "* `true` - When requests made from your users' mobile devices to Fingerprint servers have been intercepted and potentially modified. \n* `false` - Otherwise or when the request originated from a browser.\nSee [MitM Attack Detection](https://docs.fingerprint.com/docs/smart-signals-reference#mitm-attack-detection) to learn more about this Smart Signal.\n",
+    "type": "boolean"
+  },
+  "Os": {
+    "description": "Operating system family extracted from the user agent string. On web, this field is also present inside `browser_details`.\n",
+    "examples": [
+      "Windows",
+      "iOS",
+      "Android"
+    ],
+    "type": "string"
+  },
+  "OsVersion": {
+    "description": "Operating system version string extracted from the user agent string. On web, this field is also present inside `browser_details`.\n",
+    "examples": [
+      "17.4",
+      "14",
+      "10"
+    ],
+    "type": "string"
+  },
+  "Oscpu": {
+    "description": "Navigator `oscpu` string.",
+    "examples": [
+      "Windows NT 6.1; Win64; x64"
+    ],
+    "type": "string"
+  },
+  "PackageName": {
+    "description": "Package name of the Android application integrated with the Fingerprint SDK for the event.\n",
+    "examples": [
+      "com.foo.app"
+    ],
+    "type": "string"
+  },
+  "Platform": {
+    "description": "Navigator platform string.",
+    "examples": [
+      "MacIntel"
+    ],
+    "type": "string"
+  },
+  "Plugins": {
+    "description": "Browser plugins reported by `navigator.plugins`.",
+    "items": {
+      "properties": {
+        "description": {
+          "examples": [
+            "Portable Document Format"
+          ],
+          "type": "string"
+        },
+        "mimeTypes": {
+          "items": {
+            "properties": {
+              "description": {
+                "examples": [
+                  "Portable Document Format"
+                ],
+                "type": "string"
+              },
+              "suffixes": {
+                "examples": [
+                  "pdf"
+                ],
+                "type": "string"
+              },
+              "type": {
+                "examples": [
+                  "application/pdf"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "name": {
+          "examples": [
+            "PDF Viewer"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "type": "array"
+  },
+  "PrivacySettings": {
+    "description": "`true` if the request is from a privacy aware browser (e.g. Tor) or from a browser in which fingerprinting is blocked. Otherwise `false`.\n",
+    "type": "boolean"
+  },
+  "Proximity": {
+    "additionalProperties": true,
+    "description": "Proximity ID represents a fixed geographical zone in a discrete global grid within which the device is observed.\n",
+    "properties": {
+      "confidence": {
+        "description": "A value between `0` and `1` representing the likelihood that the true device location lies within the mapped proximity zone.\n  * Scores closer to `1` indicate high confidence that the location is inside the mapped proximity zone.\n  * Scores closer to `0` indicate lower confidence, suggesting the true location may fall in an adjacent zone.\n",
+        "examples": [
+          0.95
+        ],
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+      },
+      "id": {
+        "description": "A stable privacy-preserving identifier for a given proximity zone.\n",
+        "examples": [
+          "w1aTfd4MCvl"
+        ],
+        "type": "string"
+      },
+      "precision_radius": {
+        "description": "The radius of the proximity zone’s precision level, in meters.\n",
+        "enum": [
+          10,
+          25,
+          65,
+          175,
+          450,
+          1200,
+          3300,
+          8500,
+          22500
+        ],
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "precision_radius",
+      "confidence"
+    ],
+    "type": "object"
+  },
+  "Proxy": {
+    "description": "IP address was used by a public proxy provider or belonged to a known recent residential proxy\n",
+    "type": "boolean"
+  },
+  "ProxyConfidence": {
+    "description": "Confidence level of the proxy detection. If a proxy is not detected, confidence is \"high\". If it's detected, can be \"low\", \"medium\", or \"high\".\n",
+    "enum": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "type": "string"
+  },
+  "ProxyDetails": {
+    "additionalProperties": true,
+    "description": "Proxy detection details (present if `proxy` is `true`)",
+    "properties": {
+      "last_seen_at": {
+        "description": "Unix millisecond timestamp with hourly resolution of when this IP was last seen as a proxy\n",
+        "examples": [
+          1708102555327
+        ],
+        "type": "integer"
+      },
+      "provider": {
+        "description": "String representing the last proxy service provider detected when this\nIP was synced. An IP can be shared by multiple service providers.\n",
+        "examples": [
+          "Massive"
+        ],
+        "type": "string"
+      },
+      "proxy_type": {
+        "description": "Proxy type:\n * `residential` - proxies that route through residential and telecom IP addresses to appear as legitimate traffic\n * `data_center` - proxies which route through data centers\n * `unknown` - reported when a proxy is detected solely by the ML model and the IP sources did not determine a specific type\n",
+        "enum": [
+          "residential",
+          "data_center",
+          "unknown"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "proxy_type"
+    ],
+    "type": "object"
+  },
+  "ProxyMLScore": {
+    "description": "Machine learning–based proxy score, represented as a floating-point value between 0 and 1 (inclusive), with up to three decimal places of precision. A higher score means a higher confidence in the positive `proxy` detection result. This Smart Signal is currently in beta and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/).\n",
+    "examples": [
+      0.2
+    ],
+    "maximum": 1,
+    "minimum": 0,
+    "type": "number"
+  },
+  "RareDevice": {
+    "description": "`true` if the device is considered rare based on its combination of hardware and software attributes.  A device is classified as rare if it falls within the top 99.9 percentile (lowest-frequency segment) of observed traffic,  or if its configuration has not been previously seen (`not_seen`).\n\u003e This Smart Signal is currently in beta and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/).\n",
+    "type": "boolean"
+  },
+  "RareDevicePercentileBucket": {
+    "description": "The rarity percentile bucket of the device, indicating how uncommon the device configuration is compared to all observed devices. \n\u003e This Smart Signal is currently in beta and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/).\n",
+    "enum": [
+      "\u003cp95",
+      "p95-p99",
+      "p99-p99.5",
+      "p99.5-p99.9",
+      "p99.9+",
+      "not_seen"
+    ],
+    "type": "string"
+  },
+  "RawDeviceAttributes": {
+    "additionalProperties": true,
+    "description": "A curated subset of raw browser/device attributes that the API surface exposes. Each property contains a value or object with the data for the collected signal.\n",
+    "properties": {
+      "architecture": {
+        "$ref": "#/$defs/Architecture"
+      },
+      "audio": {
+        "$ref": "#/$defs/Audio"
+      },
+      "battery_charging": {
+        "$ref": "#/$defs/BatteryCharging"
+      },
+      "battery_level": {
+        "$ref": "#/$defs/BatteryLevel"
+      },
+      "battery_low_power_mode": {
+        "$ref": "#/$defs/BatteryLowPowerMode"
+      },
+      "canvas": {
+        "$ref": "#/$defs/Canvas"
+      },
+      "color_depth": {
+        "$ref": "#/$defs/ColorDepth"
+      },
+      "cookies_enabled": {
+        "$ref": "#/$defs/CookiesEnabled"
+      },
+      "date_time_locale": {
+        "$ref": "#/$defs/DateTimeLocale"
+      },
+      "device_manufacturer": {
+        "$ref": "#/$defs/DeviceManufacturer"
+      },
+      "device_memory": {
+        "$ref": "#/$defs/DeviceMemory"
+      },
+      "device_model": {
+        "$ref": "#/$defs/DeviceModel"
+      },
+      "emoji": {
+        "$ref": "#/$defs/Emoji"
+      },
+      "font_hash": {
+        "$ref": "#/$defs/FontHash"
+      },
+      "font_preferences": {
+        "$ref": "#/$defs/FontPreferences"
+      },
+      "fonts": {
+        "$ref": "#/$defs/Fonts"
+      },
+      "hardware_concurrency": {
+        "$ref": "#/$defs/HardwareConcurrency"
+      },
+      "indexed_db": {
+        "$ref": "#/$defs/IndexedDb"
+      },
+      "keyboard_layout_hash": {
+        "$ref": "#/$defs/KeyboardLayoutHash"
+      },
+      "keyboard_layout_name": {
+        "$ref": "#/$defs/KeyboardLayoutName"
+      },
+      "languages": {
+        "$ref": "#/$defs/Languages"
+      },
+      "local_storage": {
+        "$ref": "#/$defs/LocalStorage"
+      },
+      "math": {
+        "$ref": "#/$defs/Math"
+      },
+      "oscpu": {
+        "$ref": "#/$defs/Oscpu"
+      },
+      "platform": {
+        "$ref": "#/$defs/Platform"
+      },
+      "plugins": {
+        "$ref": "#/$defs/Plugins"
+      },
+      "screen_resolution": {
+        "$ref": "#/$defs/ScreenResolution"
+      },
+      "session_storage": {
+        "$ref": "#/$defs/SessionStorage"
+      },
+      "timezone": {
+        "$ref": "#/$defs/Timezone"
+      },
+      "timezone_offset": {
+        "$ref": "#/$defs/TimezoneOffset"
+      },
+      "touch_support": {
+        "$ref": "#/$defs/TouchSupport"
+      },
+      "vendor": {
+        "$ref": "#/$defs/Vendor"
+      },
+      "webgl_basics": {
+        "$ref": "#/$defs/WebGlBasics"
+      },
+      "webgl_extensions": {
+        "$ref": "#/$defs/WebGlExtensions"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "Replayed": {
+    "description": "`true` if we determined that this payload was replayed, `false` otherwise.\n",
+    "type": "boolean"
+  },
+  "RequestHeaderModifications": {
+    "additionalProperties": true,
+    "description": "The set of header modifications to apply, in the following order: remove, set, append.",
+    "properties": {
+      "append": {
+        "description": "The list of headers to append.",
+        "items": {
+          "$ref": "#/$defs/RuleActionHeaderField"
+        },
+        "type": "array"
+      },
+      "remove": {
+        "description": "The list of headers to remove.",
+        "items": {
+          "examples": [
+            "X-Forwarded-For"
+          ],
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "set": {
+        "description": "The list of headers to set, overwriting any existing headers with the same name.",
+        "items": {
+          "$ref": "#/$defs/RuleActionHeaderField"
+        },
+        "type": "array"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "RootApps": {
+    "description": "Android specific root management apps detection. There are 2 values: \n* `true` - Root Management Apps detected (e.g. Magisk).\n* `false` - No Root Management Apps detected or the client isn't Android.\n",
+    "type": "boolean"
+  },
+  "RuleActionBody": {
+    "description": "The response body to send to the client.",
+    "examples": [
+      "{\"title\":\"Forbidden\"}"
+    ],
+    "type": "string"
+  },
+  "RuleActionHeaderField": {
+    "additionalProperties": true,
+    "properties": {
+      "name": {
+        "description": "The header field name.",
+        "examples": [
+          "Content-Type"
+        ],
+        "type": "string"
+      },
+      "value": {
+        "description": "The value of the header field.",
+        "examples": [
+          "application/json"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "value"
+    ],
+    "type": "object"
+  },
+  "RuleActionType": {
+    "description": "Describes the action to take with the request.",
+    "enum": [
+      "allow",
+      "block"
+    ],
+    "type": "string"
+  },
+  "RuleExpression": {
+    "description": "The expression of the rule that matched the identification event.",
+    "examples": [
+      "bot in [\"bad\"] || incognito"
+    ],
+    "type": "string"
+  },
+  "RuleId": {
+    "description": "The ID of the rule that matched the identification event.",
+    "examples": [
+      "r_uE0af8497PFAOD"
+    ],
+    "type": "string"
+  },
+  "RulesetId": {
+    "description": "The ID of the evaluated ruleset.",
+    "examples": [
+      "rs_b1k1blhqpOX3kU"
+    ],
+    "type": "string"
+  },
+  "SDK": {
+    "additionalProperties": true,
+    "description": "Contains information about the SDK used to perform the request.",
+    "properties": {
+      "integrations": {
+        "items": {
+          "$ref": "#/$defs/Integration"
+        },
+        "type": "array"
+      },
+      "platform": {
+        "description": "Platform of the SDK used for the identification request.",
+        "enum": [
+          "js",
+          "android",
+          "ios",
+          "unknown"
+        ],
+        "type": "string"
+      },
+      "version": {
+        "description": "Version string of the SDK used for the identification request.",
+        "examples": [
+          "3.11.10"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "platform",
+      "version"
+    ],
+    "type": "object"
+  },
+  "ScreenResolution": {
+    "description": "Current screen resolution. Available for both browsers and iOS devices",
+    "items": {
+      "examples": [
+        1920
+      ],
+      "type": "integer"
+    },
+    "maxItems": 2,
+    "minItems": 2,
+    "type": "array"
+  },
+  "SessionStorage": {
+    "description": "Whether sessionStorage is available.",
+    "type": "boolean"
+  },
+  "Simulator": {
+    "description": "iOS specific simulator detection. There are 2 values:\n* `true` - Simulator environment detected.\n* `false` - No signs of simulator or the client is not iOS.\n",
+    "type": "boolean"
+  },
+  "StatusCode": {
+    "description": "A valid HTTP status code.",
+    "examples": [
+      200
+    ],
+    "type": "integer"
+  },
+  "SupplementaryIDHighRecall": {
+    "additionalProperties": true,
+    "description": "The High Recall ID is a supplementary browser identifier designed for use cases that require wider coverage over precision. Compared to the standard visitor ID, the High Recall ID strives to match incoming browsers more generously (rather than precisely) with existing browsers and thus identifies fewer browsers as new. The High Recall ID is best suited for use cases that are sensitive to browsers being identified as new and where mismatched browsers are not detrimental.",
+    "properties": {
+      "confidence": {
+        "$ref": "#/$defs/IdentificationConfidence"
+      },
+      "first_seen_at": {
+        "description": "Unix epoch timestamp (in milliseconds) indicating when the browser was first identified. example: `1758069706642` - Corresponding to Wed Sep 17 2025 00:41:46 GMT+0000\n",
+        "examples": [
+          1778086556130
+        ],
+        "type": "integer"
+      },
+      "last_seen_at": {
+        "description": "Unix epoch timestamp (in milliseconds) corresponding to the most recent visit by this browser. example: `1758069706642` - Corresponding to Wed Sep 17 2025 00:41:46 GMT+0000\n",
+        "examples": [
+          1778604975494
+        ],
+        "type": "integer"
+      },
+      "visitor_found": {
+        "description": "True if this is a returning browser and has been previously identified. Otherwise, false.",
+        "type": "boolean"
+      },
+      "visitor_id": {
+        "description": "The High Recall identifier for the visitor's browser. It is an alphanumeric string with a maximum length of 25 characters.",
+        "examples": [
+          "0jnGMkPYXX37DqVa4ZIO3f_hr"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "visitor_id",
+      "visitor_found"
+    ],
+    "type": "object"
+  },
+  "Suspect": {
+    "description": "Field is `true` if you have previously set the `suspect` flag for this event using the [Server API Update event endpoint](https://docs.fingerprint.com/reference/server-api-update-event).",
+    "type": "boolean"
+  },
+  "SuspectScore": {
+    "description": "Suspect Score is an easy way to integrate Smart Signals into your fraud protection work flow.  It is a weighted representation of all Smart Signals present in the payload that helps identify suspicious activity. The value range is [0; S] where S is sum of all Smart Signals weights.  See more details here: https://docs.fingerprint.com/docs/suspect-score\n",
+    "examples": [
+      8
+    ],
+    "type": "integer"
+  },
+  "Tags": {
+    "additionalProperties": true,
+    "description": "A customer-provided value or an object that was sent with the identification request or updated later.",
+    "required": [],
+    "type": "object"
+  },
+  "Tampering": {
+    "description": "The field can be used as a standalone flag for tampering detection. Alternatively, the more granular fields documented below can be used for workflows that require more context.\n* `true` if tampering is detected through an anomalous browser signature, anti-detect browser detection, or other tampering-related methods\n* `false` if none of the tampering checks return a positive result\n",
+    "type": "boolean"
+  },
+  "TamperingConfidence": {
+    "description": "The confidence level indicates how certain Fingerprint is that the current request involves browser tampering. This confidence level is determined by evaluating multiple factors, such as heuristic rules, probabilistic anomaly detection, an anti detect browser ml model, and other relevant methods. It is conveyed as a string with possible values such as high, medium, or low\nIn case of tampering: `true`\n* **High confidence**: heuristic anti detect browser signals and the ml model are triggered, or all of the methods are triggered.\n* **Medium confidence**: either the ml model triggers alone, the anomaly score triggers alone with or without the heuristic anti detect browser methods trigger.\n* **Low confidence**: only the heuristic anti detect methods are triggered.\n\nIn case of tampering: `false`\n* **High confidence:** Strong signals suggest the user is not tampering with their request.\n",
+    "enum": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "type": "string"
+  },
+  "TamperingDetails": {
+    "additionalProperties": true,
+    "properties": {
+      "anomaly_score": {
+        "description": "The output of this model is captured as anomaly_score, a statistical score indicating how rare the visitor's browser signature is compared to the overall population. Values close to 1 signify highly anomalous browsers and we consider anything above the threshold of 0.5 to be actionable (the result field conveniently captures that fact).\n",
+        "examples": [
+          0.5
+        ],
+        "maximum": 1,
+        "minimum": 0,
+        "type": "number"
+      },
+      "anti_detect_browser": {
+        "description": "Detects whether the request shows evidence of anti-detect browser usage.\nThis field may be triggered by:\n* heuristic detection of known anti-detect browser behavior\n* machine learning detection of anti-detect browser patterns\n\nExamples of anti-detect browsers include tools such as AdsPower, DolphinAnty, OctoBrowser, and GoLogin.\n",
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "TamperingMlScore": {
+    "description": "The output of this model is captured as tampering_ml_score, a number indicating how likely an event is coming from an anti detect browser. Values close to 1 signify higher confidence and we consider anything above the threshold of 0.8 to be actionable (the result and anti_detect_browser fields conveniently captures that fact)\n",
+    "examples": [
+      0.5
+    ],
+    "maximum": 1,
+    "minimum": 0,
+    "type": "number"
+  },
+  "Timestamp": {
+    "description": "Timestamp of the event with millisecond precision in Unix time.",
+    "examples": [
+      1708102555327
+    ],
+    "type": "integer"
+  },
+  "Timezone": {
+    "description": "Timezone identifier detected on the client.",
+    "examples": [
+      "America/Sao_Paulo"
+    ],
+    "type": "string"
+  },
+  "TimezoneOffset": {
+    "description": "UTC offset in \"±HH:MM\" format derived from the detected IANA timezone.",
+    "examples": [
+      "+02:00"
+    ],
+    "type": "string"
+  },
+  "TouchSupport": {
+    "additionalProperties": true,
+    "description": "Browser-reported touch capabilities.",
+    "properties": {
+      "max_touch_points": {
+        "examples": [
+          0
+        ],
+        "type": "integer"
+      },
+      "touch_event": {
+        "type": "boolean"
+      },
+      "touch_start": {
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "Url": {
+    "description": "Page URL from which the request was sent.",
+    "examples": [
+      "https://www.example.com/login"
+    ],
+    "type": "string"
+  },
+  "UserAgent": {
+    "description": "User Agent of the client.",
+    "examples": [
+      "Mozilla/5.0 (Windows NT 6.1; Win64; x64) ...."
+    ],
+    "type": "string"
+  },
+  "Velocity": {
+    "additionalProperties": true,
+    "description": "Sums key data points for a specific `visitor_id`, `ip_address` and `linked_id` at three distinct time\nintervals: 5 minutes, 1 hour, and 24 hours as follows: \n\n- Number of distinct IP addresses associated to the visitor ID.\n- Number of distinct linked IDs associated with the visitor ID.\n- Number of distinct countries associated with the visitor ID.\n- Number of identification events associated with the visitor ID.\n- Number of identification events associated with the detected IP address.\n- Number of distinct IP addresses associated with the provided linked ID.\n- Number of distinct visitor IDs associated with the provided linked ID.\n\nThe `24_hours` interval of `distinct_ip`, `distinct_linked_id`, `distinct_country`,\n`distinct_ip_by_linked_id` and `distinct_visitor_id_by_linked_id` will be omitted \nif the number of `events` for the visitor ID in the last 24\nhours (`events.['24_hours']`) is higher than 20.000.\n\nAll will not necessarily be returned in a response, some may be omitted if the \nassociated event does not have the required data, such as a linked_id.\n",
+    "properties": {
+      "distinct_country": {
+        "$ref": "#/$defs/VelocityData"
+      },
+      "distinct_ip": {
+        "$ref": "#/$defs/VelocityData"
+      },
+      "distinct_ip_by_linked_id": {
+        "$ref": "#/$defs/VelocityData"
+      },
+      "distinct_linked_id": {
+        "$ref": "#/$defs/VelocityData"
+      },
+      "distinct_visitor_id_by_linked_id": {
+        "$ref": "#/$defs/VelocityData"
+      },
+      "events": {
+        "$ref": "#/$defs/VelocityData"
+      },
+      "ip_events": {
+        "$ref": "#/$defs/VelocityData"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "VelocityData": {
+    "additionalProperties": true,
+    "description": "Is absent if the velocity data could not be generated for the visitor ID.\n",
+    "properties": {
+      "1_hour": {
+        "description": "Count for the last 1 hour of velocity data, from the time of the event.\n",
+        "examples": [
+          5
+        ],
+        "type": "integer"
+      },
+      "24_hours": {
+        "description": "Count for the last 24 hours of velocity data, from the time of the event.\n",
+        "examples": [
+          5
+        ],
+        "type": "integer"
+      },
+      "5_minutes": {
+        "description": "Count for the last 5 minutes of velocity data, from the time of the event.\n",
+        "examples": [
+          1
+        ],
+        "type": "integer"
+      }
+    },
+    "required": [
+      "5_minutes",
+      "1_hour"
+    ],
+    "type": "object"
+  },
+  "Vendor": {
+    "description": "Navigator vendor string.",
+    "examples": [
+      "Google Inc."
+    ],
+    "type": "string"
+  },
+  "VirtualMachine": {
+    "description": "`true` if the request came from a browser running inside a virtual machine (e.g. VMWare), `false` otherwise.\n",
+    "type": "boolean"
+  },
+  "VirtualMachineMLScore": {
+    "description": "Machine learning–based virtual machine score, represented as a floating-point value between 0 and 1 (inclusive), with up to three decimal places of precision. A higher score means a higher confidence in the positive `virtual_machine` detection result. This Smart Signal is currently in beta and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/).\n",
+    "examples": [
+      0.5
+    ],
+    "maximum": 1,
+    "minimum": 0,
+    "type": "number"
+  },
+  "Vpn": {
+    "description": "VPN or other anonymizing service has been used when sending the request.\n",
+    "type": "boolean"
+  },
+  "VpnConfidence": {
+    "description": "A confidence rating for the VPN detection result — \"low\", \"medium\", or \"high\". Depends on the combination of results returned from all VPN detection methods.",
+    "enum": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "type": "string"
+  },
+  "VpnMLScore": {
+    "description": "Machine learning–based VPN score, represented as a floating-point value between 0 and 1 (inclusive), with up to three decimal places of precision. A higher score means a higher confidence in the positive `vpn` detection result. This Smart Signal is currently in beta and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/).\n",
+    "examples": [
+      0.2
+    ],
+    "maximum": 1,
+    "minimum": 0,
+    "type": "number"
+  },
+  "VpnMethods": {
+    "additionalProperties": true,
+    "properties": {
+      "auxiliary_mobile": {
+        "description": "This method applies to mobile devices only. Indicates the result of additional methods used to detect a VPN in mobile devices.",
+        "type": "boolean"
+      },
+      "ml_prediction": {
+        "description": "`true` if the request came from a device running a VPN, `false` otherwise.  \n",
+        "type": "boolean"
+      },
+      "os_mismatch": {
+        "description": "The browser runs on a different operating system than the operating system inferred from the request network signature.",
+        "type": "boolean"
+      },
+      "public_vpn": {
+        "description": "Request IP address is owned and used by a public VPN service provider.",
+        "type": "boolean"
+      },
+      "relay": {
+        "description": "Request IP address belongs to a relay service provider, indicating the use of relay services like [Apple Private relay](https://support.apple.com/en-us/102602) or [Cloudflare Warp](https://developers.cloudflare.com/warp-client/).\n\n* Like VPNs, relay services anonymize the visitor's true IP address.\n* Unlike traditional VPNs, relay services don't let visitors spoof their location by choosing an exit node in a different country.\n\nThis field allows you to differentiate VPN users and relay service users in your fraud prevention logic.\n",
+        "type": "boolean"
+      },
+      "timezone_mismatch": {
+        "description": "The browser timezone doesn't match the timezone inferred from the request IP address.",
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "VpnOriginCountry": {
+    "description": "Country of the request (Android SDK version \u003e= 2.4.0, iOS SDK version \u003e= 2.9.0, JS agent \u003e= 3.12.9 / 4.0.2), ISO 3166 format or unknown.\n",
+    "examples": [
+      "DE"
+    ],
+    "type": "string"
+  },
+  "VpnOriginTimezone": {
+    "description": "Local timezone which is used in timezone_mismatch method.\n",
+    "examples": [
+      "Europe/Berlin"
+    ],
+    "type": "string"
+  },
+  "WebGlBasics": {
+    "additionalProperties": true,
+    "description": "Render and vendor strings reported by the WebGL context.",
+    "properties": {
+      "renderer": {
+        "examples": [
+          "WebKit WebGL"
+        ],
+        "type": "string"
+      },
+      "renderer_unmasked": {
+        "examples": [
+          "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)"
+        ],
+        "type": "string"
+      },
+      "shading_language_version": {
+        "examples": [
+          "WebGL GLSL ES 1.0 (OpenGL ES GLSL ES 1.0 Chromium)"
+        ],
+        "type": "string"
+      },
+      "vendor": {
+        "examples": [
+          "WebKit"
+        ],
+        "type": "string"
+      },
+      "vendor_unmasked": {
+        "examples": [
+          "Google Inc. (Apple)"
+        ],
+        "type": "string"
+      },
+      "version": {
+        "examples": [
+          "WebGL 1.0 (OpenGL ES 2.0 Chromium)"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "WebGlExtensions": {
+    "additionalProperties": true,
+    "description": "Hashes of WebGL context attributes and extension support.",
+    "properties": {
+      "context_attributes": {
+        "examples": [
+          "6b1ed336830d2bc96442a9d76373252a"
+        ],
+        "type": "string"
+      },
+      "extension_parameters": {
+        "examples": [
+          "86a8abb36f0cb30b5946dec0c761d042"
+        ],
+        "type": "string"
+      },
+      "extensions": {
+        "examples": [
+          "57233d7b10f89fcd1ff95e3837ccd72d"
+        ],
+        "type": "string"
+      },
+      "parameters": {
+        "examples": [
+          "ea118c48e308bc4b0677118bbb3019ec"
+        ],
+        "type": "string"
+      },
+      "shader_precisions": {
+        "examples": [
+          "f223dfbcd580cf142da156d93790eb83"
+        ],
+        "type": "string"
+      },
+      "unsupported_extensions": {
+        "items": {
+          "examples": [
+            "WEBGL_compressed_texture_s3tc_srgb"
+          ],
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [],
+    "type": "object"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "context-handoff-manager": {
+      "command": "node",
+      "args": ["./build/index.js"],
+      "cwd": "./"
+    }
+  }
+}

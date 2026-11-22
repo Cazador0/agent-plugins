@@ -1,0 +1,51 @@
+# .vaultignore — exclude paths from vault-anything analysis.
+#
+# Copy this file to .vaultignore in your project root, then customize.
+# Patterns are simple glob style — `*` matches anything within a path segment.
+# Lines starting with `#` are comments.
+#
+# Note: these are USER-defined excludes. The plugin already ignores common
+# build/VCS/dependency directories by default (node_modules, .git, dist, build,
+# vendor, venv, target, coverage, vault-anything, __snapshots__, and all hidden
+# directories starting with a dot). You do not need to repeat those here.
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+# Generated code (don't analyze auto-generated files)
+*.generated.ts
+*.pb.go
+src/generated/
+
+# Vendored / third-party code committed to the repo
+third_party/
+external/
+
+# Large data fixtures and test snapshots
+testdata/
+fixtures/large/
+*.snap
+
+# Migrations (often noisy and project-specific in unhelpful ways)
+db/migrations/
+prisma/migrations/
+
+# Documentation that's not source-of-truth (e.g. archived)
+docs/archive/
+old-docs/
+
+# Storybook / showcase code that isn't part of the runtime
+.storybook/
+stories/
+
+# Per-language conventions you may want to exclude
+# Go:
+#   *_test.go        # tests already get analyzed but tagged 'test'
+# JavaScript/TypeScript:
+#   *.test.ts
+#   *.spec.ts
+#   *.stories.tsx
+
+# Specific large files that aren't useful for understanding the project
+LICENSE
+THIRDPARTY.txt
+NOTICE

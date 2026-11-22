@@ -1,0 +1,18 @@
+{
+  "name": "learn-dev",
+  "description": "Development marketplace for Learn plugin",
+  "owner": {
+    "name": "varma"
+  },
+  "plugins": [
+    {
+      "name": "learn",
+      "description": "Teaching-first pair programming — ensures developers understand every line written and why",
+      "version": "1.0.0",
+      "source": "./",
+      "author": {
+        "name": "varma"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "token-saver",
+  "description": "Reduce input token consumption in long Claude Code / CodeBuddy sessions through compact output, layered conversation snapshots (detailed + distilled), selective export, and a concept-organized cross-session Q&A knowledge base",
+  "version": "0.2.0",
+  "author": {
+    "name": "asdjasdsad"
+  },
+  "license": "MIT",
+  "keywords": [
+    "token",
+    "cost-saving",
+    "context-management",
+    "snapshot",
+    "qa-cache"
+  ]
+}

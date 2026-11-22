@@ -1,0 +1,26 @@
+(* MUTANT 1 — strips the optional space after the colon, but not the CR
+   that `input_line` leaves on the end of a CRLF line. Every test that
+   feeds a clean "Content-Length: 42" still passes. *)
+let prefix = "Content-Length:"
+
+let rec drop_spaces s i =
+  if i < String.length s && s.[i] = ' ' then drop_spaces s (i + 1) else i
+
+let parse_header (line : string) : int option =
+  if not (String.starts_with ~prefix line) then None
+  else
+    let n = String.length prefix in
+    let rest = String.sub line n (String.length line - n) in
+    let j = drop_spaces rest 0 in
+    let value = String.sub rest j (String.length rest - j) in
+    match int_of_string_opt value with
+    | Some len when len >= 0 -> Some len
+    | Some _ | None -> None
+
+let encode (body : string) : string =
+  Printf.sprintf "Content-Length: %d\r\n\r\n%s" (String.length body) body
+
+let header_line (framed : string) : string =
+  match String.index_opt framed '\n' with
+  | None -> framed
+  | Some i -> String.sub framed 0 i

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "mumo",
+  "description": "Multi-model deliberation panel for Claude Code — full responses plus claim-level typed reactions from models across labs.",
+  "owner": {
+    "name": "mumo"
+  },
+  "plugins": [
+    {
+      "name": "mumo",
+      "source": {"source": "url", "url": "https://github.com/mumo-chat/mumo-claude.git"},
+      "description": "Multi-model deliberation panel. Diverse AI voices + claim-level reactions on contested decisions.",
+      "homepage": "https://mumo.chat/install/claude-code",
+      "repository": "https://github.com/mumo-chat/mumo-claude",
+      "license": "MIT",
+      "keywords": [
+        "mcp",
+        "deliberation",
+        "multi-model",
+        "panel",
+        "architecture",
+        "design-review",
+        "code-review"
+      ]
+    }
+  ]
+}

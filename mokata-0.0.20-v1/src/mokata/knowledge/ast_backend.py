@@ -1,0 +1,523 @@
+"""GR.S1 — the embedded stdlib-AST graph floor.
+
+mokata builds no parser (doc 85 §6). But Python already ships one: this backend walks the
+stdlib `ast` over a repo's `.py` files into typed edges — imports (import / from-import),
+defs (functions / classes / methods), and calls (Name and best-effort Attribute) — and
+answers every `QUERY_KINDS` query through the SAME typed API the grep floor and the adopted
+graph use. It is NOT an in-house parser: it is Python's own AST walked into an edge graph,
+the permitted zero-dependency floor ABOVE grep.
+
+Honesty (P22). An AST-answered result is `degraded=False`: mokata answers "who calls this /
+what breaks if I change it" from a real AST-derived edge graph, out of the box, zero external
+deps. The note names the one limit — name-resolution, not type inference — so dynamic dispatch
+it cannot see is documented, never overclaimed. Grep stays the EMERGENCY floor: a query about a
+target this floor CANNOT SEE (it lives only in non-`.py` code, or in a file `ast.parse` rejects)
+falls through to grep with `degraded=True`, exactly as before.
+
+D2 — "cannot see" is the test, and it is NOT "found no edges" (`SYMBOL_EDGE_KINDS` /
+`_holds_definition` below). Those were the same branch until BLAST-RADIUS-LEAF-DEGRADE, and
+conflating them made every LEAF — a symbol this floor holds the definition of, that nothing calls —
+report as an absence of evidence. One leaf among an approach's targets then marked the whole blast
+radius degraded and `spec_emit` refused it, on mokata's own primary language, for naming an entry
+point. A zero this floor can account for is now an ANSWER (`BASIS_VERIFIED_EMPTY`) and only a
+symbol it cannot account for is an absence. That is CRG-NAV's `refs` reasoning applied
+consistently rather than a new rule: `refs` is refused because calls+imports is a PARTIAL set
+dressed as structural; a leaf's zero is a COMPLETE set, and dressing THAT as absent is the same
+overclaim pointed the other way.
+
+The floor is INCREMENTAL. Per-file edges are cached under `.mokata/temp_local/` keyed by
+(mtime, size); an unchanged file is never re-parsed. The cache is transient/internal (24D) —
+a missing or torn cache is a silent full re-parse, never a crash — and it stores symbols /
+paths / lines only, never source text.
+
+Copyright 2026 MoStack. Licensed under the Apache License, Version 2.0.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import os
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Tuple
+
+from ..repo_paths import name_of
+from ..repo_walk import prune_source_dirs
+from .grep_backend import GrepBackend
+from .query import (BASIS_STRUCTURAL, BASIS_VERIFIED_EMPTY, QUERY_KINDS,
+                    GraphBackend, QueryResult, Reference)
+
+# The one honest sentence an AST answer carries (P22): what it IS, and its one documented limit.
+AST_NOTE = ("answered by the embedded AST floor (name-resolution, not type inference); "
+            "dynamic dispatch is not resolved")
+
+# D2 — the sentence a VERIFIED ZERO carries. It states the fact that licenses the zero (the index
+# holds the definition, and no edge reaches it) and then repeats AST_NOTE's limit verbatim, because
+# a verified zero is bounded by exactly the same limit as a verified non-zero: a dynamically
+# dispatched caller is invisible to a 0-result answer and to a 3-result answer alike.
+AST_EMPTY_NOTE = ("no references — the embedded AST floor holds this symbol's definition and found "
+                  "no edge reaching it, so ZERO is the structural answer, under the same one limit "
+                  "as any answer here: name-resolution, not type inference; dynamic dispatch is "
+                  "not resolved")
+
+# D2 — the kinds whose question is "what edges touch THIS DEFINITION". Only these can be answered
+# by a definition-site predicate, and each excluded kind is excluded for its own reason:
+#   * `imports` — the target is a MODULE TOKEN, not a definition, so a def-site predicate says
+#                 nothing about it. This exclusion IS load-bearing: `cart_summary` has a definition
+#                 and zero imports-of, so admitting `imports` here would certify a zero the index
+#                 never checked. Mutation-pinned (stage 6 M07).
+#   * `refs`    — CRG-NAV's standing ruling (see `query`): calls+imports is a PARTIAL set and must
+#                 not be dressed as structural, empty or not. Never reaches this code — `query`
+#                 routes it to the lexical superset before the index is consulted at all.
+#   * `defs`    — "does the index hold a definition" IS the question. Listing it would be
+#                 STRUCTURALLY UNREACHABLE rather than wrong, and that was measured, not assumed
+#                 (stage 6 M07 survived as a GREEN and the equivalence was then proved): for
+#                 `defs`, `refs` IS `_defs(target)`, so the empty branch below is reached exactly
+#                 when `_defs` is empty — precisely when `_holds_definition` is False anyway. It
+#                 is left out because that is what the code MEANS, not because the tuple is what
+#                 stops it; `test_d2_blast_radius_leaf` pins the equivalence so a future change
+#                 that makes it reachable cannot land silently.
+SYMBOL_EDGE_KINDS = ("callers", "callees", "implementers", "blast_radius")
+
+CACHE_DIRNAME = "knowledge_ast"
+CACHE_FILENAME = "edges.json"
+#: An import edge's KIND. 0.0.20 (doc 105 §9, G13).
+#:
+#: 🔴 A COMPILE-TIME CONTRACT EDGE AND A RUNTIME EDGE ARE DIFFERENT FACTS (§7g). `from x import Y`
+#: inside `if TYPE_CHECKING:` creates **no runtime dependency** — the module is never imported at
+#: run time — and it creates a **real contract dependency**: change `Y`'s shape and this file stops
+#: type-checking. Emitting it as an ordinary import asserts a runtime edge that does not exist;
+#: dropping it answers *"nothing depends on this"* about a type other modules are written against.
+#:
+#: ⭐ `imports(x)` answers BOTH by default — the honest superset — and a caller that needs only
+#: runtime edges filters on the kind, which it could not do while the two shared a representation.
+IMPORT_VALUE = "value"
+IMPORT_TYPE = "type"
+
+#: ⚠ BUMPED 1 → 2 at 0.0.20: `FileEdges.imports` gained a third element. A cache written by the
+#: previous version would hydrate two-tuples into a reader expecting three, so the version is what
+#: turns a silent shape mismatch into a re-parse. §7d — pre-1.0 this is a re-derive, not a
+#: migration: the cache is derived data and rebuilding it costs one walk.
+CACHE_SCHEMA_VERSION = 2
+
+
+def parse_source(source: str) -> ast.AST:
+    """Parse Python source with the stdlib parser. The single seam the incremental cache
+    guards — it is called ONLY on a cache miss, so it is also the point a re-parse spy counts."""
+    return ast.parse(source)
+
+
+# --------------------------------------------------------------------- edge extraction (pure)
+@dataclass
+class FileEdges:
+    """The typed edges from ONE `.py` file — symbols / lines only, never source text."""
+
+    defs: List[Tuple[str, int, str]] = field(default_factory=list)          # (name, line, kind)
+    classes: List[Tuple[str, int, List[str]]] = field(default_factory=list)  # (name, line, bases)
+    imports: List[Tuple[str, int, str]] = field(default_factory=list)      # (token, line, kind)
+    calls: List[Tuple[str, int, str]] = field(default_factory=list)         # (callee, line, scope)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"defs": [list(d) for d in self.defs],
+                "classes": [[c[0], c[1], list(c[2])] for c in self.classes],
+                "imports": [list(i) for i in self.imports],
+                "calls": [list(c) for c in self.calls]}
+
+    @classmethod
+    def from_dict(cls, d: Dict[str, Any]) -> "FileEdges":
+        return cls(
+            defs=[tuple(x) for x in d.get("defs", [])],
+            classes=[(x[0], x[1], list(x[2])) for x in d.get("classes", [])],
+            # ⚠ A two-element row is a CACHE FROM BEFORE THE KIND EXISTED. It is not migrated
+            # into `value` — that would guess, and the guess would be wrong for every
+            # TYPE_CHECKING import the old walker recorded. `CACHE_SCHEMA_VERSION` rejects such a
+            # payload before this is reached; the guard here is so a hand-edited cache degrades
+            # into a re-parse rather than into a wrong answer.
+            imports=[tuple(x) for x in d.get("imports", []) if len(x) == 3],
+            calls=[tuple(x) for x in d.get("calls", [])],
+        )
+
+
+def _name_of(node: ast.AST) -> Optional[str]:
+    """The bare name a Name/Attribute reference resolves to (best-effort): `Base` for a
+    `Name`, the final attribute (`Base` in `mod.Base`) for an `Attribute`, else None."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def _add_module_tokens(toks: set, dotted: str) -> None:
+    """Record a dotted module both whole (`a.b.c`) and per segment (`a`, `b`, `c`) so an
+    `imports(<module>)` query matches whether the user names the package or a component."""
+    if not dotted:
+        return
+    toks.add(dotted)
+    for seg in dotted.split("."):
+        if seg:
+            toks.add(seg)
+
+
+def _import_edges(node: ast.AST, kind: str = IMPORT_VALUE) -> List[Tuple[str, int, str]]:
+    line = getattr(node, "lineno", 0)
+    toks: set = set()
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            _add_module_tokens(toks, alias.name)
+            if alias.asname:
+                toks.add(alias.asname)
+    elif isinstance(node, ast.ImportFrom):
+        mod = node.module or ""
+        _add_module_tokens(toks, mod)
+        for alias in node.names:
+            if alias.name and alias.name != "*":
+                toks.add(alias.name)
+                if mod:
+                    toks.add(f"{mod}.{alias.name}")
+            if alias.asname:
+                toks.add(alias.asname)
+    return [(t, line, kind) for t in sorted(toks) if t]
+
+
+def _is_type_checking_guard(node: ast.AST) -> bool:
+    """Is `node` an `if TYPE_CHECKING:` (or `typing.TYPE_CHECKING`) statement?
+
+    ⚠ MATCHED ON THE NAME, WHICH IS THE ONLY THING AVAILABLE and is stated rather than hidden: the
+    floor does not resolve imports, so it cannot prove the `TYPE_CHECKING` in scope is typing's.
+    The failure mode is bounded and one-directional — a project that binds that name to something
+    else gets its imports marked `type`, which under-claims a runtime edge rather than inventing
+    one, and `imports(x)` answers both kinds by default so no query loses the site."""
+    if not isinstance(node, ast.If):
+        return False
+    test = node.test
+    if isinstance(test, ast.Name):
+        return test.id == "TYPE_CHECKING"
+    if isinstance(test, ast.Attribute):
+        return test.attr == "TYPE_CHECKING"
+    return False
+
+
+def extract_edges(tree: ast.AST) -> FileEdges:
+    """Walk a parsed module into typed edges. `scope` is the nearest enclosing function name
+    (call attribution); `in_class` marks a class body (so a nested function is a `method`)."""
+    edges = FileEdges()
+
+    def walk(node: ast.AST, scope: str, in_class: bool,
+             import_kind: str = IMPORT_VALUE) -> None:
+        for child in ast.iter_child_nodes(node):
+            if _is_type_checking_guard(child):
+                # ⭐ PYTHON HAS TYPE-ONLY IMPORTS TOO, and until 0.0.20 the floor did not know it.
+                # `if TYPE_CHECKING:` is the language's own way of saying "this import exists for
+                # the type checker and is never executed" — the same fact `import type` states in
+                # TypeScript, which is where G13 was ruled. Everything inside the guard's body is a
+                # TYPE edge; the `else:` branch is NOT (it runs).
+                for inner in child.body:
+                    walk(ast.Module(body=[inner], type_ignores=[]), scope, in_class, IMPORT_TYPE)
+                for inner in child.orelse:
+                    walk(ast.Module(body=[inner], type_ignores=[]), scope, in_class, import_kind)
+                continue
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                edges.defs.append((child.name, child.lineno,
+                                   "method" if in_class else "function"))
+                walk(child, child.name, False, import_kind)
+            elif isinstance(child, ast.ClassDef):
+                bases = [n for n in (_name_of(b) for b in child.bases) if n]
+                edges.defs.append((child.name, child.lineno, "class"))
+                edges.classes.append((child.name, child.lineno, bases))
+                walk(child, scope, True, import_kind)
+            elif isinstance(child, (ast.Import, ast.ImportFrom)):
+                edges.imports.extend(_import_edges(child, import_kind))
+                walk(child, scope, in_class, import_kind)
+            elif isinstance(child, ast.Call):
+                callee = _name_of(child.func)
+                if callee:
+                    line = getattr(child.func, "lineno", child.lineno)
+                    edges.calls.append((callee, line, scope))
+                walk(child, scope, in_class, import_kind)
+            else:
+                walk(child, scope, in_class, import_kind)
+
+    walk(tree, "", False)
+    return edges
+
+
+# --------------------------------------------------------------------------- the backend
+class AstBackend(GraphBackend):
+    """The embedded stdlib-AST floor. `is_graph` stays False: this is a FLOOR above grep, not
+    the adopted structural graph — so consumers that gate on a REAL graph (`uses_graph`) are
+    unchanged, while `mokata query` becomes honest (`degraded=False`) on Python."""
+
+    is_graph = False
+
+    def __init__(self, root: str, grep: Optional[GrepBackend] = None,
+                 name: str = "ast", cache_dir: Optional[str] = None) -> None:
+        self.root = root
+        self.name = name
+        # The grep EMERGENCY floor for per-query fallthrough (non-.py / unparseable evidence).
+        self.grep = grep if grep is not None else GrepBackend(root=root)
+        if cache_dir is None:
+            from .. import MOKATA_DIR, TEMP_LOCAL_DIRNAME
+            cache_dir = os.path.join(root, MOKATA_DIR, TEMP_LOCAL_DIRNAME, CACHE_DIRNAME)
+        self.cache_dir = cache_dir
+        self._edges: Optional[Dict[str, FileEdges]] = None    # rel -> edges, built lazily
+
+    # --- public API ----------------------------------------------------------
+    def query(self, kind: str, target: str, depth: int = 1) -> QueryResult:
+        if kind not in QUERY_KINDS:
+            raise ValueError(f"unknown query kind '{kind}'; one of {QUERY_KINDS}")
+        if kind == "refs":
+            # CRG-NAV (b): the AST edge index holds DEF / CALL / IMPORT edges — it carries no
+            # general name-reference index, so "everywhere this is referenced" is a question it
+            # cannot answer completely. Answering it from calls+imports alone would hand back a
+            # PARTIAL set dressed as structural (degraded=False), which is the exact overclaim
+            # this floor's honesty contract forbids. The lexical superset answers it instead,
+            # marked degraded, and carries the floor note.
+            return self.grep.query(kind, target, depth=depth)
+        self._ensure_index()
+        if kind == "callers":
+            refs = self._callers(target)
+        elif kind == "callees":
+            refs = self._callees(target)
+        elif kind == "implementers":
+            refs = self._implementers(target)
+        elif kind == "imports":
+            refs = self._imports(target)
+        elif kind == "defs":
+            refs = self._defs(target)
+        else:
+            refs = self._blast_radius(target, depth)
+        if not refs:
+            # D2 (BLAST-RADIUS-LEAF-DEGRADE) — THE defect site. This branch used to collapse two
+            # different worlds into one grep fallthrough:
+            #
+            #   (a) the index has never heard of `target` — it lives only in non-.py code, or in a
+            #       file `ast.parse` rejected. There is no structural evidence either way, and
+            #       claiming a zero WOULD overclaim. Still falls through, exactly as before.
+            #   (b) the index HOLDS `target`'s definition and no edge reaches it. That is a LEAF,
+            #       and zero is the structural answer — arrived at the same way, and bounded by
+            #       the same documented limit, as any non-zero answer this floor gives.
+            #
+            # Collapsing them meant one leaf among an approach's targets marked the whole blast
+            # radius degraded and refused `spec_emit`. The definition-site predicate is what tells
+            # the two apart, and it is the SAME index the answer itself came from — no second
+            # source of truth to drift.
+            if self._holds_definition(kind, target):
+                return QueryResult(kind=kind, target=target, references=[], backend=self.name,
+                                   basis=BASIS_VERIFIED_EMPTY, note=AST_EMPTY_NOTE)
+            return self.grep.query(kind, target, depth=depth)
+        return QueryResult(kind=kind, target=target, references=refs, backend=self.name,
+                           basis=BASIS_STRUCTURAL, note=AST_NOTE)
+
+    def _holds_definition(self, kind: str, target: str) -> bool:
+        """D2 — whether this floor may certify a ZERO for `kind(target)`.
+
+        It may exactly when the question is about edges touching a definition (`SYMBOL_EDGE_KINDS`)
+        AND the index holds that definition. Read off the same `defs` edges `_defs` answers from,
+        so "what the floor knows" has one definition and the certification can never claim more
+        than the index actually saw."""
+        return bool(kind in SYMBOL_EDGE_KINDS and self._defs(target))
+
+    # --- structure summary (GR.S4 briefing slice) ----------------------------
+    def structure(self, top_n: int = 5):
+        """A bounded, graph-derived structure summary for the SessionStart briefing (GR.S4):
+        `(module_count, [top-N module names])`. Top modules are ranked by symbol density
+        (defs + classes) — a cheap "biggest module" proxy. Returns (0, []) on an empty index."""
+        self._ensure_index()
+        edges = self._edges or {}
+        if not edges:
+            return 0, []
+        ranked = sorted(
+            edges.items(),
+            key=lambda kv: (len(kv[1].defs) + len(kv[1].classes), kv[0]),
+            reverse=True,
+        )
+        tops = [os.path.splitext(os.path.basename(rel))[0] for rel, _ in ranked[:max(0, top_n)]]
+        return len(edges), tops
+
+    # --- incremental index ---------------------------------------------------
+    def invalidate(self) -> None:
+        """GR.S4: drop the in-memory edge index so the NEXT query re-parses. The on-disk cache
+        is (mtime,size)-keyed, so the re-parse touches only CHANGED files (cost ∝ churn) — this
+        is the AST-floor half of the freshness rebuild."""
+        self._edges = None
+
+    def _ensure_index(self) -> None:
+        if self._edges is not None:
+            return
+        cache = self._load_cache()
+        edges: Dict[str, FileEdges] = {}
+        fresh: Dict[str, Any] = {}
+        for ab in self._source_files():
+            rel = name_of(ab, self.root)
+            try:
+                st = os.stat(ab)
+            except OSError:
+                continue
+            hit = cache.get(rel)
+            if (hit is not None and hit.get("mtime") == st.st_mtime
+                    and hit.get("size") == st.st_size):
+                try:
+                    edges[rel] = FileEdges.from_dict(hit["edges"])
+                    fresh[rel] = hit
+                    continue
+                except (KeyError, TypeError, IndexError):
+                    pass                          # a malformed cache entry → re-parse this file
+            fe = self._parse_file(ab)
+            if fe is None:
+                continue                          # unparseable: a coverage gap, not a crash
+            edges[rel] = fe
+            fresh[rel] = {"mtime": st.st_mtime, "size": st.st_size, "edges": fe.to_dict()}
+        self._edges = edges
+        self._save_cache(fresh)
+
+    def _source_files(self):
+        """Every file this backend can produce edges for — `.py` always, TS when the extra is in.
+
+        ⚠ THE CORPUS IS CONDITIONAL AND THAT IS THE POINT (doc 105 §9/G14). `[graph-ts]` is an
+        optional extra, so on a machine without it a repo's TypeScript is simply not in the graph
+        — and `mokata doctor` says so, rather than the user discovering it at emit. Membership is
+        recomputed on every walk, so installing or removing the extra takes effect immediately.
+        """
+        from . import ts_edges
+        ts_on = ts_edges.available()
+        for dirpath, dirnames, filenames in os.walk(self.root):
+            # Hidden dirs, nested checkouts and package-manager install directories alike: parsing
+            # a vendored dependency into THIS repo's edge graph makes every blast-radius answer
+            # name a file the user does not maintain, twice.
+            prune_source_dirs(dirpath, dirnames)
+            for fn in filenames:
+                if fn.endswith(".py"):
+                    yield os.path.join(dirpath, fn)
+                elif ts_on and ts_edges.is_ts_source(fn):
+                    yield os.path.join(dirpath, fn)
+
+    def _parse_file(self, abspath: str) -> Optional[FileEdges]:
+        """Edges for one file, dispatched by extension. None means COULD NOT PARSE.
+
+        ⛔ None and an empty `FileEdges` are different answers on both paths — *this file did not
+        parse* against *this file has no symbols* — and `_ensure_index` treats None as a coverage
+        gap rather than as an empty file, which is why the distinction has to survive the dispatch.
+        """
+        from . import ts_edges
+        if ts_edges.is_ts_source(abspath):
+            try:
+                with open(abspath, encoding="utf-8", errors="replace") as fh:
+                    return ts_edges.parse_source(fh.read(), abspath)
+            except OSError:
+                return None
+        try:
+            with open(abspath, encoding="utf-8", errors="replace") as fh:
+                source = fh.read()
+            tree = parse_source(source)           # module-level seam (re-parse spy)
+        except (OSError, SyntaxError, ValueError):
+            return None
+        return extract_edges(tree)
+
+    def _load_cache(self) -> Dict[str, Any]:
+        try:
+            with open(os.path.join(self.cache_dir, CACHE_FILENAME), encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            return {}                             # missing OR torn cache → silent full re-parse
+        entries = data.get("entries") if isinstance(data, dict) else None
+        return entries if isinstance(entries, dict) else {}
+
+    def _save_cache(self, entries: Dict[str, Any]) -> None:
+        try:
+            os.makedirs(self.cache_dir, exist_ok=True)
+            payload = {"schema_version": CACHE_SCHEMA_VERSION, "entries": entries}
+            tmp = os.path.join(self.cache_dir, CACHE_FILENAME + ".tmp")
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+            os.replace(tmp, os.path.join(self.cache_dir, CACHE_FILENAME))
+        except OSError:
+            pass                                  # transient cache — a write failure is never fatal
+
+    # --- query implementations over the edge index ---------------------------
+    def _callers(self, target: str) -> List[Reference]:
+        out: List[Reference] = []
+        seen: set = set()
+        for rel, fe in self._edges.items():
+            for callee, line, scope in fe.calls:
+                if callee != target:
+                    continue
+                key = (rel, line)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append(Reference(rel, line, "", scope or None))
+        return out
+
+    def _callees(self, target: str) -> List[Reference]:
+        out: List[Reference] = []
+        seen: set = set()
+        for rel, fe in self._edges.items():
+            for callee, line, scope in fe.calls:
+                if scope != target or callee == target:
+                    continue
+                key = (rel, line, callee)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append(Reference(rel, line, "", callee))
+        return out
+
+    def _implementers(self, target: str) -> List[Reference]:
+        out: List[Reference] = []
+        for rel, fe in self._edges.items():
+            for cname, line, bases in fe.classes:
+                if target in bases:
+                    out.append(Reference(rel, line, "", cname))
+        return out
+
+    def _defs(self, target: str) -> List[Reference]:
+        """CRG-NAV (b) — the DEFINITION site(s) of `target`, from the def edges the walk already
+        extracts (function / method / class). This is the one navigation intent the adopted graph
+        has no op for, so the AST floor is the most precise answer available on a Python repo:
+        exact, not lexical, and it carries the def's kind in `metadata`."""
+        out: List[Reference] = []
+        for rel, fe in self._edges.items():
+            for name, line, dkind in fe.defs:
+                if name == target:
+                    out.append(Reference(rel, line, "", name,
+                                         metadata={"kind": dkind}))
+        return out
+
+    def _imports(self, target: str) -> List[Reference]:
+        out: List[Reference] = []
+        seen: set = set()
+        for rel, fe in self._edges.items():
+            for token, line, _kind in fe.imports:
+                if token != target:
+                    continue
+                key = (rel, line)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append(Reference(rel, line, "", None))
+        return out
+
+    def _blast_radius(self, target: str, depth: int) -> List[Reference]:
+        """Transitive callers up to `depth` hops — the impact surface of `target` (the same
+        BFS the grep floor runs, but over AST-resolved caller edges)."""
+        seen_syms = {target}
+        seen_refs: set = set()
+        out: List[Reference] = []
+        frontier = [target]
+        for _ in range(max(1, depth)):
+            nxt: List[str] = []
+            for sym in frontier:
+                for r in self._callers(sym):
+                    key = (r.path, r.line)
+                    if key not in seen_refs:
+                        seen_refs.add(key)
+                        out.append(r)
+                    enc = r.symbol
+                    if enc and enc not in seen_syms:
+                        seen_syms.add(enc)
+                        nxt.append(enc)
+            frontier = nxt
+            if not frontier:
+                break
+        return out

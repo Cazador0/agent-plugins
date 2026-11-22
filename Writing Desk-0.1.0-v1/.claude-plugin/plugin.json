@@ -1,0 +1,27 @@
+{
+  "name": "writing-desk",
+  "version": "0.1.0",
+  "description": "Write from what you actually have, and see every change: edits with a change table, honest reviews against your brief or rubric, outlines and drafts built only from your notes with gaps marked, short emails with no invented reasons or dates, and references formatted in APA, IEEE, Chicago, Harvard or MLA without guessed fields.",
+  "author": {
+    "name": "Naji Kayal",
+    "url": "https://github.com/najikay"
+  },
+  "homepage": "https://github.com/najikay/claude-writing-desk",
+  "repository": "https://github.com/najikay/claude-writing-desk",
+  "keywords": [
+    "writing",
+    "editing",
+    "proofreading",
+    "essay",
+    "report",
+    "email",
+    "references",
+    "citations",
+    "apa",
+    "students"
+  ],
+  "license": "Apache-2.0",
+  "displayName": "Writing Desk",
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/najikay/claude-writing-desk/blob/main/PRIVACY.md"
+}

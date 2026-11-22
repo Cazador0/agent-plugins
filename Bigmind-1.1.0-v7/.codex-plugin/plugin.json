@@ -1,0 +1,44 @@
+{
+  "name": "app-6a58fc2ec0b88191b679879ecc2ce393",
+  "version": "1.1.0",
+  "description": "Bigmind helps sales teams research accounts, prepare calls, summarize meetings, send follow-up emails, enroll prospects in outreach sequences, review deals and pipeline, and prepare forecasts. It brings together your CRM, email, calendar and customer conversations to identify risks and recommend next steps. Review emails, sequences and opportunity updates directly in supported MCP clients, then send, enroll or apply changes. Works with HubSpot, Salesforce or your connected CRM.",
+  "author": {
+    "name": "Bigmind",
+    "url": "https://bigmind.ai"
+  },
+  "homepage": "https://bigmind.ai",
+  "repository": "https://github.com/bigmindai/ext-plugins",
+  "license": "MIT",
+  "keywords": [
+    "sales",
+    "crm",
+    "meetings",
+    "revenue",
+    "outreach"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Bigmind",
+    "shortDescription": "GTM agents",
+    "longDescription": "Bigmind helps sales teams research accounts, prepare calls, summarize meetings, send follow-up emails, enroll prospects in outreach sequences, review deals and pipeline, and prepare forecasts. It brings together your CRM, email, calendar and customer conversations to identify risks and recommend next steps. Review emails, sequences and opportunity updates directly in supported MCP clients, then send, enroll or apply changes. Works with HubSpot, Salesforce or your connected CRM.",
+    "developerName": "Bigmind",
+    "category": "Business & Operations",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://bigmind.ai",
+    "privacyPolicyURL": "https://bigmind.ai/privacy",
+    "termsOfServiceURL": "https://bigmind.ai/terms",
+    "defaultPrompt": [
+      "Summarize my last customer call and prepare the follow-up email and opportunity changes for review.",
+      "Build a researched prospect List and prepare sequences for my active campaign.",
+      "Review my pipeline and identify the next action for each at-risk deal."
+    ],
+    "brandColor": "#3B82F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "supportURL": "https://bigmind.ai/support"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "models": {
+    "pm": "fable",
+    "or": "fable",
+    "po": "fable",
+    "tl": "fable",
+    "rv": "fable",
+    "qa": "fable",
+    "dv": "fable",
+    "ds": "fable"
+  },
+  "review_loops": {
+    "artifacts": 2,
+    "code": 3
+  },
+  "watchdog": {
+    "interval": "3min"
+  },
+  "agent_mode": "subagent",
+  "dark_factory": "off",
+  "statusline": false,
+  "tools": {
+    "semgrep": "off"
+  },
+  "consolidate_brief_threshold": {
+    "msgs": 40,
+    "kb": 80
+  },
+  "overflow_timeout_minutes": 10,
+  "overflow_polling_ticks": 3
+}

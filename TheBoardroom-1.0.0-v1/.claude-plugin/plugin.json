@@ -1,0 +1,13 @@
+{
+  "name": "theboardroom",
+  "displayName": "TheBoardroom",
+  "version": "1.0.0",
+  "description": "An AI executive board of directors (CEO, CFO, COO, CLO, CISO sub-agent personas) that vets business ideas, debates them from each role's perspective, and delivers an integrated Go/No-Go board memo. Built to help executives pressure-test initiatives before presenting to a real board.",
+  "author": {
+    "name": "Kevin Horvath",
+    "email": "kevin.horvath@gmail.com"
+  },
+  "keywords": ["board", "executive", "sub-agents", "go-no-go", "strategy", "risk", "ciso", "vetting"],
+  "homepage": "https://github.com/kevinmhorvath/theboardroom",
+  "license": "MIT"
+}

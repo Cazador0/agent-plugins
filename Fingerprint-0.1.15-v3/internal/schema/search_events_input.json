@@ -1,0 +1,366 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "active_call": {
+      "description": "Filter events by Active Call Detection result on mobile devices.\n\n\u003e Note: When using this parameter, only events with the `active_call` property set to `true` or `false` are returned. Events without an `active_call` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "anti_detect_browser": {
+      "description": "Filter events by Anti-detect Browser Detection result.\n\u003e Note: When using this parameter, only events with the `tampering_details.anti_detect_browser` property set to `true` or `false` are returned. Events without a `tampering` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "asn": {
+      "description": "Filter events by the ASN associated with the event's IP address.\nThis corresponds to the `ip_info.(v4|v6).asn` property in the response.\n",
+      "examples": [
+        "12876"
+      ],
+      "type": "string"
+    },
+    "bot": {
+      "description": "Filter events by the Bot Detection result, specifically:\n  `all` - events where any kind of bot was detected.\n  `good` - events where a good bot was detected.\n  `bad` - events where a bad bot was detected.\n  `none` - events where no bot was detected.\n\u003e Note: When using this parameter, only events with the `bot` property set to a valid value are returned. Events without a `bot` Smart Signal result are left out of the response.\n",
+      "enum": [
+        "all",
+        "good",
+        "bad",
+        "none"
+      ],
+      "type": "string"
+    },
+    "bot_info": {
+      "description": "Filter events by their Bot Info result, specifically:\n  - `all` - events where any kind of bot was detected.\n  - `none` - events where no bot was detected, and no `bot_info` was present.\n",
+      "enum": [
+        "all",
+        "none"
+      ],
+      "type": "string"
+    },
+    "bot_info_category": {
+      "description": "Filter events by their Bot Info Category.\n\nMultiple categories can be provided using the repeated keys syntax. For example, `bot_info_category=ai_agent\u0026bot_info_category=ai_assistant`, will match events with a Bot Info Category of `ai_agent` or `ai_assistant`. Other notations like comma-separated or bracket notation are not supported.\n",
+      "items": {
+        "description": "The type and purpose of the bot.\n",
+        "enum": [
+          "advertising_and_marketing",
+          "aggregator",
+          "ai_agent",
+          "ai_assistant",
+          "ai_browser",
+          "ai_crawler",
+          "ai_search",
+          "browser_automation",
+          "ecommerce",
+          "monitoring_and_analytics",
+          "other",
+          "scraping",
+          "security",
+          "search_engine_crawler",
+          "search_engine_optimization",
+          "unknown"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "bot_info_confidence": {
+      "description": "Filter events by their Bot Info Confidence.\n\nMultiple confidences can be provided using the repeated keys syntax. For example, `bot_info_confidence=high\u0026bot_info_confidence=medium`, will match events with a Bot Info Confidence of `high` or `medium`. Other notations like comma-separated or bracket notation are not supported.\n",
+      "items": {
+        "description": "Confidence level of the bot identification.",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "bot_info_identity": {
+      "description": "Filter events by their Bot Info Identity type.\n\nMultiple identity types can be provided using the repeated keys syntax. For example, `bot_info_identity=verified\u0026bot_info_identity=signed`, will match events with a Bot Info Identity of `verified` or `signed`. Other notations like comma-separated or bracket notation are not supported.\n",
+      "items": {
+        "description": "The verification status of the bot's identity:\n * `verified` - well-known bot with publicly verifiable identity, directed by the bot provider.\n * `signed` - bot that signs its platform via Web Bot Auth, directed by the bot provider's customers.\n * `spoofed` - bot that claims a public identity but fails verification.\n * `unknown` - bot that does not publish a verifiable identity.\n",
+        "enum": [
+          "verified",
+          "signed",
+          "spoofed",
+          "unknown"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "bot_info_name": {
+      "description": "Filter events by their Bot Info Name. The name must match exactly, partial or wildcard matching is not supported.\n\nMultiple Names can be provided using the repeated keys syntax. For example, `bot_info_name=ChatGPT%20Agent\u0026bot_info_name=Bedrock%20AgentCore`, will match events with a Bot Info Name of `ChatGPT Agent` or `Bedrock AgentCore`. Other notations like comma-separated or bracket notation are not supported.\n",
+      "items": {
+        "example": "ChatGPT-User",
+        "examples": [
+          "ChatGPT-User"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "bot_info_provider": {
+      "description": "Filter events by their Bot Info Provider. The provider must match exactly, partial or wildcard matching is not supported.\n\nMultiple Providers can be provided using the repeated keys syntax. For example, `bot_info_provider=OpenAI\u0026bot_info_provider=AWS`, will match events with a Bot Info Provider of `OpenAI` or `AWS`. Other notations like comma-separated or bracket notation are not supported.\n",
+      "items": {
+        "example": "OpenAI",
+        "examples": [
+          "OpenAI"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "bundle_id": {
+      "description": "Filter events by the Bundle ID (iOS) associated with the event.\n",
+      "examples": [
+        "com.example.app"
+      ],
+      "type": "string"
+    },
+    "cloned_app": {
+      "description": "Filter events by Cloned App Detection result.\n\u003e Note: When using this parameter, only events with the `cloned_app` property set to `true` or `false` are returned. Events without a `cloned_app` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "developer_tools": {
+      "description": "Filter events by Developer Tools detection result.\n\u003e Note: When using this parameter, only events with the `developer_tools` property set to `true` or `false` are returned. Events without a `developer_tools` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "emulator": {
+      "description": "Filter events by Android Emulator Detection result.\n\u003e Note: When using this parameter, only events with the `emulator` property set to `true` or `false` are returned. Events without an `emulator` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "end": {
+      "description": "Upper bound of the time window (inclusive) as an RFC3339 timestamp. UTC (\"YYYY-MM-DDTHH:MM:SSZ\") or with timezone offset (\"YYYY-MM-DDTHH:MM:SS±hh:mm\"); fractional seconds are accepted. Defaults to now. Setting \"end\" does not change \"start\"'s default of \"7 days ago\"; adjust it separately if needed.\n\nAlways derive timestamps from the current real-world wall-clock time. Do NOT reuse a year from your training data. Events are typically retained for ~90 days (varies by plan).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "environment": {
+      "description": "Filter for events by providing one or more environment IDs (`environment_id` property).\n\n### Array syntax\nTo provide multiple environment IDs, use the repeated keys syntax (`environment=env1\u0026environment=env2`).\nOther notations like comma-separated (`environment=env1,env2`) or bracket notation (`environment[]=env1\u0026environment[]=env2`) are not supported.\n",
+      "items": {
+        "example": "ae_47abaca3db2c7c43",
+        "examples": [
+          "ae_47abaca3db2c7c43"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "factory_reset": {
+      "description": "Filter events by Factory Reset Detection result.\n\u003e Note: When using this parameter, only events with a `factory_reset_timestamp` property populated are included. Events without a `factory_reset_timestamp` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "frida": {
+      "description": "Filter events by Frida Detection result.\n\u003e Note: When using this parameter, only events with the `frida` property set to `true` or `false` are returned. Events without a `frida` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "high_recall_id": {
+      "description": "The High Recall ID is a supplementary browser identifier designed for use cases that require wider coverage over precision. Compared to the standard visitor ID, the High Recall ID strives to match incoming browsers more generously (rather than precisely) with existing browsers and thus identifies fewer browsers as new. The High Recall ID is best suited for use cases that are sensitive to browsers being identified as new and where mismatched browsers are not detrimental.\n\nFilter events by matching High Recall ID (`supplementary_id_high_recall.visitor_id` property).\n",
+      "examples": [
+        "Ibk1527CUFmcnjLwIs4A9"
+      ],
+      "type": "string"
+    },
+    "incognito": {
+      "description": "Filter events by Browser Incognito Detection result.\n\u003e Note: When using this parameter, only events with the `incognito` property set to `true` or `false` are returned. Events without an `incognito` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "incremental_identification_status": {
+      "description": "Filter events by their incremental identification status (`incremental_identification_status` property). Non incremental identification events are left out of the response.\n",
+      "enum": [
+        "partially_completed",
+        "completed"
+      ],
+      "type": "string"
+    },
+    "ip_address": {
+      "description": "Filter events by IP address or IP range (if CIDR notation is used). If CIDR notation is not used, a /32 for IPv4 or /128 for IPv6 is assumed.\nExamples of range based queries: 10.0.0.0/24, 192.168.0.1/32\n",
+      "examples": [
+        "61.127.217.15"
+      ],
+      "type": "string"
+    },
+    "jailbroken": {
+      "description": "Filter events by Jailbroken Device Detection result.\n\u003e Note: When using this parameter, only events with the `jailbroken` property set to `true` or `false` are returned. Events without a `jailbroken` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "limit": {
+      "description": "Maximum number of events to return. Defaults to 10 when omitted. Results are selected from the time range (`start`, `end`), ordered by `reverse`, then truncated to provided `limit` size. So `reverse=true` returns the oldest N=`limit` events, otherwise the newest N=`limit` events.\n",
+      "examples": [
+        10
+      ],
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "linked_id": {
+      "description": "Filter events by your custom identifier.\n\nYou can use [linked IDs](https://docs.fingerprint.com/reference/js-agent-get-function#linkedid) to associate identification requests with your own identifier, for example, session ID, purchase ID, or transaction ID. You can then use this `linked_id` parameter to retrieve all events associated with your custom identifier.\n",
+      "examples": [
+        "somelinkedId"
+      ],
+      "type": "string"
+    },
+    "location_spoofing": {
+      "description": "Filter events by Location Spoofing detection result.\n\u003e Note: When using this parameter, only events with the `location_spoofing` property set to `true` or `false` are returned. Events without a `location_spoofing` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "min_suspect_score": {
+      "description": "Filter events with Suspect Score result above a provided minimum threshold.\n\u003e Note: When using this parameter, only events where the `suspect_score` property set to a value exceeding your threshold are returned. Events without a `suspect_score` Smart Signal result are left out of the response.\n",
+      "examples": [
+        7.5
+      ],
+      "type": "number"
+    },
+    "mitm_attack": {
+      "description": "Filter events by MITM (Man-in-the-Middle) Attack detection result.\n\u003e Note: When using this parameter, only events with the `mitm_attack` property set to `true` or `false` are returned. Events without a `mitm_attack` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "origin": {
+      "description": "Filter events by the origin field of the event. This is applicable to web events only (e.g., https://example.com)\n",
+      "examples": [
+        "https://example.com"
+      ],
+      "type": "string"
+    },
+    "package_name": {
+      "description": "Filter events by the Package Name (Android) associated with the event.\n",
+      "examples": [
+        "com.example.app"
+      ],
+      "type": "string"
+    },
+    "pagination_key": {
+      "description": "Use `pagination_key` to get the next page of results.\n\nWhen more results are available (e.g., you requested up to 100 results for your query using `limit`, but there are more than 100 events total matching your request), the `pagination_key` field is added to the response. The pagination key is an arbitrary string that should not be interpreted in any way and should be passed as-is. In the following request, use that value in the `pagination_key` parameter to get the next page of results:\n\n1. First request, returning most recent 100 events: `GET api-base-url/events?limit=100`\n2. Use `response.pagination_key` to get the next page of results: `GET api-base-url/events?limit=100\u0026pagination_key=S9rgMMUb4z3X5t5pr_tSgoSZlmyF0O8X7kCV2m981-iY1LmRTjraa1rTk3L-hQExnDWCi0RA-zAIjaVSTNO2AN2eqQWgzT0RjbieMxRfSdkM-HmOhdOgdQvYfPG3vqU1DJKh4Q`\n",
+      "examples": [
+        "S9rgMMUb4z3X5t5pr_tSgoSZlmyF0O8X7kCV2m981-iY1LmRTjraa1rTk3L-hQExnDWCi0RA-zAIjaVSTNO2AN2eqQWgzT0RjbieMxRfSdkM-HmOhdOgdQvYfPG3vqU1DJKh4Q"
+      ],
+      "type": "string"
+    },
+    "privacy_settings": {
+      "description": "Filter events by Privacy Settings Detection result.\n\u003e Note: When using this parameter, only events with the `privacy_settings` property set to `true` or `false` are returned. Events without a `privacy_settings` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "proximity_id": {
+      "description": "Filter events by the most precise Proximity ID provided by default.\n\u003e Note: When using this parameter, only events with the `proximity.id` property matching the provided ID are returned. Events without a `proximity` result are left out of the response.\n",
+      "examples": [
+        "C9rJYBlOFsAfBwQ"
+      ],
+      "type": "string"
+    },
+    "proxy": {
+      "description": "Filter events by Proxy detection result.\n\u003e Note: When using this parameter, only events with the `proxy` property set to `true` or `false` are returned. Events without a `proxy` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "rare_device": {
+      "description": "Filter events by Device Rarity detection result.\n\u003e Note: When using this parameter, only events with the `rare_device` property set to `true` or `false` are returned. Events without a Device Rarity Smart Signal result are left out of the response.\n\n\u003e This Smart Signal is currently in beta and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/).\n",
+      "type": "boolean"
+    },
+    "rare_device_percentile_bucket": {
+      "description": "Filter events by Device Rarity percentile bucket.\n`\u003cp95` - device configuration is in the bottom 95% (most common).\n`p95-p99` - device is in the 95th to 99th percentile.\n`p99-p99.5` - device is in the 99th to 99.5th percentile.\n`p99.5-p99.9` - device is in the 99.5th to 99.9th percentile.\n`p99.9+` - device is in the top 0.1% (rarest).\n`not_seen` - device configuration has never been observed before.\n\n\u003e This Smart Signal is currently in beta and only available to select customers. If you are interested, please [contact our support team](https://fingerprint.com/support/).\n",
+      "enum": [
+        "\u003cp95",
+        "p95-p99",
+        "p99-p99.5",
+        "p99.5-p99.9",
+        "p99.9+",
+        "not_seen"
+      ],
+      "type": "string"
+    },
+    "reverse": {
+      "description": "When `true`, sort events oldest first (ascending timestamp order). Defaults to `false` (newest first, descending timestamp order).\n",
+      "type": "boolean"
+    },
+    "root_apps": {
+      "description": "Filter events by Rooted Device Detection result.\n\u003e Note: When using this parameter, only events with the `root_apps` property set to `true` or `false` are returned. Events without a `root_apps` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "sdk_platform": {
+      "description": "Filter events by the SDK Platform associated with the identification event (`sdk.platform` property) .\n`js` - Javascript agent (Web).\n`ios` - Apple iOS based devices.\n`android` - Android based devices.\n",
+      "enum": [
+        "js",
+        "android",
+        "ios"
+      ],
+      "type": "string"
+    },
+    "sdk_version": {
+      "description": "Filter events by a specific SDK version associated with the identification event (`sdk.version` property). Example: `3.11.14`\n",
+      "examples": [
+        "3.11.14"
+      ],
+      "type": "string"
+    },
+    "simulator": {
+      "description": "Filter events by iOS Simulator Detection result.\n\n\u003e Note: When using this parameter, only events with the `simulator` property set to `true` or `false` are returned. Events without a `simulator` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "source": {
+      "description": "Selects the source of events to search. When omitted, only traditional identification events generated from devices are returned (the default behavior). When set to `edge`, only Automation Intelligence (Edge) events are returned.\n\nTo retrieve all events regardless of source, you must make two requests. One with the `source` parameter set to `edge`, and another with the `source` parameter omitted.\n\n\u003e Note: The Automation Intelligence API is in public preview testing phase.  If you encounter any issues, please [contact](https://fingerprint.com/support/) our support team.\n",
+      "items": {
+        "enum": [
+          "edge"
+        ],
+        "type": "string"
+      },
+      "maxItems": 1,
+      "type": "array"
+    },
+    "start": {
+      "description": "Lower bound of the time window (inclusive) as an RFC3339 timestamp. UTC (\"YYYY-MM-DDTHH:MM:SSZ\") or with timezone offset (\"YYYY-MM-DDTHH:MM:SS±hh:mm\"); fractional seconds are accepted. Defaults to 7 days ago. Setting \"start\" does not change \"end\"'s default of \"now\"; adjust it separately if needed.\n\nAlways derive timestamps from the current real-world wall-clock time. Do NOT reuse a year from your training data; if you are unsure of the current date, check first. Events are typically retained for ~90 days (varies by plan).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "suspect": {
+      "description": "Filter events previously tagged as suspicious via the [Update API](https://docs.fingerprint.com/reference/server-api-v4-update-event).\n\u003e Note: When using this parameter, only events with the `suspect` property explicitly set to `true` or `false` are returned. Events with undefined `suspect` property are left out of the response.\n",
+      "type": "boolean"
+    },
+    "tampering": {
+      "description": "Filter events by Browser Tampering Detection result.\n\u003e Note: When using this parameter, only events with the `tampering` property set to `true` or `false` are returned. Events without a `tampering` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "tor_node": {
+      "description": "Filter events by Tor Node detection result.\n\u003e Note: When using this parameter, only events with the `tor_node` property set to `true` or `false` are returned. Events without a `tor_node` detection result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "total_hits": {
+      "description": "When set, the response will include a `total_hits` property with a count of total query matches across all pages, up to the specified limit.\n",
+      "examples": [
+        100
+      ],
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "url": {
+      "description": "Filter events by the URL (`url` property) associated with the event.\n",
+      "examples": [
+        "https://example.com/login"
+      ],
+      "type": "string"
+    },
+    "virtual_machine": {
+      "description": "Filter events by Virtual Machine Detection result.\n\u003e Note: When using this parameter, only events with the `virtual_machine` property set to `true` or `false` are returned. Events without a `virtual_machine` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "visitor_id": {
+      "description": "Unique [visitor identifier](https://docs.fingerprint.com/reference/js-agent-get-function#visitor_id) issued by Fingerprint Identification and all active Smart Signals.\n\nFilter events by matching Visitor ID (`identification.visitor_id` property).\n",
+      "examples": [
+        "Ibk1527CUFmcnjLwIs4A9"
+      ],
+      "type": "string"
+    },
+    "vpn": {
+      "description": "Filter events by VPN Detection result.\n\u003e Note: When using this parameter, only events with the `vpn` property set to `true` or `false` are returned. Events without a `vpn` Smart Signal result are left out of the response.\n",
+      "type": "boolean"
+    },
+    "vpn_confidence": {
+      "description": "Filter events by VPN Detection result confidence level.\n`high` - events with high VPN Detection confidence.\n`medium` - events with medium VPN Detection confidence.\n`low` - events with low VPN Detection confidence.\n\u003e Note: When using this parameter, only events with the `vpn.confidence` property set to a valid value are returned. Events without a `vpn` Smart Signal result are left out of the response.\n",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "vault-anything",
+  "version": "0.1.0",
+  "description": "Generate Karpathy-style Obsidian LLM wikis from source code and static documents",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "check": "node --check skills/vault/*.mjs && node --check packages/core/src/*.mjs"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "checks": [
+    {"id": "UNIT", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests"], "timeout": 120}
+  ],
+  "allow_jev": false,
+  "require_jev": false,
+  "local_model": "bonsai-2:27b"
+}

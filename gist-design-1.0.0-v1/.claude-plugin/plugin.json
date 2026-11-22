@@ -1,0 +1,11 @@
+{
+  "name": "llms-gist",
+  "description": "Audit how AI tools describe your product, generate a .gist file at your project root, and wire it into your agent config so Claude Code, Cursor, and Copilot read it automatically",
+  "version": "1.0.0",
+  "author": {
+    "name": "imsaif"
+  },
+  "homepage": "https://llmsgist.org",
+  "repository": "https://github.com/imsaif/gist",
+  "license": "MIT"
+}

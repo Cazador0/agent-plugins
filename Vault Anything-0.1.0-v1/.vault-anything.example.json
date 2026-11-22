@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy to .vault-anything.json in your project root. All keys are optional; read at generate time by /vault-anything:vault. 'flows' add 01-Flows pages. 'concepts' and 'crossCutting' REPLACE the built-in tag groups when present (omit them to keep the defaults) — see the README.",
+
+  "flows": [
+    {
+      "title": "User Activation",
+      "keywords": ["activation", "activate", "verify-email"],
+      "tags": ["authentication", "email"]
+    },
+    {
+      "title": "Password Reset",
+      "keywords": ["forgot_password", "reset-token", "forgot"],
+      "tags": ["authentication", "email"]
+    }
+  ],
+
+  "referenceRatio": 0.15,
+  "maxRefPages": 25,
+
+  "_comment_repoRoots": "Multi-project only — leave these out unless you need them. The root holding several repos is auto-scanned 3 levels deep for git repos (covers parent/service, parent/apps/sms, parent/packages/core). Only add 'repoRoots' (e.g. [\"apps/sms\", \"packages/core\"], relative to the root) when your repos are nested deeper or you want to pin an explicit set — it skips auto-discovery. 'repoMaxDepth' (default 3) tunes the auto-scan depth instead. Adding either to a single-repo project has no effect."
+}

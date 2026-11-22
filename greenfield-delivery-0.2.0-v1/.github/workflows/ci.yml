@@ -1,0 +1,55 @@
+name: CI
+
+# This plugin's OWN checks. Distinct from conformance.yml, which is a template
+# to copy into a CLIENT repository and which checks an engagement record rather
+# than this code.
+#
+# Until this existed, nothing in CI ran the test suite at all: conformance.yml
+# pinned 3.11, ran conform.py alone, and skipped entirely here because the
+# plugin repo has no docs/engagement/. A green tick that had executed none of
+# the tests.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.9 is the floor AGENTS.md commits to, and the reason every module
+        # opens with `from __future__ import annotations`. Testing only on a
+        # newer interpreter would let a `match`, a runtime `X | Y`, or an
+        # `itertools.pairwise` through — none of which fail on 3.11, and all of
+        # which break the stated contract. 3.11 is here so a fix for 3.9 cannot
+        # quietly regress everyone else.
+        python-version: ["3.9", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # check.sh, not the test suite alone: it also validates the JSON
+      # manifests, the frontmatter, that every command documents a refusal,
+      # that the documented formats still parse, and that each conformance
+      # fixture still fails its own rule. Running the tests alone would leave
+      # every one of those unchecked.
+      - name: Structural checks and the full suite
+        run: ./scripts/check.sh
+
+      - name: The sample engagement still builds and parses
+        run: |
+          set -o pipefail
+          ./examples/make-sample.sh /tmp/ci-sample
+          # Exits 1 by design — the sample ships a requirement that drifted
+          # after sign-off and one that nothing tests. A clean exit here would
+          # mean the sample stopped demonstrating what it exists to show.
+          if python3 scripts/conform.py --root /tmp/ci-sample; then
+            echo "::error::the sample engagement no longer reports its seeded findings"
+            exit 1
+          fi

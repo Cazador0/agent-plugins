@@ -1,0 +1,21 @@
+{
+  "name": "bigmind",
+  "version": "1.1.0",
+  "description": "Bigmind helps sales teams research accounts, prepare calls, summarize meetings, send follow-up emails, enroll prospects in outreach sequences, review deals and pipeline, and prepare forecasts. It brings together your CRM, email, calendar and customer conversations to identify risks and recommend next steps. Review emails, sequences and opportunity updates directly in supported MCP clients, then send, enroll or apply changes. Works with HubSpot, Salesforce or your connected CRM.",
+  "author": {
+    "name": "Bigmind"
+  },
+  "homepage": "https://bigmind.ai",
+  "repository": "https://github.com/bigmindai/ext-plugins",
+  "license": "MIT",
+  "keywords": [
+    "meetings",
+    "crm",
+    "customer-context",
+    "sales",
+    "knowledge"
+  ],
+  "logo": "assets/icon.png",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

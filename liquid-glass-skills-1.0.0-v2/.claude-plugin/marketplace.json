@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "liquid-glass-skills",
+  "version": "1.0.0",
+  "owner": {
+    "name": "Yordi de Kleijn"
+  },
+  "metadata": {
+    "description": "Liquid Glass agent skills for SwiftUI, UIKit, and AppKit — iOS 26+/macOS 26 Tahoe through iOS 27. Material + motion, every rule availability-pinned and SDK-verified."
+  },
+  "plugins": [
+    {
+      "name": "liquid-glass",
+      "source": "./",
+      "description": "Two complementary skills: the Liquid Glass material (variants, containers, toolbars, UIKit/AppKit, accessibility, fallbacks, review checklist) and its motion (morphing, animation fundamentals, Reduce Motion gating, Metal shaders, Instruments profiling).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Yordi de Kleijn"
+      },
+      "repository": "https://github.com/YordiLorenzo/liquid-glass-skills",
+      "license": "MIT",
+      "category": "apple-development",
+      "keywords": [
+        "swiftui",
+        "liquid-glass",
+        "ios26",
+        "ios27",
+        "macos",
+        "tahoe",
+        "uikit",
+        "appkit",
+        "animation",
+        "metal",
+        "accessibility"
+      ]
+    }
+  ]
+}

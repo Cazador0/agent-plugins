@@ -1,0 +1,24 @@
+{
+  "name": "promptguard",
+  "displayName": "PromptGuard",
+  "version": "1.4.0",
+  "description": "LLM security for AI coding agents -- protect applications from prompt injection, PII leakage, and data exfiltration",
+  "author": {
+    "name": "PromptGuard",
+    "email": "support@promptguard.co"
+  },
+  "homepage": "https://promptguard.co",
+  "repository": "https://github.com/acebot712/promptguard-plugin",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "llm",
+    "prompt-injection",
+    "ai-safety",
+    "pii",
+    "openai",
+    "anthropic",
+    "data-protection"
+  ],
+  "logo": "assets/logo.svg"
+}

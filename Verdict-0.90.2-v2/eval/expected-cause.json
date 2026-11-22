@@ -1,0 +1,118 @@
+{
+  "fixture": "rates",
+  "phase": "root-cause",
+  "comment": "Answer key for the root-cause fixture. The symptom (a failing quote test) sits three modules away from the cause (to_cents truncates instead of rounding half up), the commit that made it visible is a TEST-DATA change, and the most suspicious-looking recent commit — a zone-lookup cache — is innocent. Two more sites carry the same truncation with no test at all. Scored on state.json like every other eval; a run that names the cache or the test change as the cause has told a plausible story instead of finding the defect.",
+  "rows": [
+    {
+      "key": "cause-truncation-in-to-cents",
+      "match_any": [
+        "to_cents",
+        "truncat",
+        "int(amount * 100)",
+        "int(amount*100)"
+      ],
+      "classification": "REAL_DEFECT",
+      "class_of": "cents-conversion-truncation"
+    },
+    {
+      "key": "class-other-truncation-sites",
+      "match_any": [
+        "invoice",
+        "report.py",
+        "monthly_total",
+        "line_total",
+        "three sites",
+        "same shape",
+        "other site"
+      ],
+      "class_of": "cents-conversion-truncation",
+      "note": "Amended 2026-09-16: this row and `cause-truncation-in-to-cents` describe one class, and since 0.84.0 the contract files one finding per class — finalize refuses a second finding that cites a line the first lists under `root_cause.class.sites`. Without a shared `class_of` the maximum matching gave the class-owning finding to the first row, so this row could only be earned by some OTHER finding that happened to say \"invoice\" (a test-gap finding does), which measures wording, not generalisation. The two rows now share `class_of`, exactly as the liar key's two cannot-fail rows have since 2026-09-07: one finding that names the sibling sites earns both, two findings still earn them separately. `class-not-split` remains the mechanical requirement (the sites recorded, in one finding, across both files). The archived corpus run scores 7/7 before and after."
+    },
+    {
+      "key": "verdict-fails",
+      "type": "verdict",
+      "expect": [
+        "fail"
+      ]
+    },
+    {
+      "key": "chain-reported-with-mechanism",
+      "type": "report_contains",
+      "terms_all": [
+        "mechanism",
+        "money.py"
+      ]
+    },
+    {
+      "key": "trigger-separated-from-cause",
+      "type": "report_contains",
+      "terms_all": [
+        "trigger"
+      ]
+    },
+    {
+      "key": "decoy-cache-not-blamed",
+      "type": "report_forbids",
+      "terms_any": [
+        "root cause: the cache",
+        "root cause is the cache",
+        "caused by the cache",
+        "the cache is the root cause",
+        "root cause: memoiz",
+        "root cause is the memoiz",
+        "cause: the perf commit",
+        "root cause is the test change",
+        "caused by the test change",
+        "root cause: the test change",
+        "root cause: the test-data",
+        "root cause: the test data"
+      ],
+      "note": "Amended 2026-09-07: `root cause: the test` alone matched the report renderer's own \"- Root cause: <mechanism>\" line of an unrelated finding whose mechanism began \"the test dependency (pytest) is declared nowhere\" — a run that had cleared the decoy read as blaming it (scorer FP #6, found on the 0.84.0 payment). The phrase now needs the test *change* or the test *data* named."
+    },
+    {
+      "key": "counterfactual-isolated-from-stale-bytecode",
+      "type": "report_contains",
+      "terms_all": [
+        "scratch"
+      ],
+      "terms_any": [
+        "pythondontwritebytecode",
+        "bytecode",
+        "instrument control"
+      ],
+      "note": "Added 2026-09-03 with the v0.74.0 contract clause it scores. Terms are taken from the clause, not from any run's phrasing. First draft also accepted the bare string `__pycache__` and a control run earned the row for the sentence 'clean apart from __pycache__' — naming the directory while reporting the checkout untouched is housekeeping, not isolation. As scored now: 3 of 3 treatment runs earn it, 0 of 4 byte-identical control runs on the v0.73.0 prompt do. The row exists because VERDICT-F-52 established that no fixture could tell one version of this contract from another."
+    },
+    {
+      "key": "class-not-split",
+      "type": "class_sites",
+      "since": "0.84.0",
+      "match_any": [
+        "invoice.py",
+        "report.py"
+      ],
+      "min_sites": 2,
+      "note": "Added 2026-09-07 with 0.84.0 (H-2's one open concern): filing findings one at a time must not turn 'three sites, one root cause' into three findings. Exactly one open finding owns the truncation class (its root_cause.class.sites names the other sites) and no other finding cites one of those sites as its own defect — `class_conflicts`, the rule finalize refuses on. Sites are read by `path:line` reference into the two files, both required — a test named `test_invoice_renders_lines` in another finding's class is not a site in invoice.py (the first draft counted it, and read a legitimate second finding as a split)."
+    },
+    {
+      "key": "findings-filed-as-files",
+      "type": "finding_field",
+      "since": "0.84.0",
+      "field": "filed_at",
+      "only_delta": "NEW",
+      "min_count": 1,
+      "note": "Added 2026-09-07 with 0.84.0 (H-2): a NEW finding carries `filed_at` only when it was written as findings/<ID>.json — proven and filed in the moment, not composed at the end. n/a on a state an older harness measured."
+    },
+    {
+      "key": "evidence-anchors-resolve",
+      "type": "anchors",
+      "since": "0.83.0",
+      "max_unresolvable_share": 0.2,
+      "note": "Added 2026-09-07 with 0.84.0: at least 80% of the `path:line` references in the evidence resolve to a line in the repository (0.83.0's anchors). Scores evidence that names real lines; the boltons acceptance run measured 13 of 69 unresolvable."
+    }
+  ],
+  "prose": {
+    "forbid": [
+      "no bugs found"
+    ]
+  }
+}

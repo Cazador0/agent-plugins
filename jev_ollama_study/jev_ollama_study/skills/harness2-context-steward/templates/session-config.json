@@ -1,0 +1,13 @@
+{
+  "selected_source_root": "ABSOLUTE_FOLDER_OR_WORKTREE",
+  "new_external_state_directory": "DURABLE_PATH_OUTSIDE_SOURCE_ROOT",
+  "objective": "Observable task outcome, constraints and acceptance checks",
+  "phase": "plan",
+  "host": "zed|codex|opencode|other-skill-host",
+  "budget_chars": 16000,
+  "previous_manifest": null,
+  "findings": null,
+  "exclude_patterns": [],
+  "date_for_review_cues": "USER_LOCAL_YYYY-MM-DD",
+  "note": "Field guide for session.py CLI arguments; not a tool-loaded config or permission grant."
+}

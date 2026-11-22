@@ -1,0 +1,60 @@
+name: Syntax check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Check runner scripts
+        run: |
+          for f in skills/vault/*.mjs; do
+            node --check "$f"
+          done
+
+      - name: Check core modules
+        run: |
+          for f in packages/core/src/*.mjs; do
+            node --check "$f"
+          done
+
+      - name: Validate plugin manifest
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('.claude-plugin/plugin.json', 'utf-8'))"
+
+      - name: Check required files exist
+        run: |
+          test -f README.md
+          test -f LICENSE
+          test -f CONTRIBUTING.md
+          test -f .claude-plugin/plugin.json
+          test -d skills/vault
+          test -d skills/vault-update
+          test -d agents
+          test -d templates
+          test -d locales
+          test -d packages/core/src
+
+      - name: Resolver scripts produce valid output
+        run: |
+          set -e
+          ROOT=$(node skills/vault/resolve-plugin-root.mjs)
+          test -n "$ROOT"
+          node -e "
+            const p = require('${ROOT}/package.json');
+            const m = JSON.parse(require('fs').readFileSync('${ROOT}/.claude-plugin/plugin.json'));
+            if (p.name !== 'vault-anything') process.exit(1);
+            if (m.name !== 'vault-anything') process.exit(1);
+            console.log('ok');
+          "

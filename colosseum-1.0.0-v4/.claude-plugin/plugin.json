@@ -1,0 +1,20 @@
+{
+  "name": "colosseum",
+  "version": "1.0.0",
+  "description": "Web-search-grounded adversarial review: blind drafts from independent agents set a vote baseline, and only evidence with verified verbatim quotes can move the verdict.",
+  "author": {
+    "name": "Jinho Choi",
+    "url": "https://github.com/JinHo-von-Choi"
+  },
+  "homepage": "https://github.com/JinHo-von-Choi/colosseum",
+  "repository": "https://github.com/JinHo-von-Choi/colosseum",
+  "license": "MIT",
+  "keywords": [
+    "multi-ai",
+    "adversarial-debate",
+    "fact-checking",
+    "synthesis",
+    "web-search",
+    "critical-thinking"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "kuliko",
+  "version": "0.3.0",
+  "description": "Study course material, practise Apply/Analyse Exercises, prepare for exams, and improve learning resources with Kuliko.",
+  "author": {
+    "name": "Kuliko"
+  },
+  "homepage": "https://kuliko.ai",
+  "icon": "./assets/icon.png",
+  "privacyPolicyUrl": "https://kuliko.ai/privacy-policy",
+  "repository": "https://github.com/Kuliko-Inc/kuliko-plugin",
+  "license": "MIT"
+}

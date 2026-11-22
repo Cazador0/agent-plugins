@@ -1,0 +1,57 @@
+name: Bug Report
+description: Report a bug or unexpected behavior
+title: "[Bug] "
+labels: ["bug"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please provide the essential information below.
+  
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead
+      placeholder: Describe what went wrong and what should have happened...
+    validations:
+      required: true
+  
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: Steps to reproduce the issue
+      placeholder: |
+        1. Run command: /sf:spec Add login page
+        2. Error occurs: ...
+    validations:
+      required: true
+  
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part has the issue?
+      options:
+        - "Installation"
+        - "Agent: sf-spec"
+        - "Agent: sf-implement"
+        - "Agent: sf-document"
+        - "Command: /sf:spec"
+        - "Command: /sf:implement"
+        - "Command: /sf:document"
+        - "Command: /sf:workflow"
+        - "Validation script"
+        - "Other"
+    validations:
+      required: true
+  
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "macOS 13, Claude Code v1.0.0"
+    validations:
+      required: true

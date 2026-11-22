@@ -1,0 +1,33 @@
+name: Bug or improvement
+description: Report a typo, wrong code, or suggest a sharper wording for an existing habit or the repo.
+title: "fix: <short description>"
+labels: ["improvement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which habit (or repo area)?
+      options:
+        - "1 — Version the route from day one"
+        - "2 — Deploying is not releasing"
+        - "3 — Break the circuit before you retry"
+        - "4 — Every I/O gets a deadline"
+        - "5 — Get it off the request path"
+        - "6 — Emit the counter, not just the log line"
+        - "7 — Every read filters tombstones"
+        - "Evaluation protocol / evidence"
+        - "Repo / docs / CI"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong, or what would improve it?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording or fix (optional)
+    validations:
+      required: false

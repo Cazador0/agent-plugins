@@ -1,0 +1,11 @@
+{
+  "disposition": "rework",
+  "summary": "",
+  "findings": [],
+  "scenario_results": [
+    {"id": "AC-001", "passed": false, "check_ids": [], "notes": ""},
+    {"id": "AC-002", "passed": false, "check_ids": [], "notes": ""},
+    {"id": "AC-003", "passed": false, "check_ids": [], "notes": ""},
+    {"id": "AC-004", "passed": false, "check_ids": [], "notes": ""}
+  ]
+}

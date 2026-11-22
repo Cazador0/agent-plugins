@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lux-edit Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-paper: #f6f7f9;
+      --color-paper-2: #ffffff;
+      --color-paper-card: #ffffff;
+      --color-ink: #1e2433;
+      --color-muted: #56617a;
+      --color-soft: #8a94a6;
+      --color-rule: rgba(30, 36, 51, 0.10);
+      --color-rule-solid: #e2e5eb;
+      --color-accent: #e8592c;
+      --color-accent-tint: rgba(232, 89, 44, 0.07);
+      --color-accent-border: rgba(232, 89, 44, 0.35);
+      --color-link: #2b6cb0;
+      --color-link-tint: rgba(43, 108, 176, 0.07);
+      --color-link-border: rgba(43, 108, 176, 0.35);
+      --color-badge-bg: #edf2f7;
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+
+    [data-theme="dark"] {
+      --color-paper: #0e121a;
+      --color-paper-2: #141923;
+      --color-paper-card: #181e2b;
+      --color-ink: #f0f3f8;
+      --color-muted: #9ba7be;
+      --color-soft: #637089;
+      --color-rule: rgba(240, 243, 248, 0.10);
+      --color-rule-solid: #262f40;
+      --color-accent: #f2724b;
+      --color-accent-tint: rgba(242, 114, 75, 0.10);
+      --color-accent-border: rgba(242, 114, 75, 0.40);
+      --color-link: #5b96dc;
+      --color-link-tint: rgba(91, 150, 220, 0.10);
+      --color-link-border: rgba(91, 150, 220, 0.40);
+      --color-badge-bg: #1c2331;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      padding: 3rem 1.5rem 5rem;
+      transition: background 0.2s ease, color 0.2s ease;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Top navigation bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .header-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .theme-toggle {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.35rem 0.75rem;
+      background: var(--color-paper-2);
+      border: 1px solid var(--color-rule-solid);
+      border-radius: 4px;
+      color: var(--color-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--color-ink);
+      border-color: var(--color-muted);
+    }
+
+    /* Main header */
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 3.5vw + 1rem, 3.2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--color-muted);
+      max-width: 68ch;
+      line-height: 1.6;
+    }
+
+    /* Diagram canvas wrapper */
+    .diagram-wrapper {
+      background: var(--color-paper-2);
+      border: 1px solid var(--color-rule-solid);
+      border-radius: 8px;
+      padding: 1.75rem;
+      overflow-x: auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    svg.diagram {
+      width: 100%;
+      min-width: 980px;
+      height: auto;
+      display: block;
+    }
+
+    /* Technical details grid */
+    .section-heading {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin: 3rem 0 1.25rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--color-paper-card);
+      border: 1px solid var(--color-rule-solid);
+      border-radius: 6px;
+      padding: 1.25rem 1.4rem;
+    }
+
+    .card-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.6rem;
+      color: var(--color-ink);
+    }
+
+    .card p {
+      font-size: 0.85rem;
+      color: var(--color-muted);
+      line-height: 1.55;
+    }
+
+    .card ul {
+      margin-top: 0.6rem;
+      list-style: none;
+    }
+
+    .card li {
+      font-size: 0.82rem;
+      color: var(--color-muted);
+      margin-bottom: 0.35rem;
+      padding-left: 1rem;
+      position: relative;
+    }
+
+    .card li::before {
+      content: "-";
+      position: absolute;
+      left: 0;
+      color: var(--color-soft);
+      font-family: var(--font-mono);
+    }
+
+    /* Footer notes */
+    .footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-rule-solid);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-soft);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .footer a {
+      color: var(--color-muted);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="header-eyebrow">lux-edit &bull; Architecture</span>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <span id="themeIcon">&bull;</span>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+    </div>
+
+    <header class="header">
+      <h1>In-Browser Visual Review</h1>
+      <p class="subtitle">
+        How lux-edit coordinates your web application, the AI coding agent, and live in-browser visual editing over MCP.
+      </p>
+    </header>
+
+    <div class="diagram-wrapper">
+      <svg class="diagram" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System architecture diagram of lux-edit">
+        <defs>
+          <pattern id="dotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.8" fill="var(--color-ink)" opacity="0.08" />
+          </pattern>
+          <marker id="arr-muted" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+            <polygon points="0 0, 7 3, 0 6" fill="var(--color-muted)" />
+          </marker>
+          <marker id="arr-accent" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+            <polygon points="0 0, 7 3, 0 6" fill="var(--color-accent)" />
+          </marker>
+          <marker id="arr-link" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+            <polygon points="0 0, 7 3, 0 6" fill="var(--color-link)" />
+          </marker>
+        </defs>
+
+        <!-- Background fill with subtle dot grid -->
+        <rect width="1000" height="520" fill="var(--color-paper-2)" rx="6" />
+        <rect width="1000" height="520" fill="url(#dotGrid)" rx="6" />
+
+        <!-- ================= 3 CLEAN ZONES ================= -->
+
+        <!-- Zone 1: User Application (Left) -->
+        <rect x="28" y="44" width="272" height="446" rx="8"
+              fill="var(--color-paper)" stroke="var(--color-rule-solid)" stroke-width="1" />
+        <rect x="40" y="26" width="186" height="30" rx="5" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="1.2" />
+        <g transform="translate(49, 33)">
+          <rect width="15" height="14" rx="2.5" fill="none" stroke="var(--color-muted)" stroke-width="1.3" />
+          <line x1="0" y1="4.5" x2="15" y2="4.5" stroke="var(--color-muted)" stroke-width="1.2" />
+          <circle cx="3.2" cy="2.3" r="0.7" fill="var(--color-muted)" />
+          <circle cx="5.6" cy="2.3" r="0.7" fill="var(--color-muted)" />
+        </g>
+        <text x="72" y="46" fill="var(--color-ink)" font-size="12" font-family="var(--font-mono)" font-weight="700" letter-spacing="0.12em">YOUR APPLICATION</text>
+
+        <!-- Zone 2: Coding Agent (Center - Dotted Line Border) -->
+        <rect x="332" y="44" width="280" height="446" rx="8"
+              fill="var(--color-link-tint)" stroke="var(--color-link-border)" stroke-width="1.3" stroke-dasharray="5,4" />
+        <rect x="344" y="26" width="168" height="30" rx="5" fill="var(--color-paper-2)" stroke="var(--color-link-border)" stroke-width="1.2" />
+        <g transform="translate(353, 33)">
+          <rect width="15" height="14" rx="2.5" fill="none" stroke="var(--color-link)" stroke-width="1.3" />
+          <polyline points="3.5 5, 6.8 7, 3.5 9" fill="none" stroke="var(--color-link)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+          <line x1="8.5" y1="9.5" x2="11.8" y2="9.5" stroke="var(--color-link)" stroke-width="1.3" stroke-linecap="round" />
+        </g>
+        <text x="376" y="46" fill="var(--color-link)" font-size="12" font-family="var(--font-mono)" font-weight="700" letter-spacing="0.12em">CODING AGENT</text>
+
+        <!-- Zone 3: lux-edit Tooling (Right - Distinct Coral Container) -->
+        <rect x="644" y="44" width="328" height="446" rx="8"
+              fill="var(--color-accent-tint)" stroke="var(--color-accent-border)" stroke-width="1.2" />
+        <rect x="656" y="26" width="176" height="30" rx="5" fill="var(--color-paper-2)" stroke="var(--color-accent-border)" stroke-width="1.2" />
+        <g transform="translate(665, 33)">
+          <path d="M 1 7 Q 7.5 1.5 14 7 Q 7.5 12.5 1 7 Z" fill="none" stroke="var(--color-accent)" stroke-width="1.3" stroke-linejoin="round" />
+          <circle cx="7.5" cy="7" r="2.2" fill="none" stroke="var(--color-accent)" stroke-width="1.2" />
+        </g>
+        <text x="688" y="46" fill="var(--color-accent)" font-size="12" font-family="var(--font-mono)" font-weight="700" letter-spacing="0.12em">LUX-EDIT PLUGIN</text>
+
+        <!-- ================= CONNECTORS (Drawn behind nodes) ================= -->
+
+        <!-- 1. Web App to lux Proxy (HTTP Forward across top) -->
+        <path d="M 290,124 H 664" fill="none" stroke="var(--color-link)" stroke-width="1.3" marker-end="url(#arr-link)" />
+        <rect x="450" y="115" width="50" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+        <text x="475" y="127" fill="var(--color-link)" font-size="9" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">PROXY</text>
+
+        <!-- 2. Watcher triggers Live Reload back to Web App -->
+        <path d="M 664,104 H 290" fill="none" stroke="var(--color-muted)" stroke-width="1.1" stroke-dasharray="3,3" marker-end="url(#arr-muted)" />
+        <rect x="446" y="95" width="58" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+        <text x="475" y="107" fill="var(--color-soft)" font-size="9" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">RELOAD</text>
+
+        <!-- 3. Proxy injects Overlay into Browser (Right Vertical) -->
+        <path d="M 808,168 V 222" fill="none" stroke="var(--color-accent)" stroke-width="1.3" marker-end="url(#arr-accent)" />
+        <rect x="781" y="186" width="54" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+        <text x="808" y="198" fill="var(--color-accent)" font-size="9" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">INJECT</text>
+
+        <!-- 4. Overlay live-syncs to Event Store / MCP (Right Vertical) -->
+        <path d="M 808,316 V 368" fill="none" stroke="var(--color-accent)" stroke-width="1.3" marker-end="url(#arr-accent)" />
+        <rect x="775" y="333" width="66" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+        <text x="808" y="345" fill="var(--color-accent)" font-size="9" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">WS SYNC</text>
+
+        <!-- 5. MCP Server to Coding Agent (Right to Center - Straight Line) -->
+        <path d="M 664,412 H 596" fill="none" stroke="var(--color-accent)" stroke-width="1.4" marker-end="url(#arr-accent)" />
+        <rect x="604" y="403" width="52" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+        <text x="630" y="415" fill="var(--color-accent)" font-size="9" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">STDIO</text>
+
+        <!-- 6. Coding Agent to Project Codebase (Center to Left - Straight Line) -->
+        <path d="M 348,412 H 290" fill="none" stroke="var(--color-link)" stroke-width="1.4" marker-end="url(#arr-link)" />
+        <rect x="296" y="403" width="46" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+        <text x="319" y="415" fill="var(--color-link)" font-size="9" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">EDIT</text>
+
+        <!-- 7. Agent spawns / runs lux Proxy & Watcher -->
+        <path d="M 596,368 H 622 Q 630,368 630,360 V 152 Q 630,144 638,144 H 664"
+              fill="none" stroke="var(--color-muted)" stroke-width="1.1" stroke-dasharray="3,3" marker-end="url(#arr-muted)" />
+        <rect x="600" y="246" width="60" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+        <text x="630" y="258" fill="var(--color-soft)" font-size="9" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">SPAWNS</text>
+
+        <!-- ================= NODES ================= -->
+
+        <!-- Zone 1, Top Node: Target Web App -->
+        <g id="node-target-app">
+          <rect x="46" y="80" width="244" height="88" rx="6"
+                fill="var(--color-paper-card)" stroke="var(--color-rule-solid)" stroke-width="1.2" />
+          <text x="62" y="106" fill="var(--color-ink)" font-size="13" font-family="var(--font-sans)" font-weight="600">Running Web App</text>
+          <text x="62" y="124" fill="var(--color-soft)" font-size="9" font-family="var(--font-mono)">localhost:3000 / HTML</text>
+          <rect x="62" y="136" width="118" height="16" rx="3" fill="var(--color-badge-bg)" />
+          <text x="121" y="147" fill="var(--color-muted)" font-size="8" font-family="var(--font-mono)" text-anchor="middle">Target Under Review</text>
+        </g>
+
+        <!-- Zone 1, Bottom Node: Project Source Files -->
+        <g id="node-repo-files">
+          <rect x="46" y="368" width="244" height="88" rx="6"
+                fill="var(--color-paper-card)" stroke="var(--color-rule-solid)" stroke-width="1.2" />
+          <text x="62" y="394" fill="var(--color-ink)" font-size="13" font-family="var(--font-sans)" font-weight="600">Project Codebase</text>
+          <text x="62" y="412" fill="var(--color-soft)" font-size="9" font-family="var(--font-mono)">src/**/*.tsx, CSS, configs</text>
+          <rect x="62" y="424" width="96" height="16" rx="3" fill="var(--color-badge-bg)" />
+          <text x="110" y="435" fill="var(--color-muted)" font-size="8" font-family="var(--font-mono)" text-anchor="middle">Workspace Files</text>
+        </g>
+
+        <!-- Zone 2, Center Node: Active Agent Session (Aligned at y=412) -->
+        <g id="node-coding-agent">
+          <rect x="348" y="348" width="248" height="128" rx="6"
+                fill="var(--color-paper-card)" stroke="var(--color-link-border)" stroke-width="1.3" />
+          <text x="366" y="378" fill="var(--color-ink)" font-size="13.5" font-family="var(--font-sans)" font-weight="700">Active Agent Session</text>
+          <text x="366" y="398" fill="var(--color-soft)" font-size="9" font-family="var(--font-mono)">Claude Code, Cursor, Codex, etc.</text>
+
+          <rect x="366" y="412" width="212" height="42" rx="4" fill="var(--color-link-tint)" stroke="var(--color-link)" stroke-width="0.8" />
+          <text x="378" y="430" fill="var(--color-link)" font-size="9" font-family="var(--font-mono)" font-weight="600">lux_get_pending_review</text>
+          <text x="378" y="444" fill="var(--color-muted)" font-size="7.5" font-family="var(--font-mono)">Applies changes to source files</text>
+        </g>
+
+        <!-- Zone 3, Top Node: lux Proxy & Watcher -->
+        <g id="node-proxy">
+          <rect x="664" y="80" width="288" height="88" rx="6"
+                fill="var(--color-paper-card)" stroke="var(--color-rule-solid)" stroke-width="1.2" />
+          <text x="680" y="106" fill="var(--color-ink)" font-size="13" font-family="var(--font-sans)" font-weight="600">lux Proxy &amp; File Watcher</text>
+          <text x="680" y="124" fill="var(--color-soft)" font-size="9" font-family="var(--font-mono)">http://127.0.0.1:4320</text>
+          <rect x="680" y="136" width="156" height="16" rx="3" fill="var(--color-badge-bg)" />
+          <text x="758" y="147" fill="var(--color-muted)" font-size="8" font-family="var(--font-mono)" text-anchor="middle">Streams HTML &amp; Auto-Reloads</text>
+        </g>
+
+        <!-- Zone 3, Middle Node: Injected Visual Overlay -->
+        <g id="node-overlay">
+          <rect x="664" y="222" width="288" height="94" rx="6"
+                fill="var(--color-paper-card)" stroke="var(--color-accent)" stroke-width="1.5" />
+          <rect x="664" y="222" width="288" height="26" rx="5" fill="var(--color-accent-tint)" />
+          <text x="680" y="239" fill="var(--color-accent)" font-size="12" font-family="var(--font-sans)" font-weight="700">Injected Visual Overlay UI</text>
+          <text x="680" y="267" fill="var(--color-ink)" font-size="10.5" font-family="var(--font-sans)">Smart ribbon, range sliders &amp; tokens</text>
+          <text x="680" y="287" fill="var(--color-soft)" font-size="9" font-family="var(--font-mono)">Shadow DOM &bull; Pinned element comments</text>
+        </g>
+
+        <!-- Zone 3, Bottom Node: Event Store & MCP Server -->
+        <g id="node-mcp-server">
+          <rect x="664" y="368" width="288" height="88" rx="6"
+                fill="var(--color-paper-card)" stroke="var(--color-rule-solid)" stroke-width="1.2" />
+          <text x="680" y="394" fill="var(--color-ink)" font-size="13" font-family="var(--font-sans)" font-weight="600">MCP Server &amp; Event Store</text>
+          <text x="680" y="412" fill="var(--color-soft)" font-size="9" font-family="var(--font-mono)">.visual-edit/sessions.jsonl</text>
+          <rect x="680" y="424" width="184" height="16" rx="3" fill="var(--color-badge-bg)" />
+          <text x="772" y="435" fill="var(--color-muted)" font-size="8" font-family="var(--font-mono)" text-anchor="middle">Structured Delta &amp; Review Engine</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Workflow and CLI Commands Flowchart -->
+    <h2 class="section-heading">Typical Developer &amp; Agent Workflow</h2>
+    <div class="diagram-wrapper" style="margin-bottom: 2rem;">
+      <svg class="diagram" viewBox="0 0 1000 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Step by step usage flow of lux-edit">
+        <rect width="1000" height="230" fill="var(--color-paper-2)" rx="6" />
+        <rect width="1000" height="230" fill="url(#dotGrid)" rx="6" />
+
+        <!-- Connecting Step Arrows (Accurately connecting box to box) -->
+        <path d="M 236,115 H 274" fill="none" stroke="var(--color-accent)" stroke-width="1.4" marker-end="url(#arr-accent)" />
+        <path d="M 488,115 H 526" fill="none" stroke="var(--color-accent)" stroke-width="1.4" marker-end="url(#arr-accent)" />
+        <path d="M 740,115 H 778" fill="none" stroke="var(--color-accent)" stroke-width="1.4" marker-end="url(#arr-accent)" />
+
+        <!-- Step 1: Initialize -->
+        <g id="flow-step-1">
+          <rect x="24" y="24" width="212" height="182" rx="8" fill="var(--color-link-tint)" stroke="var(--color-link-border)" stroke-width="1.3" stroke-dasharray="5,4" />
+          <rect x="36" y="36" width="80" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-link-border)" stroke-width="1" />
+          <text x="76" y="48" fill="var(--color-link)" font-size="8" font-family="var(--font-mono)" font-weight="700" text-anchor="middle">START</text>
+          
+          <rect x="36" y="64" width="188" height="36" rx="4" fill="var(--color-paper-card)" stroke="var(--color-link)" stroke-width="1" />
+          <text x="46" y="81" fill="var(--color-link)" font-size="11" font-family="var(--font-mono)" font-weight="700">/lux</text>
+          <text x="46" y="93" fill="var(--color-soft)" font-size="7.5" font-family="var(--font-mono)">Chat Command or npx lux</text>
+
+          <text x="36" y="120" fill="var(--color-ink)" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Agent Starts Proxy</text>
+          <text x="36" y="136" fill="var(--color-muted)" font-size="8.5" font-family="var(--font-sans)">User types /lux in chat.</text>
+          <text x="36" y="150" fill="var(--color-muted)" font-size="8.5" font-family="var(--font-sans)">Agent starts proxy on :4320.</text>
+          
+          <rect x="36" y="172" width="128" height="18" rx="3" fill="var(--color-paper-card)" stroke="var(--color-link-border)" stroke-width="0.8" />
+          <text x="100" y="184" fill="var(--color-link)" font-size="8" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">Reverse Proxy &amp; Injection</text>
+        </g>
+
+        <!-- Step 2: In-Browser Visual Review -->
+        <g id="flow-step-2">
+          <rect x="276" y="24" width="212" height="182" rx="8" fill="var(--color-accent-tint)" stroke="var(--color-accent-border)" stroke-width="1.2" />
+          <rect x="288" y="36" width="60" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-accent-border)" stroke-width="0.8" />
+          <text x="318" y="48" fill="var(--color-accent)" font-size="8" font-family="var(--font-mono)" font-weight="700" text-anchor="middle">REVIEW</text>
+
+          <rect x="288" y="64" width="188" height="36" rx="4" fill="var(--color-paper-card)" stroke="var(--color-accent)" stroke-width="1" />
+          <text x="298" y="81" fill="var(--color-accent)" font-size="10.5" font-family="var(--font-mono)" font-weight="700">V (Edit) &bull; C (Pin) &bull; R</text>
+          <text x="298" y="93" fill="var(--color-soft)" font-size="7.5" font-family="var(--font-mono)">In-Browser Overlay Hotkeys</text>
+
+          <text x="288" y="120" fill="var(--color-ink)" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Visual Edits &amp; Pins</text>
+          <text x="288" y="136" fill="var(--color-muted)" font-size="8.5" font-family="var(--font-sans)">Inspect elements, adjust styling,</text>
+          <text x="288" y="150" fill="var(--color-muted)" font-size="8.5" font-family="var(--font-sans)">and drop pinned comment notes.</text>
+
+          <rect x="288" y="172" width="124" height="18" rx="3" fill="var(--color-paper-card)" stroke="var(--color-accent-border)" stroke-width="0.8" />
+          <text x="350" y="184" fill="var(--color-accent)" font-size="8" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">Real-Time WS Draft Sync</text>
+        </g>
+
+        <!-- Step 3: Agent Ingestion via MCP -->
+        <g id="flow-step-3">
+          <rect x="528" y="24" width="212" height="182" rx="8" fill="var(--color-link-tint)" stroke="var(--color-link-border)" stroke-width="1.3" stroke-dasharray="5,4" />
+          <rect x="540" y="36" width="76" height="18" rx="3" fill="var(--color-paper-2)" stroke="var(--color-link-border)" stroke-width="1" />
+          <text x="578" y="48" fill="var(--color-link)" font-size="8" font-family="var(--font-mono)" font-weight="700" text-anchor="middle">APPLY</text>
+
+          <rect x="540" y="64" width="188" height="36" rx="4" fill="var(--color-paper-card)" stroke="var(--color-link)" stroke-width="1" />
+          <text x="550" y="81" fill="var(--color-link)" font-size="11" font-family="var(--font-mono)" font-weight="700">/lux</text>
+          <text x="550" y="93" fill="var(--color-soft)" font-size="7.5" font-family="var(--font-mono)">lux_get_pending_review()</text>
+
+          <text x="540" y="120" fill="var(--color-ink)" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Agent Applies Diffs</text>
+          <text x="540" y="136" fill="var(--color-muted)" font-size="8.5" font-family="var(--font-sans)">User runs /lux in chat.</text>
+          <text x="540" y="150" fill="var(--color-muted)" font-size="8.5" font-family="var(--font-sans)">Agent retrieves AST deltas &amp; notes.</text>
+
+          <rect x="540" y="172" width="134" height="18" rx="3" fill="var(--color-paper-card)" stroke="var(--color-link-border)" stroke-width="0.8" />
+          <text x="607" y="184" fill="var(--color-link)" font-size="8" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">Instant Non-Blocking Tool</text>
+        </g>
+
+        <!-- Step 4: Automated Background Resolution -->
+        <g id="flow-step-4">
+          <rect x="780" y="24" width="196" height="182" rx="8" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="1.2" stroke-dasharray="3,3" />
+          <rect x="792" y="36" width="90" height="18" rx="3" fill="var(--color-paper-card)" stroke="var(--color-rule-solid)" stroke-width="0.8" />
+          <text x="837" y="48" fill="var(--color-muted)" font-size="7.5" font-family="var(--font-mono)" font-weight="700" text-anchor="middle">AUTO-RESOLVE</text>
+
+          <rect x="792" y="64" width="172" height="36" rx="4" fill="var(--color-paper-card)" stroke="var(--color-rule-solid)" stroke-width="0.8" stroke-dasharray="2,2" />
+          <text x="802" y="81" fill="var(--color-muted)" font-size="9" font-family="var(--font-mono)" font-weight="700">Code Edit &bull; Auto-Sync</text>
+          <text x="802" y="93" fill="var(--color-soft)" font-size="7.5" font-family="var(--font-mono)">Background File Watcher</text>
+
+          <text x="792" y="120" fill="var(--color-ink)" font-size="11.5" font-family="var(--font-sans)" font-weight="600">Zero-Action Sync</text>
+          <text x="792" y="136" fill="var(--color-muted)" font-size="8.5" font-family="var(--font-sans)">Agent edits files. Watcher auto-</text>
+          <text x="792" y="150" fill="var(--color-muted)" font-size="8.5" font-family="var(--font-sans)">resolves and reloads app UI.</text>
+
+          <rect x="792" y="172" width="138" height="18" rx="3" fill="var(--color-badge-bg)" />
+          <text x="861" y="184" fill="var(--color-soft)" font-size="7.5" font-family="var(--font-mono)" font-weight="600" text-anchor="middle">Automated / No User Action</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Technical deep dive cards -->
+    <h2 class="section-heading">Architecture Breakdown</h2>
+    <div class="cards-grid">
+      <div class="card">
+        <p class="card-eyebrow">Target Application</p>
+        <h3>Your Web App &amp; Source</h3>
+        <p>
+          lux-edit works with any running dev server (Vite, Next.js, Webpack) or static HTML page without modifying your dependencies or configs.
+        </p>
+        <ul>
+          <li>Zero source code modifications required</li>
+          <li>Live reload loop triggered on agent code changes</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <p class="card-eyebrow">Agent Protocol</p>
+        <h3>AI Coding Agent</h3>
+        <p>
+          Coding agents like Claude Code, Cursor, and Codex connect via stdio to fetch batches and apply structured AST &amp; Tailwind diffs.
+        </p>
+        <ul>
+          <li>Instant review retrieval with <code>lux_get_pending_review</code></li>
+          <li>Applies verified code edits directly to source files</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <p class="card-eyebrow">Tooling Layer</p>
+        <h3>Injected Overlay &amp; Proxy</h3>
+        <p>
+          The proxy streams your application on <code>localhost:4320</code> and injects the Preact Shadow DOM overlay directly into the browser.
+        </p>
+        <ul>
+          <li>Context-aware toolbar with range sliders &amp; tokens</li>
+          <li>Real-time WebSocket event synchronization</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>lux-edit &bull; Visual UI Review System</span>
+      <span><a href="https://github.com/David-Sat/lux-edit">github.com/David-Sat/lux-edit</a></span>
+    </footer>
+  </div>
+
+  <script>
+    // Theme toggle script
+    const toggleBtn = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
+    let isDark = localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && prefersDark);
+    applyTheme(isDark);
+
+    toggleBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      applyTheme(isDark);
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+
+    function applyTheme(dark) {
+      if (dark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeLabel.textContent = 'Light Mode';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        themeLabel.textContent = 'Dark Mode';
+      }
+    }
+  </script>
+</body>
+</html>

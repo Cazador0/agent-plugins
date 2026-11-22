@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "coinlobster",
+  "displayName": "CoinLobster",
+  "description": "Live crypto whale trades across 15 exchanges plus Ethereum/Base/Arbitrum DEX swaps, Smart Money Radar, liquidations from the venues that publish them, and market snapshots. Six analysis skills plus the hosted MCP server, no API key required.",
+  "version": "1.1.1",
+  "author": {
+    "name": "CoinLobster",
+    "url": "https://coinlobster.com"
+  },
+  "homepage": "https://coinlobster.com/connect",
+  "license": "MIT",
+  "keywords": [
+    "crypto",
+    "bitcoin",
+    "whale-trades",
+    "liquidations",
+    "market-data",
+    "trading"
+  ],
+  "repository": "https://github.com/CoinLobster/agent-skills",
+  "skills": "./skills/"
+}

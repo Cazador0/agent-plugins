@@ -1,0 +1,13 @@
+{
+  "name": "qrp",
+  "description": "A local cryptographic inventory for developers and AI agents that carries verifiable coverage and its own limits inside the CBOM.",
+  "icon": "./icon.png",
+  "version": "0.27.3",
+  "author": {
+    "name": "Stanimir Tenev",
+    "url": "https://quantumreadiness.eu"
+  },
+  "homepage": "https://quantumreadiness.eu",
+  "repository": "https://github.com/StanimirTenev/qrp-mcp",
+  "license": "Apache-2.0"
+}

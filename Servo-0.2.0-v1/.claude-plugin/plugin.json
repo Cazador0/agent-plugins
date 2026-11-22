@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "servo",
+  "displayName": "Servo",
+  "description": "Process AI-first: ground-truth oracles, non-colluding gates, deterministic plans.",
+  "version": "0.2.0",
+  "author": { "name": "t1djani" },
+  "homepage": "https://github.com/t1djani/servo",
+  "repository": "https://github.com/t1djani/servo",
+  "license": "MIT",
+  "keywords": ["process", "gates", "oracle", "tdd", "agents", "workflow"]
+}

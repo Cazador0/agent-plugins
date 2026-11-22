@@ -1,0 +1,13 @@
+{
+  "name": "monl-compiler",
+  "displayName": "monl — backend compiler",
+  "version": "1.0.0",
+  "description": "Describe your app in plain words. Claude helps build and test a working backend with a database, API, accounts and permissions.",
+  "author": {
+    "name": "Itchane Bodi"
+  },
+  "homepage": "https://github.com/Bodichane/monl-compiler",
+  "repository": "https://github.com/Bodichane/monl-compiler",
+  "license": "LicenseRef-FSL-1.1-ALv2",
+  "keywords": ["backend", "dsl", "compiler", "fastapi", "sqlite", "jwt"]
+}

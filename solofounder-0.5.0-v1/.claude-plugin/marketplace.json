@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "solofounder",
+  "description": "AI virtual team for solopreneurs",
+  "owner": {
+    "name": "SoloFounder",
+    "email": "alexander.karpinskiy@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "solofounder",
+      "description": "AI virtual team for solopreneurs — dynamically generates flows, specialist roles, and stages for any business request",
+      "source": "./"
+    }
+  ]
+}

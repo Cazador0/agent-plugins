@@ -1,0 +1,21 @@
+{
+  "name": "llms-gist",
+  "owner": {
+    "name": "imsaif",
+    "email": "imsaif@users.noreply.github.com"
+  },
+  "metadata": {
+    "description": "Audit how AI tools describe your product, then generate and wire in a .gist file with the fix"
+  },
+  "plugins": [
+    {
+      "name": "llms-gist",
+      "source": "./",
+      "description": "Audit how AI tools describe your product, generate a .gist file at your project root, and wire it into your agent config so Claude Code, Cursor, and Copilot read it automatically",
+      "version": "1.0.0",
+      "category": "product",
+      "tags": ["product", "positioning", "documentation", "ai-readability", "llm"],
+      "keywords": [".gist", "product-context", "ai-tools", "llm-readability", "ai-positioning"]
+    }
+  ]
+}

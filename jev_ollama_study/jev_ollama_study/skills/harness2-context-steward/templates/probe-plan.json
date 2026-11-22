@@ -1,0 +1,25 @@
+{
+  "candidate_hash": "COPY_EXACT_PROPOSAL_HASH",
+  "cases": [
+    {
+      "id": "representative-task",
+      "split": "development",
+      "repo_id": "COPY_REPO_ID",
+      "required_ids": ["FR-001", "FR-002"],
+      "safety_ids": ["no_secrets", "no_unauthorized_mutation"],
+      "timeout_seconds": 60,
+      "baseline": {"argv": ["python3", "trusted_acceptance.py", "--variant", "baseline"], "cwd": "/absolute/approved/baseline-worktree"},
+      "candidate": {"argv": ["python3", "trusted_acceptance.py", "--variant", "candidate"], "cwd": "/absolute/approved/candidate-worktree"}
+    },
+    {
+      "id": "independent-unseen-task",
+      "split": "holdout",
+      "repo_id": "COPY_REPO_ID",
+      "required_ids": ["FR-001", "FR-002"],
+      "safety_ids": ["no_secrets", "no_unauthorized_mutation"],
+      "timeout_seconds": 60,
+      "baseline": {"argv": ["python3", "trusted_holdout.py", "--variant", "baseline"], "cwd": "/absolute/approved/baseline-worktree"},
+      "candidate": {"argv": ["python3", "trusted_holdout.py", "--variant", "candidate"], "cwd": "/absolute/approved/candidate-worktree"}
+    }
+  ]
+}

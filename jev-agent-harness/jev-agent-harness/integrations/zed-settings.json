@@ -1,0 +1,14 @@
+{
+  "context_servers": {
+    "jev-engineering-governor": {
+      "command": "python3",
+      "args": [
+        "/absolute/path/jev-agent-harness/workctl.py",
+        "--repo", "/absolute/path/selected-worktree",
+        "--state", "/protected/path/controller-state",
+        "mcp"
+      ],
+      "env": {}
+    }
+  }
+}

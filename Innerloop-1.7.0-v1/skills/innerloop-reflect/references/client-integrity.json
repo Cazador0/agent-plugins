@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "client": {
+    "resource": "scripts/innerloop-client.mjs",
+    "version": "1.7.0",
+    "sha256": "d7d38f3c73f0cde032fd2bbcac96288ab261a173420a3effdd89a1f9ad6fc339",
+    "size": 172194
+  }
+}

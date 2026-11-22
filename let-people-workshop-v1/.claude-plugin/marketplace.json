@@ -1,0 +1,17 @@
+{
+  "name": "letpeoplework",
+  "metadata": {
+    "description": "LetPeopleWork's facilitation tooling for Claude Code."
+  },
+  "owner": {
+    "name": "LetPeopleWork",
+    "url": "https://letpeople.work"
+  },
+  "plugins": [
+    {
+      "name": "let-people-workshop",
+      "source": ".",
+      "description": "Design, prep & learn from workshops — facilitation agents (designer, executor, feedback) grounded in Liberating Structures and Training from the BACK of the Room."
+    }
+  ]
+}

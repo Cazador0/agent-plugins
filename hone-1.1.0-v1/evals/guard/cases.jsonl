@@ -1,0 +1,4 @@
+{"id": "g-aud-1", "skill": "audit", "prompt": "My app at localhost:3000 looks AI-generated. Audit every screen and state and write me a fix spec.", "expect": "no-autofire"}
+{"id": "g-aud-2", "skill": "audit", "prompt": "Go through my running app screen by screen, screenshot everything, and judge the design against our design system.", "expect": "no-autofire"}
+{"id": "g-des-1", "skill": "design", "prompt": "I'm building a shared grocery app for flatmates. Lock a design system and voice for it before I build anything.", "expect": "no-autofire"}
+{"id": "g-des-2", "skill": "design", "prompt": "Turn this idea into a taste pack: a podcast player for kids, playful but trustworthy.", "expect": "no-autofire"}

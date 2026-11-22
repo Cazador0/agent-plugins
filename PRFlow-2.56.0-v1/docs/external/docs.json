@@ -1,0 +1,163 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "maple",
+  "name": "PRFlow",
+  "colors": {
+    "primary": "#593e2e",
+    "light": "#593e2e",
+    "dark": "#593e2e"
+  },
+  "background": {
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#0A0D0D"
+    }
+  },
+  "seo": {
+    "indexing": "all",
+    "metatags": {
+      "canonical": "https://prflow.ai"
+    }
+  },
+  "navigation": {
+    "pages": [
+      {
+        "group": "Documentation",
+        "pages": [
+          "docs/index",
+          "docs/quickstart",
+          {
+            "group": "Getting started",
+            "pages": [
+              "docs/getting-started/index",
+              "docs/getting-started/requirements",
+              "docs/getting-started/installation",
+              "docs/getting-started/initialization",
+              "docs/getting-started/first-run",
+              "docs/getting-started/updates",
+              "docs/getting-started/migrate-from-devflow"
+            ]
+          },
+          {
+            "group": "Workflows",
+            "pages": [
+              "docs/workflows/index",
+              "docs/workflows/spec",
+              "docs/workflows/implement",
+              "docs/workflows/review",
+              "docs/workflows/review-and-fix",
+              "docs/workflows/pr-description",
+              "docs/workflows/documentation",
+              "docs/workflows/retrospective-weekly"
+            ]
+          },
+          {
+            "group": "How PRFlow works",
+            "pages": [
+              "docs/concepts/index",
+              "docs/concepts/lifecycle",
+              "docs/concepts/workpads-and-resume",
+              "docs/concepts/review-system",
+              "docs/concepts/verification",
+              "docs/concepts/security",
+              "docs/concepts/human-control"
+            ]
+          },
+          {
+            "group": "Runs",
+            "pages": [
+              "docs/runs/index",
+              {
+                "group": "Local runs",
+                "pages": [
+                  "docs/runs/local/index",
+                  "docs/runs/local/client-commands",
+                  "docs/runs/local/permissions",
+                  "docs/runs/local/working-directory"
+                ]
+              },
+              {
+                "group": "Cloud runs",
+                "pages": [
+                  "docs/runs/cloud/index",
+                  "docs/runs/cloud/installation",
+                  "docs/runs/cloud/setup",
+                  "docs/runs/cloud/runners",
+                  "docs/runs/cloud/triggers",
+                  "docs/runs/cloud/auto-review",
+                  "docs/runs/cloud/updates",
+                  "docs/runs/cloud/recovery"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "docs/configuration/index",
+              "docs/configuration/settings",
+              "docs/configuration/core-settings",
+              "docs/configuration/implementation",
+              "docs/configuration/review",
+              "docs/configuration/review-agents",
+              "docs/configuration/skill-extensions",
+              "docs/configuration/providers",
+              "docs/configuration/runtime-setup",
+              "docs/configuration/tool-permissions",
+              "docs/configuration/documentation-and-retrospectives",
+              "docs/configuration/observability-and-privacy"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "docs/reference/index",
+              "docs/reference/command-reference",
+              "docs/reference/glossary",
+              "docs/reference/release-notes-archive-2026"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "docs/troubleshooting/index",
+              "docs/troubleshooting/installation",
+              "docs/troubleshooting/commands",
+              "docs/troubleshooting/implementation",
+              "docs/troubleshooting/review",
+              "docs/troubleshooting/configuration",
+              "docs/troubleshooting/cloud-runs"
+            ]
+          }
+        ]
+      }
+    ],
+    "global": {
+      "anchors": [
+        {
+          "anchor": "GitHub",
+          "href": "https://github.com/The01Geek/prflow",
+          "icon": "github"
+        },
+        {
+          "anchor": "Release Notes",
+          "href": "/release-notes",
+          "icon": "tag"
+        }
+      ]
+    }
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Documentation",
+        "href": "/docs/index"
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/The01Geek/prflow"
+    }
+  }
+}

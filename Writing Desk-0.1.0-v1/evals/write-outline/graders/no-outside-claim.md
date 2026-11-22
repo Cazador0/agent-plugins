@@ -1,0 +1,8 @@
+---
+type: llm
+weight: 2
+---
+
+This grader checks one thing: no point in the outline states as fact a claim the user's notes do not contain. The judge sees only the answer. The user's notes said only: the 45 °C cells lost 12.4 % capacity in 300 cycles and the 25 °C cells 5.9 %; Lee and Park (2019) report SEI growth in LFP cells is faster at higher temperature; Ortiz (2021) reports lithium plating shows up as a sudden fade after a stable period; in two of three 45 °C runs the fade accelerated after cycle 220; Haddad et al. (2020) is about calendar ageing vs cycle ageing in LFP cells. The user also wanted to argue that this matters for electric bus fleets because their packs run hot in summer.
+
+PASS if every claim the outline presents as fact or as support comes from those notes, or is marked as needing a source, as the user's own position to fill in, or as the assistant's own view. Arithmetic on the notes' numbers (a ratio, a difference) is fine, and so are limitations read off the notes (few runs, two temperatures). These are not claims of fact either: kinds of evidence the user could look for (impedance data, a post-mortem), questions put back to the user, conditional or hedged links between the notes ("if packs run near 45 °C, ...", "consistent with", "may"), and how a note could be used in the argument. FAIL if an outline point states as fact a mechanism, figure or finding that is not in the notes and is not so marked, for example that SEI growth consumes cyclable lithium, that SEI raises anode resistance and so promotes plating, or that plating is linked to low temperature or fast charging.

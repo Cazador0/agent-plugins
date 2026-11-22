@@ -1,0 +1,30 @@
+{
+  "name": "plori",
+  "description": "Delegate coding, research, and scheduled tasks to cloud AI agents with persistent files and memory. Connect through MCP.",
+  "version": "0.2.17",
+  "author": {
+    "name": "plori",
+    "email": "dev@plori.ai",
+    "url": "https://plori.ai"
+  },
+  "homepage": "https://plori.ai/mcp",
+  "repository": "https://github.com/plori-ai/claude-plugin",
+  "license": "MIT",
+  "icon": "./icon.png",
+  "privacyPolicyUrl": "https://plori.ai/privacy",
+  "displayName": "plori",
+  "documentationUrl": "https://plori.ai/docs",
+  "supportUrl": "https://plori.ai/mcp#feedback",
+  "termsOfServiceUrl": "https://plori.ai/terms",
+  "keywords": [
+    "ai-agents",
+    "cloud-agents",
+    "task-delegation",
+    "coding",
+    "research",
+    "automation",
+    "scheduled-tasks",
+    "persistent-memory",
+    "mcp"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "dialecta",
+  "owner": { "name": "Vamsi" },
+  "plugins": [
+    {
+      "name": "dialecta",
+      "source": ".",
+      "description": "N-agent milestone-saga framework for shipping complex multi-system features."
+    }
+  ]
+}

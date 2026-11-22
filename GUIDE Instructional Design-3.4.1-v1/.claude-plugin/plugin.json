@@ -1,0 +1,28 @@
+{
+  "name": "guide-instructional-design",
+  "displayName": "GUIDE Instructional Design",
+  "version": "3.4.1",
+  "description": "Design and evaluate instructional content with GUIDE: 10 learning-science archetypes and 60 theory-grounded dimensions mapped to the ADDIE lifecycle. Bundles the GUIDE skill plus a 13-agent ADDIE pipeline (router, 10 archetype specialists, curriculum-alignment gate, synthesizer, reviser) for end-to-end design and evaluation.",
+  "author": {
+    "name": "Jeremy Terhune"
+  },
+  "homepage": "https://github.com/jermn007/GUIDE",
+  "repository": "https://github.com/jermn007/GUIDE",
+  "documentationUrl": "https://github.com/jermn007/GUIDE#readme",
+  "supportUrl": "https://github.com/jermn007/GUIDE/issues",
+  "privacyPolicyUrl": "https://github.com/jermn007/GUIDE/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/jermn007/GUIDE/blob/main/LICENSE",
+  "license": "Apache-2.0",
+  "keywords": [
+    "instructional-design",
+    "learning-science",
+    "addie",
+    "evaluation",
+    "rubric",
+    "assessment",
+    "accessibility",
+    "multimedia-learning",
+    "cognitive-neuroscience",
+    "guide"
+  ]
+}

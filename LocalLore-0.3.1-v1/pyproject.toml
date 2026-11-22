@@ -1,0 +1,80 @@
+[project]
+name = "locallore"
+version = "0.3.1"
+description = "Offline local memory for Claude Code sessions"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+  "fastembed==0.7.4",
+  "mcp==1.26.0",
+  "numpy==2.3.5",
+]
+
+[build-system]
+requires = ["hatchling==1.31.0"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+  "httpx2==2.9.1",
+  "mypy==2.3.0",
+  "pytest==8.4.2",
+  "pytest-cov==7.1.0",
+  "pyyaml==6.0.3",
+  "ruff==0.16.0",
+]
+docs = [
+  "mkdocs-material==9.6.23",
+  "mkdocstrings[python]==0.30.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/locallore"]
+
+[tool.coverage.run]
+branch = true
+source = ["locallore"]
+
+[tool.coverage.report]
+fail_under = 81
+precision = 2
+show_missing = true
+skip_covered = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+pretty = true
+show_error_codes = true
+warn_unused_configs = true
+files = ["src/locallore"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["error"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+  "E4",
+  "E7",
+  "E9",
+  "F",
+  "I",
+  "UP",
+  "B",
+  "SIM",
+  "C4",
+  "PIE",
+  "RUF",
+  "ASYNC",
+  "PERF",
+]
+ignore = [
+  # The formatter intentionally leaves long SQL and JSON fixture strings intact.
+  "E501",
+  # This public helper returns False on timeout instead of raising TimeoutError.
+  "ASYNC109",
+]

@@ -1,0 +1,38 @@
+{
+  "name": "forge",
+  "version": "0.7.0",
+  "description": "Turn Claude Code into a plan-execute-validate loop with parallel work, intelligent retry, and memory",
+  "author": {
+    "name": "TT-Wang",
+    "url": "https://github.com/TT-Wang"
+  },
+  "repository": "https://github.com/TT-Wang/forge",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "claude",
+    "workflow",
+    "orchestrator",
+    "planning",
+    "parallel",
+    "worktree",
+    "validation",
+    "api-contract",
+    "retry",
+    "debugger",
+    "mcp",
+    "agent",
+    "multi-file",
+    "refactor",
+    "memory"
+  ],
+  "mcpServers": {
+    "forge": {
+      "command": "bash",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/forge-mcp-server/start.sh"
+      ],
+      "env": {}
+    }
+  }
+}

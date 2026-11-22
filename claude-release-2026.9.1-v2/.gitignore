@@ -1,0 +1,24 @@
+# Session metadata (not part of plugin distribution) — but track this repo's own release config
+.cs/
+.claude/*
+!.claude/release.config.json
+CLAUDE.md
+
+# Eval workspace (not part of plugin distribution)
+release-flow-workspace/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor configs
+.idea/
+.vscode/
+.obsidian/
+*.swp
+*.swo
+*~
+
+# Local overrides users may keep alongside the plugin
+*.local.md
+*.local.json

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Liquid Glass",
+      "description": "The material and its motion — install both; they cross-reference each other.",
+      "skills": [
+        "liquid-glass",
+        "liquid-glass-motion"
+      ]
+    },
+    {
+      "title": "Apple motion",
+      "description": "Choosing animation values that feel native — springs, damping, gesture handoff, interruptibility. Not glass-specific.",
+      "skills": [
+        "apple-motion-feel"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+# Least-privilege default: read-only workspace-wide; each job re-declares the minimum it needs.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · py${{ matrix.python }} · jsonschema=${{ matrix.jsonschema }}
+    # Stage 66 — cross-platform parity across Windows + Linux. Trimmed (0.0.9rc1) to a light
+    # matrix: py3.12 only, and macOS dropped, because macOS runners bill at 10x and the full
+    # matrix exhausts the private repo's monthly Actions allotment. Both jsonschema legs are
+    # kept (absent/present) — that axis caught the 0.0.8-red bug, so it stays. The live-db job
+    # below stays Linux-only (its services are Linux containers).
+    #
+    # ⚠ "py3.12 only" describes the `python:` AXIS and has never described the job: the declared
+    # floor rides in `include` (one leg since 0.0.16, three since 0.0.18 stage 17). Read the
+    # `include:` block below for what actually runs.
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    # ⭐ THE BOUND ON A WEDGE, and it is a JOB KEY rather than a change to any `run:` line — the
+    # distinction is the whole reason this edit is allowed where an `< /dev/null` on the unit step
+    # is not. PR #54 put a redirect on that invocation and turned it into 28 failures; a
+    # job-level ceiling changes no test's environment, only how long GitHub waits.
+    #
+    # WHY IT WAS MISSING AND WHAT IT COST. This job had exactly one `timeout-minutes` — on the
+    # two-process stress STEP below — and that step is `if: matrix.jsonschema == 'present'`. So
+    # the `absent` legs ran with no bound anywhere. On run 32094654167 the
+    # `windows · py3.12 · jsonschema=absent` leg's unit-suite step sat at 54m27s and was still
+    # `in_progress` when the run was cancelled; because that job never completed, GitHub refused
+    # log download FOR THE WHOLE RUN, so one wedged leg cost the evidence from all twelve.
+    #
+    # THE VALUE, DERIVED — not chosen. From the GitHub jobs API, every leg of this job that has
+    # ever RUN TO COMPLETION on Windows (the slow OS; ubuntu legs are 11–15m):
+    #
+    #     run 32053041561   windows py3.12 absent    29m07s   <- slowest ever completed
+    #     run 32053041561   windows py3.10 present   28m26s
+    #     run 32094654167   windows py3.12 present   27m14s
+    #     run 32094654167   windows py3.10 present   26m26s
+    #     run 32053041561   windows py3.12 present   26m40s
+    #
+    # Run-to-run variance for the SAME leg across those two runs is +2.1% / -7.0%, so the spread
+    # is small and the ceiling only has to clear the worst case with room for suite growth
+    # (7061 -> 7082 tests between the two runs). 1.5 x 29m07s = 43.7m -> **44**.
+    #
+    # It sits >=15m above every leg that has ever finished and >=10m below the wedge it exists to
+    # cut, and it turns a hang from 360 minutes (GitHub's default) into 44.
+    #
+    # ⛔ 44 WAS DERIVED FROM LEGS THAT RAN AGAINST A STORE THAT WAS NOT DURABLE, and 0.0.20 made it
+    # durable: `PRAGMA synchronous=FULL` is now SET rather than inherited, which buys an fsync per
+    # commit (MEASURED 70x per commit on the dev VM — 0.421ms vs 0.006ms). The 0.0.20 cut's Windows
+    # leg is the first measurement on the other side of that change, and it is decisive:
+    #
+    #     unit-suite STEP alone, windows-latest, 0.0.20:   Ran 7935 tests in 2269.3s = 37m49s
+    #
+    # The slowest FULL job that had ever completed was 29m07s. One step now exceeds it, and the job
+    # also pays install, the dedicated stress step (which re-runs the same storm), integration and
+    # the smoke run — call it ~48m. 1.5 x 48 = 72 -> **70**, keeping this file's own rule (a
+    # ceiling that clears the worst case with room for suite growth) rather than picking a number
+    # that merely clears today.
+    #
+    # ⚠ AND THIS ONE IS HONESTLY WEAKER THAN THE 44 IT REPLACES, which must not be lost: 44 was
+    # 1.5x a leg that had COMPLETED; 70 is 1.5x an ESTIMATE, because no Windows leg has completed
+    # since the pragma landed. It is OWED a re-derivation from the first one that does. The storm
+    # now prints its own wall clock (see MS_S7_BUDGET) precisely so that number arrives.
+    timeout-minutes: 70
+    # Every `run:` step uses bash on both OSes — windows-latest defaults to pwsh, which would
+    # break the `mktemp -d` / `|| true` POSIX steps. windows-latest ships Git Bash.
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ["ubuntu-latest", "windows-latest"]
+        python: ["3.12"]
+        jsonschema: ["absent", "present"]
+        # THE DECLARED FLOOR, exercised on the PR gate. `requires-python = ">=3.10"` in
+        # pyproject.toml is a promise to users, and until 0.0.16 the ONLY job that ever ran 3.10
+        # was release.yml — so the floor was first exercised at TAG time, after the code was
+        # already declared done. That is how the ISO-dialect split shipped green: `fromisoformat`
+        # learned '…Z' in 3.11, the fault only exists BELOW the CI floor, and a 3.12-only gate is
+        # structurally blind to every such gap.
+        #
+        # Deliberately TARGETED legs via `include`, not a Python axis: adding "3.10" to `python:`
+        # above would cross-product to 8 legs and roughly double a gate that is already slow.
+        # Three `include` entries buy the coverage CI-MATRIX-FLOOR-GAP asked for at the price of
+        # three legs, and `tests/test_ci_matrix_floor.py` pins the shape against being "fixed"
+        # into the cross-product.
+        #
+        # THE THREE FLOOR LEGS, and they are not equivalent — see `LEG_PROVENANCE` in that test
+        # file, which records the state of every leg of this job in three values, not two:
+        #
+        #   ubuntu  × present  added 0.0.16 (cf2d265). Has run on every PR since.
+        #   ubuntu  × absent   added 0.0.18 stage 17. release.yml has ALWAYS run this combination,
+        #                      so it has executed — first at TAG time, which is precisely the
+        #                      defect this row exists to end. Moving it before the tag is the fix.
+        #   windows × present  added 0.0.18 stage 17. ★ CONFIGURED IN NO WORKFLOW BEFORE NOW —
+        #                      not here, not in release.yml, which is ubuntu-only. Its FIRST
+        #                      EXECUTION ANYWHERE will be on the public mirror at the cut, and
+        #                      that is recorded here in advance rather than discovered there.
+        #
+        # FAILURE POLICY FOR THAT LAST LEG: BLOCKING, from its first run. No `continue-on-error`,
+        # deliberately. This workflow gates nothing in the publish path — release.yml's `pypi` and
+        # `github-release` need `build`, which needs `test` + `validate`, all declared inside
+        # release.yml — so a red here costs a red check, not a blocked tag. And `continue-on-error`
+        # would make a failing leg and a passing leg produce the same workflow conclusion, which
+        # is the one thing a leg nobody has ever run must not be allowed to do.
+        #
+        # `jsonschema: present` on the Windows floor leg rather than `absent`: the two open axes
+        # are covered one apiece, and `present` is the fuller dependency surface (it is the leg
+        # that demands a usable MCP SDK and runs the two-process stress).
+        include:
+          - os: "ubuntu-latest"
+            python: "3.10"
+            jsonschema: "present"
+          - os: "ubuntu-latest"
+            python: "3.10"
+            jsonschema: "absent"
+          - os: "windows-latest"
+            python: "3.10"
+            jsonschema: "present"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install mokata
+        run: pip install -e .
+      - name: Install workflow-lint test tooling (PyYAML — a test-only dep, not a mokata dep)
+        # Hash-pinned (SC.S1 / OpenSSF Scorecard Pinned-Dependencies). requirements/ci.txt is
+        # regenerated from requirements/ci.in — see requirements/README.md.
+        run: pip install --require-hashes -r requirements/ci.txt
+      - name: Install jsonschema (present matrix leg only)
+        if: matrix.jsonschema == 'present'
+        # Hash-pinned; jsonschema is pinned to the exact version mokata resolves in uv.lock.
+        run: pip install --require-hashes -r requirements/jsonschema.txt
+      - name: Ensure jsonschema absent (absent matrix leg)
+        if: matrix.jsonschema == 'absent'
+        run: pip uninstall -y jsonschema || true
+      - name: Byte-compile
+        run: python -m compileall -q src
+      - name: Report the RESOLVED MCP SDK (MCP-SDK-2-BREAKS-THE-SERVER)
+        # The resolve itself, printed, because for fifteen days nobody could see it. `ci.yml`
+        # contained ZERO references to `mcp`: nothing installed a known-good SDK and nothing said
+        # which one pip had picked, so `mcp` 2.0.0 arrived on 2026-07-28, broke the server, and
+        # left no trace in the log a reader would notice.
+        run: python -c "import importlib.metadata as m; print('resolved mcp ==', m.version('mcp'))"
+      - name: MCP surface must actually START, not skip (MCP-SDK-2-BREAKS-THE-SERVER)
+        # ⭐ THE LEG THAT WOULD HAVE CAUGHT IT ON 2026-07-28. This does what no previous job did:
+        # it imports the real symbols `build_server()` needs and BUILDS THE SERVER. That check is
+        # independent of the `<2` bound — it fails on any SDK the server cannot actually run on,
+        # including one nobody predicted, which is why it is the leg and the bound is only the fix.
+        #
+        # `MOKATA_REQUIRE_MCP_SDK` is the positive control (GATE-COUNT-TRUTH). Two of the four SDK
+        # dispositions may still skip on a developer's stripped checkout; on a leg that just
+        # installed the SDK a skip would be the bug, so here every non-usable state is a failure
+        # and "the check RAN" is asserted rather than assumed.
+        #
+        # `jsonschema: present` only: `mcp` hard-requires `jsonschema>=4.20.0`, so the `absent` leg
+        # deliberately breaks the SDK's own import (disposition BROKEN). Demanding a usable SDK
+        # there would red a leg for doing exactly what it is designed to do.
+        if: matrix.jsonschema == 'present'
+        env:
+          MOKATA_REQUIRE_MCP_SDK: '1'
+        run: python -m unittest discover -s tests -t tests -p "test_mcp_sdk_2_breaks_the_server.py" -v
+      - name: Two-process stress (MS.S7 / M-7 — the multi-session release gate)
+        # The COMBINED load that MS.S1-S6 only ever test one-at-a-time: two REAL processes on one
+        # repo driving state + session registry + audit ledger + journal/flush + SQLite + undo log +
+        # a bundle-name race, simultaneously. Called out as its OWN step (rather than left to the
+        # unit-suite discover below, which also runs it) so that a red says "two windows can corrupt
+        # a repo" instead of reddening an opaque 2800-test suite, and so its wall-clock is visible.
+        #
+        # Bounded by construction: 2 workers x 2000 seeded ops, ~7s on a dev box. `timeout-minutes`
+        # is the backstop for the failure this stage most fears — a cross-process DEADLOCK, which
+        # would otherwise hang the runner for its full 6h rather than failing.
+        #
+        # ⛔ RAISED FROM 5 AT THE 0.0.20 CUT, AND NOT BECAUSE THE TEST GOT FLAKY. 0.0.20 sets
+        # `PRAGMA synchronous=FULL` explicitly rather than inheriting it from whatever compiled the
+        # local libsqlite3, which buys an fsync per commit — MEASURED at 70x per commit on the dev
+        # VM (0.421 ms vs 0.006 ms). This storm is ~4000 commits and Windows' FlushFileBuffers is
+        # far dearer than a Linux fsync, so the Windows leg spent >180 s here and was killed at 5.
+        # The pragma is a durability fix on human-approved writes and stays; what was calibrated
+        # against a non-durable store is this number. ⭐ The ORDERING is the point: the test's own
+        # `WORKER_REPORT_TIMEOUT_S` (600 s) sits INSIDE this cap, so a deadlock still fails as a
+        # readable unittest error carrying a wall clock, and this only ever catches a run wedged
+        # past that. Both bounds stay far below the 6h runner cap.
+        # ⚠ The Windows cost is still unmeasured — the storm now PRINTS its wall clock, so restate
+        # both numbers from that run rather than from this comment.
+        #
+        # On windows-latest this is also the first real exercise of oslock's `msvcrt` branch under
+        # genuine contention (POSIX takes `fcntl`; the Windows half has only ever been dead code in
+        # CI). One jsonschema leg per OS is enough — file locking is orthogonal to jsonschema, and
+        # the unit-suite step re-runs it on every leg regardless.
+        if: matrix.jsonschema == 'present'
+        timeout-minutes: 20
+        run: python -m unittest discover -s tests -t tests -p "test_ms_s7_stress.py" -v
+      - name: Run unit test suite
+        # MOKATA_REQUIRE_MCP_SDK carries into the whole suite so the NINE converted MCP gates
+        # cannot skip either — under `mcp` 2.0.0 this suite reported `OK (skipped=8)` for fifteen
+        # days. Empty on the `absent` leg, where a broken SDK is the point of the leg.
+        env:
+          MOKATA_REQUIRE_MCP_SDK: ${{ matrix.jsonschema == 'present' && '1' || '' }}
+        run: python -m unittest discover -s tests -t tests
+      - name: Run integration suite (the release gate)
+        env:
+          MOKATA_REQUIRE_MCP_SDK: ${{ matrix.jsonschema == 'present' && '1' || '' }}
+        run: python -m unittest discover -s tests/integration -t tests/integration
+      - name: Playbook smoke run (fresh init)
+        run: |
+          tmp="$(mktemp -d)"
+          mokata init --profile standard --yes --path "$tmp"
+          mokata playbook --path "$tmp"
+
+  hooks-execute:
+    # HOOK-SHELL-AGNOSTIC — the deliverable that string assertions cannot replace.
+    #
+    # The falsified premise (that cmd.exe completes the extension-less shim path through the
+    # Windows executable-extension search) survived precisely BECAUSE every existing test
+    # asserted what mokata WIRES. A hook can be wired correctly and still never run, because
+    # whether the shell can launch it is a separate question. So each leg here EXECUTES a hook
+    # against a planted secret canary and demands exit 2 — a leg that cannot block is red.
+    #
+    # The shells are the ones the harness actually uses for a hook `command`, read out of the
+    # shipped Claude Code rather than assumed: `sh -c` on macOS/Linux, Git Bash on Windows, or
+    # PowerShell on Windows when Git Bash is absent. There is deliberately NO cmd.exe leg —
+    # cmd.exe is never a hook shell, so a cmd leg would test a route the product never takes.
+    name: hooks-execute · ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). DERIVED, not typed, the same way `test`'s 44
+    # above was: the slowest leg that has ever COMPLETED x 1.5. Across 148 completed leg-runs
+    # the slowest is 83s (`windows · git bash`, run 30801432820); 1.5 x 83s = 124.5s -> **3**.
+    # Until this stage it had none, so a wedged hook execution ran to GitHub's default 360 —
+    # and an unfinished job blocks log download for EVERY other job in the run, so one wedge
+    # costs the evidence from all twelve.
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,  label: "linux · bash",         shell: bash, runner_shell: bash }
+          - { os: macos-latest,   label: "macos · zsh",          shell: zsh,  runner_shell: bash }
+          - { os: windows-latest, label: "windows · git bash",   shell: bash, runner_shell: bash }
+          # The PowerShell leg is the one this stage exists for: a Windows box WITHOUT Git Bash.
+          # The exec-form route must still block here — that is the whole fix. The shell-form
+          # (plugin shim) half cannot run under PowerShell and the check REPORTS that skip
+          # rather than passing it silently.
+          - { os: windows-latest, label: "windows · powershell", shell: none, runner_shell: pwsh }
+    defaults:
+      run:
+        shell: ${{ matrix.runner_shell }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Install mokata
+        run: pip install -e .
+      - name: EXECUTE the hooks and prove the gate blocks
+        # Plants a real canary, runs the hook exactly as wired, asserts exit 2; a clean write
+        # must exit 0. Non-zero here means mokata's enforcement plane is off on this leg.
+        run: python tests/hook_execution_check.py --shell ${{ matrix.shell }}
+      - name: Wiring assertions (the same legs, from the unit suite)
+        run: python -m unittest discover -s tests -t tests -k test_hook_shell_agnostic
+
+  live-db:
+    name: live-db (postgres + pgvector)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest ever COMPLETED x 1.5: 138s (run
+    # 30801100461) -> 207s -> **4**. ⚠ That 138s is from this job's FORMER shape, when it also
+    # started a neo4j service (`live-db (postgres + pgvector + neo4j)`, n=103); the pgvector-only
+    # shape's slowest is 35s over n=10. The larger is taken deliberately — 'has ever completed'
+    # reads the job id's whole history, and a ceiling derived from ten runs of a three-week-old
+    # shape would be the tighter number for the weaker reason.
+    timeout-minutes: 4
+    # SCHEMA: the postgres service starts UNPROVISIONED (a bare `mokata_test`), and since D1 a
+    # runtime connect VERIFIES the schema and never creates it — so nothing here conjures tables
+    # on first use. The test module provisions once in `setUpModule` through the real admin path
+    # (`teamdb.provision` / `provision_vector` — the DDL `mokata team init` owns), exactly as an
+    # operator would. Do NOT add a runtime-DDL escape hatch to make this job green: init
+    # provisions, runtime verifies, and a genuinely unprovisioned DB SHOULD be red here.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16    # ships the pgvector extension (init still CREATEs it)
+        env:
+          POSTGRES_USER: mokata
+          POSTGRES_PASSWORD: mokata
+          POSTGRES_DB: mokata_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mokata -d mokata_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      MOKATA_LIVE_DB: "1"
+      # Password-less DSN + PGPASSWORD (libpq) — no inline credential in the workflow.
+      MOKATA_PG_DSN: "postgresql://mokata@localhost:5432/mokata_test"
+      PGPASSWORD: "mokata"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      # Live extras (optional drivers) installed ONLY here — the core stays dependency-free.
+      # pgvector needs no Python client: the backend uses psycopg + the DB extension.
+      - name: Install mokata + live DB extras
+        run: pip install -e ".[postgres]"
+      - name: Run the live-DB integration legs (required)
+        run: >-
+          python -m unittest discover -s tests/integration -t tests/integration
+          -p "test_live_db.py" -v

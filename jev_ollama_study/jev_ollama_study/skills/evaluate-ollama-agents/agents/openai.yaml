@@ -1,0 +1,14 @@
+interface:
+  display_name: Evaluate Ollama Agents
+  short_description: Compare multi-turn models under a measured memory budget
+  default_prompt: Use $evaluate-ollama-agents to compare local and cloud models on
+    a multi-turn task with a fixed memory budget and independently scored evidence.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

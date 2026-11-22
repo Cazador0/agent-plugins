@@ -1,0 +1,12 @@
+{
+  "name": "substack-mcp",
+  "version": "1.3.0",
+  "description": "Safe creator operations for Substack: rich drafts, Notes, analytics, and consented subscribers. Long-form posts stay draft-only; Notes publish immediately.",
+  "author": {
+    "name": "Conor Bronsdon",
+    "url": "https://github.com/conorbronsdon"
+  },
+  "homepage": "https://github.com/conorbronsdon/substack-mcp",
+  "repository": "https://github.com/conorbronsdon/substack-mcp",
+  "license": "MIT"
+}

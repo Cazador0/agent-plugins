@@ -1,0 +1,48 @@
+{
+  "name": "hyperflow",
+  "version": "6.6.7",
+  "description": "Markdown-only Direct, Focused, and Deep workflows for safe planning, implementation, review, and Git handoff in Codex (preview).",
+  "author": {
+    "name": "Mohammed Abdelhady",
+    "url": "https://github.com/Mohammed-Abdelhady"
+  },
+  "homepage": "https://mohammed-abdelhady.github.io/hyperflow/",
+  "repository": "https://github.com/Mohammed-Abdelhady/hyperflow",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "codex-cli",
+    "ai-coding",
+    "agent-orchestration",
+    "orchestration",
+    "project-memory",
+    "multi-session",
+    "markdown",
+    "code-review",
+    "skills",
+    "preview"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Hyperflow",
+    "shortDescription": "Token-efficient Markdown workflows for Codex (preview)",
+    "longDescription": "Hyperflow routes work through Direct, Focused, or Deep lanes and exposes seven lazy-loaded surfaces: hyperflow, plan, dispatch, trace, audit, deploy, and handoff. It keeps project memory and plans in Markdown, uses child agents only for independent work or independent judgment, preserves security and Git gates, and performs no automatic startup work. Codex CLI, app-server, and desktop App compatibility are verified separately; this manifest does not claim certification for one surface from another.",
+    "developerName": "Mohammed Abdelhady",
+    "category": "Engineering",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://mohammed-abdelhady.github.io/hyperflow/",
+    "privacyPolicyURL": "https://github.com/Mohammed-Abdelhady/hyperflow/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/Mohammed-Abdelhady/hyperflow/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Hyperflow plan this feature",
+      "Hyperflow trace this failure",
+      "Hyperflow audit this diff"
+    ],
+    "brandColor": "#2EA39F",
+    "screenshots": []
+  }
+}

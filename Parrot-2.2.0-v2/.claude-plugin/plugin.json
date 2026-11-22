@@ -1,0 +1,39 @@
+{
+  "name": "parrot",
+  "displayName": "Parrot",
+  "version": "2.2.0",
+  "description": "Hire a top-tier engineering team with deterministic guardrails: a builder/checker agent loop with selectable company profiles (Google, Meta, Palantir, Jane Street, NASA/JPL, Stripe), hook-enforced stop rules, and tamper-proof verification.",
+  "author": {
+    "name": "Devak Charapalle"
+  },
+  "homepage": "https://github.com/devakchow/parrot",
+  "repository": "https://github.com/devakchow/parrot",
+  "license": "MIT",
+  "keywords": ["loop", "tdd", "verification", "agents", "orchestration", "profiles", "code-quality", "guardrails"],
+  "userConfig": {
+    "max_cycles": {
+      "type": "number",
+      "title": "Max cycles",
+      "description": "Builder dispatches per run before the loop hard-stops (default 5).",
+      "default": 5
+    },
+    "profile": {
+      "type": "string",
+      "title": "Profile override",
+      "description": "Override the engineering profile for all projects (default: per-project .parrot/profile.json, falling back to google).",
+      "default": ""
+    },
+    "oracle_enabled": {
+      "type": "boolean",
+      "title": "Oracle second opinion",
+      "description": "Ask a second-opinion model (codex/gemini CLI, if installed) at stall points and before GREEN.",
+      "default": false
+    },
+    "best_of_n": {
+      "type": "boolean",
+      "title": "Best-of-N (experimental)",
+      "description": "Experimental: fork parallel builder candidates after repeated failed cycles.",
+      "default": false
+    }
+  }
+}

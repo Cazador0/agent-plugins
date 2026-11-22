@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "sweetprompt",
+  "displayName": "SweetPrompt",
+  "description": "Compile a rough, messy, or underspecified prompt into a precise, codebase-grounded Claude Code prompt — without executing it or editing code. Invoked via /sweetprompt:sweetprompt; quick pass via /sweetprompt:quick, deep pass via /sweetprompt:deep.",
+  "version": "0.6.0",
+  "author": {
+    "name": "Brett Olmstead",
+    "email": "olmsteadbrett@gmail.com"
+  },
+  "homepage": "https://github.com/Brett777/sweetprompt",
+  "repository": "https://github.com/Brett777/sweetprompt",
+  "license": "MIT",
+  "keywords": ["prompt-engineering", "prompt", "productivity", "developer-tools", "prompt-compiler"]
+}

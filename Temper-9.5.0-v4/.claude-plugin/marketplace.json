@@ -1,0 +1,15 @@
+{
+  "name": "temper",
+  "description": "Your AI writes fast. Temper makes it last. Quality gates, blast radius analysis, and intent-driven development.",
+  "owner": {
+    "name": "galando",
+    "url": "https://github.com/galando"
+  },
+  "plugins": [
+    {
+      "name": "temper",
+      "source": "./",
+      "description": "AI writes the code. Temper makes sure it's actually ready to ship."
+    }
+  ]
+}

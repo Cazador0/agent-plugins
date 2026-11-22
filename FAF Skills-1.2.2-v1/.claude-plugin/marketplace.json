@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-marketplace.json",
+  "name": "faf-skills",
+  "owner": {
+    "name": "FAF Foundation",
+    "email": "team@faf.one"
+  },
+  "description": "FAF Skills — Claude Code skills for persistent project context and testing. IANA-registered format (application/vnd.faf+yaml).",
+  "plugins": [
+    {
+      "name": "faf",
+      "source": "./",
+      "description": "Claude Code skills for persistent project context: create, score and fill your project.faf (IANA-registered application/vnd.faf+yaml) to 100%, keep CLAUDE.md in step, and generate WJTTC test suites.",
+      "homepage": "https://skills.faf.one",
+      "repository": "https://github.com/Wolfe-Jam/faf-skills",
+      "license": "MIT",
+      "keywords": ["ai-context", "persistent-project-context", "faf", "mcp", "testing", "claude-code", "skills"]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+    "name": "@playcanvas/skills",
+    "version": "0.6.2",
+    "private": true,
+    "description": "Portable skills for building applications with PlayCanvas Engine",
+    "keywords": [
+        "playcanvas",
+        "skills",
+        "3d",
+        "webgl",
+        "webgpu",
+        "game-engine"
+    ],
+    "homepage": "https://github.com/playcanvas/skills#readme",
+    "bugs": {
+        "url": "https://github.com/playcanvas/skills/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/playcanvas/skills.git"
+    },
+    "license": "MIT",
+    "author": "PlayCanvas <support@playcanvas.com>",
+    "type": "module",
+    "engines": {
+        "node": "24.x"
+    },
+    "packageManager": "npm@10.9.4"
+}

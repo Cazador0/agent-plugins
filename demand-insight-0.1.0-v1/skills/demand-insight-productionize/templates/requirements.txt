@@ -1,0 +1,24 @@
+# Core (required)
+pandas>=2.0
+numpy>=1.24
+
+# Modeling (optional — train.py falls back to a ridge model if lightgbm is absent)
+lightgbm>=4.0
+
+# Neural / foundation models (all optional — graceful fallback to lightgbm/ridge if absent)
+# torch>=2.2                 # enables the `mlp` model (tabular MLP + MC-dropout intervals)
+# neuralforecast>=1.7        # NBEATS / NHITS / TFT / DeepAR (series-native, needs torch)
+# chronos-forecasting        # zero-shot foundation model for cold start
+# nixtla                     # TimeGPT foundation model (API key required)
+# timesfm                    # Google TimesFM foundation model
+
+# Baselines / probabilistic / interpretability (used by the analysis stages)
+statsforecast>=1.7
+skforecast>=0.13
+statsmodels>=0.14
+shap>=0.44
+openpyxl>=3.1
+
+# Testing
+pytest>=8.0
+pytest-cov>=5.0

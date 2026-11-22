@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "destreamed": {
+      "type": "http",
+      "url": "https://destreamed.com/api/v1/mcp"
+    }
+  }
+}

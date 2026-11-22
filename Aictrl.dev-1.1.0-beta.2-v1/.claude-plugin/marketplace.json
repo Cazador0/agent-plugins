@@ -1,0 +1,21 @@
+{
+  "name": "aictrl-public",
+  "description": "Portable engineering skills with optional controlled AICtrl workflow execution",
+  "owner": {
+    "name": "aictrl.dev",
+    "email": "info@aictrl.dev"
+  },
+  "plugins": [
+    {
+      "name": "aictrl",
+      "source": "./",
+      "description": "Essential engineering skills for teams building with AI, with optional controlled AICtrl workflow execution",
+      "version": "1.1.0-beta.2",
+      "author": {
+        "name": "aictrl.dev"
+      },
+      "homepage": "https://aictrl.dev",
+      "tags": ["engineering", "sdlc", "code-review", "github", "workflow", "agent-skills"]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "goalify-marketplace",
+  "owner": {
+    "name": "Adam Boudjemaa"
+  },
+  "metadata": {
+    "description": "Hand Claude a huge task. Come back to proof it's done, not a promise that it is."
+  },
+  "plugins": [
+    {
+      "name": "goalify",
+      "source": "./",
+      "description": "Hand Claude a huge task. Come back to proof it's done, not a promise that it is.",
+      "version": "2.6.1"
+    }
+  ]
+}

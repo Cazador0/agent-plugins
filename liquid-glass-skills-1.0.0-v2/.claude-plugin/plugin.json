@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "liquid-glass",
+  "version": "1.0.0",
+  "description": "Liquid Glass for Apple platforms: the material and its motion. Availability-pinned, SDK-verified rules for glassEffect, containers, morphing, toolbars, UIKit/AppKit glass, accessibility, Reduce Motion, Metal shaders, and Instruments profiling.",
+  "author": {
+    "name": "Yordi de Kleijn"
+  },
+  "repository": "https://github.com/YordiLorenzo/liquid-glass-skills",
+  "license": "MIT",
+  "keywords": [
+    "swiftui",
+    "liquid-glass",
+    "ios26",
+    "ios27",
+    "macos",
+    "tahoe",
+    "uikit",
+    "appkit",
+    "animation",
+    "morphing",
+    "metal",
+    "accessibility",
+    "instruments"
+  ],
+  "skills": [
+    "./liquid-glass",
+    "./liquid-glass-motion"
+  ]
+}

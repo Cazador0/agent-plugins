@@ -1,0 +1,15 @@
+{
+  "name": "takshak",
+  "owner": {
+    "name": "Harsh Dhussa",
+    "url": "https://github.com/HarshDhussa1008"
+  },
+  "description": "Takshak engineering pipeline for Claude Code",
+  "plugins": [
+    {
+      "name": "takshak",
+      "source": "./",
+      "description": "Design -> adversarial review -> breakdown -> implement -> ship, with Jira sync and enforced gates"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "faf-context",
+    "category": "faf",
+    "description": "100% ✪ AI-readiness, fast — typed, portable context you own (IANA-registered .faf)"
+  },
+  {
+    "name": "faf-expert",
+    "category": "faf",
+    "description": "Master the IANA-registered .faf format — scoring, MCP config, sync, the always-33 slot model"
+  },
+  {
+    "name": "faf-go",
+    "category": "faf",
+    "description": "Guided interview to Trophy ✪ (100% — AI is optimized to code)"
+  },
+  {
+    "name": "faf-wizard",
+    "category": "faf",
+    "description": "Done-for-you .faf generator"
+  },
+  {
+    "name": "wjttc-builder",
+    "category": "testing",
+    "description": "PLAN and GENERATE WJTTC (Championship-Grade) test suites for any project"
+  },
+  {
+    "name": "wjttc-tester",
+    "category": "testing",
+    "description": "WJTTC test EXECUTOR + reporter"
+  },
+  {
+    "name": "repo-maintainer",
+    "category": "utility",
+    "description": "Championship-grade repository maintenance"
+  }
+]

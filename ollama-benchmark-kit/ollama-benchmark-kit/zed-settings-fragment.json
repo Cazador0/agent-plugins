@@ -1,0 +1,26 @@
+{
+  "language_models": {
+    "ollama": {
+      "api_url": "http://localhost:11434",
+      "context_window": 4096,
+      "available_models": [
+        {
+          "name": "qwen-local-4k",
+          "display_name": "Qwen local diagnostic 4K",
+          "max_tokens": 4096,
+          "supports_tools": true,
+          "supports_thinking": true,
+          "supports_images": true
+        },
+        {
+          "name": "bonsai-local-16k",
+          "display_name": "Bonsai local 16K candidate",
+          "max_tokens": 16384,
+          "supports_tools": true,
+          "supports_thinking": true,
+          "supports_images": true
+        }
+      ]
+    }
+  }
+}

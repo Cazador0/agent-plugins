@@ -1,0 +1,21 @@
+{
+  "name": "design-dev-bridge",
+  "description": "Designer-developer skills that bridge Figma and code in both directions, plus design-system documentation.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Hironobu Kimura",
+    "url": "https://www.emotionale.jp"
+  },
+  "repository": "https://github.com/hirokimu/design-dev-bridge",
+  "license": "Apache-2.0",
+  "keywords": [
+    "figma",
+    "design-system",
+    "design-to-code",
+    "code-to-figma",
+    "design-tokens",
+    "design-handoff",
+    "frontend",
+    "ui"
+  ]
+}

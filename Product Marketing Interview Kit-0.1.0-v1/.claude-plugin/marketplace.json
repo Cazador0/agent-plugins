@@ -1,0 +1,15 @@
+{
+  "name": "product-marketing-interview-kit",
+  "owner": {
+    "name": "Hyde & Larkin"
+  },
+  "plugins": [
+    {
+      "name": "product-marketing-interview-kit",
+      "source": "./",
+      "description": "Interview prep for product marketing roles, built to run with an AI agent.",
+      "version": "0.1.0"
+    }
+  ],
+  "description": "Interview prep for product marketing roles, built to run with an AI agent."
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@vault-anything/core",
+  "version": "0.1.0",
+  "description": "Core modules for vault-anything Claude Code plugin",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "exports": {
+    "./scan":             "./src/scan.mjs",
+    "./detect-project":   "./src/detect-project.mjs",
+    "./compute-batches":  "./src/compute-batches.mjs",
+    "./cluster-concepts": "./src/cluster-concepts.mjs",
+    "./write-raw":        "./src/write-raw.mjs",
+    "./write-vault":      "./src/write-vault.mjs",
+    "./diff-update":      "./src/diff-update.mjs",
+    "./vault-reviewer":   "./src/vault-reviewer.mjs"
+  }
+}

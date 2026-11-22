@@ -1,0 +1,14 @@
+{
+  "name": "felipe-venturini",
+  "description": "Felipe Venturini's plugin catalog — home of Mind++, your second brain powered by Claude",
+  "owner": {
+    "name": "Felipe Venturini"
+  },
+  "plugins": [
+    {
+      "name": "mind-plus-plus",
+      "description": "Your second brain powered by Claude — captures meetings, tracks commitments, delivers daily briefs, and maintains a living knowledge base for your professional and personal life.",
+      "source": "./"
+    }
+  ]
+}

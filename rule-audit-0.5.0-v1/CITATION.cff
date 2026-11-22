@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "rule-audit: Static prompt audit for LLM system prompts"
+abstract: "rule-audit is a static-analysis CLI for the AI reliability layer that audits LLM system prompts for silent failure modes — logical contradictions, coverage gaps, priority ambiguities, meta-rule paradoxes, and absoluteness issues — deterministically and offline, with no LLM calls and no network access."
+type: software
+authors:
+  - family-names: "Bosch Rodriguez"
+    given-names: "Rolando"
+    orcid: "https://orcid.org/0009-0005-4896-1112"
+    affiliation: "Hermes Labs"
+    email: "roli@hermes-labs.ai"
+version: "0.5.0"
+date-released: "2026-09-19"
+license: Apache-2.0
+repository-code: "https://github.com/hermes-labs-ai/rule-audit"
+url: "https://hermes-labs.ai"
+keywords:
+  - "AI reliability"
+  - "LLM reliability"
+  - "silent failure modes"
+  - "behavioral evaluation"
+  - "system-prompt audit"
+  - "static analysis"
+  - "quality gate"

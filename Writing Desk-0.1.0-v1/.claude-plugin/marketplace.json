@@ -1,0 +1,34 @@
+{
+  "name": "claude-writing-desk",
+  "owner": {
+    "name": "Naji Kayal",
+    "url": "https://github.com/najikay"
+  },
+  "metadata": {
+    "description": "Writing Desk: six writing skills for Claude (edit, review, outline, draft, email, references); nothing is invented and every change is shown."
+  },
+  "plugins": [
+    {
+      "name": "writing-desk",
+      "source": "./",
+      "description": "Write from what you actually have, and see every change: edits with a change table, honest reviews against your brief or rubric, outlines and drafts built only from your notes with gaps marked, short emails with no invented reasons or dates, and references formatted in APA, IEEE, Chicago, Harvard or MLA without guessed fields.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Naji Kayal"
+      },
+      "keywords": [
+        "writing",
+        "editing",
+        "proofreading",
+        "essay",
+        "report",
+        "email",
+        "references",
+        "citations",
+        "apa",
+        "students"
+      ],
+      "license": "Apache-2.0"
+    }
+  ]
+}

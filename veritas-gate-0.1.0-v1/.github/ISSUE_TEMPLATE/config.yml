@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea
+    url: https://github.com/kyroX-D/veritas-gate/discussions
+    about: Workflows, feature ideas and anything that isn't a bug belong in Discussions.
+  - name: It didn't load as a plugin
+    url: https://github.com/kyroX-D/veritas-gate/discussions/categories/q-a
+    about: Loading is only confirmed on the Windows desktop app so far. Please say which OS, which Claude Code version, and how you installed it.

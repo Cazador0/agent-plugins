@@ -1,0 +1,20 @@
+id: WF-SECURITY-AUDIT-001
+domain: workflows
+severity: error
+tags: [security, audit, red-team, blue-team, review, penetration, vulnerability, scan, findings, ledger]
+triggers: [security audit, security review, pen test, vulnerability, scan for vulnerabilities, harden, red team, blue team, CVE, OWASP, findings ledger]
+when: Performing a security review, vulnerability scan, or hardening pass on code.
+rule: >
+  Enumerate the attack surface deterministically before adjudicating. Run the
+  /clawness:security-audit skill (it runs `clawness scan` first) so sink candidates are
+  listed with zero run-to-run variance and persisted to the
+  .clawness/security/findings.json ledger; then adjudicate only the NEW candidates
+  and target uncovered surface instead of re-scanning blind. For judgment, run a
+  red team / blue team pass with sub-agents: the security-red-team agent probes the
+  candidates with current-month CVE awareness, then the security-blue-team agent
+  triages and proposes fixes, both writing verdicts back to the ledger. Synthesize
+  into a prioritized action plan and report coverage so you know when it has
+  converged. Never skip the red team step — a single-pass review misses adversarial
+  attack paths.
+violation: "Re-scanning the whole tree by hand each pass and reviewing security as a single checklist read"
+correct: "clawness scan enumerates the surface once, the ledger accumulates verdicts, red team finds attack paths, blue team fixes them, coverage tells you when to stop"

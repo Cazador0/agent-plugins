@@ -1,0 +1,17 @@
+{
+  "name": "hamidettefagh",
+  "description": "Production methodology for AI agents by Hamid Ettefagh: the two gates and the loop that feeds them.",
+  "owner": {
+    "name": "Hamid Ettefagh",
+    "url": "https://hamidettefagh.com"
+  },
+  "plugins": [
+    {
+      "name": "two-gates",
+      "source": "./",
+      "description": "The two gates for production AI agents: a design gate, a ship gate, and an incident-to-eval loop that turns failures into regression tests.",
+      "category": "development",
+      "tags": ["agents", "architecture", "evals", "production-readiness", "agentforce"]
+    }
+  ]
+}

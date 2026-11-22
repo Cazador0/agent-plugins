@@ -1,0 +1,1 @@
+{"TASK_NAME": "Expire idle sessions after 30 minutes", "REPO_PATH": "~/code/acme-web", "DONE_WHEN": "a session idle for 30 minutes is rejected and the suite passes", "OUT_PATH": "./agent-summary.md"}

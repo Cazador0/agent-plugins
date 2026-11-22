@@ -1,0 +1,50 @@
+{
+  "api_keys": {
+    "openai": null,
+    "gemini": null,
+    "openrouter": null
+  },
+  "providers": {
+    "openai": {
+      "enabled": true,
+      "use_openrouter": true,
+      "model": "gpt-5.5",
+      "endpoint": "https://api.openai.com/v1",
+      "openrouter_model": {
+        "none": "openai/gpt-5.5",
+        "web": "openai/gpt-5.5:online"
+      }
+    },
+    "gemini": {
+      "enabled": true,
+      "use_openrouter": true,
+      "model": "gemini-3.1-pro-preview",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+      "openrouter_model": {
+        "none": "google/gemini-3.1-pro-preview",
+        "web": "google/gemini-3.1-pro-preview:online"
+      }
+    },
+    "deepseek": {
+      "enabled": true,
+      "use_openrouter": true,
+      "model": "deepseek-v4-pro",
+      "openrouter_model": {
+        "none": "deepseek/deepseek-v4-pro",
+        "web": "deepseek/deepseek-v4-pro:online"
+      }
+    }
+  },
+  "settings": {
+    "default_search_mode": "web",
+    "max_tokens": 4000,
+    "max_tokens_gemini": 32768,
+    "temperature": 0.7,
+    "concurrent_requests": true
+  },
+  "endpoints": {
+    "openai": "https://api.openai.com/v1",
+    "gemini": "https://generativelanguage.googleapis.com/v1beta",
+    "openrouter": "https://openrouter.ai/api/v1"
+  }
+}

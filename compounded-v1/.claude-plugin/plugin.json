@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "compounded",
+  "description": "Turns your agent into a trainable employee. Learns rules from your corrections (with your approval), and skills earn autonomy through demonstrated reliability \u2014 proposed \u2192 verified \u2192 trusted \u2192 autonomous. No daemon. No cloud.",
+  "author": {
+    "name": "Ankit Kumar",
+    "url": "https://github.com/ankitkr3"
+  },
+  "homepage": "https://github.com/ankitkr3/compounded",
+  "repository": "https://github.com/ankitkr3/compounded",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "skills",
+    "self-improving",
+    "trust-gradient",
+    "earned-autonomy",
+    "verified-skills",
+    "local-first"
+  ]
+}

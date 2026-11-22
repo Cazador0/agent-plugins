@@ -1,0 +1,1 @@
+Start with delivery/jev_ollama_research.pdf. Page 12 covers Mac setup. The delivery folder also contains the runnable evaluation client, editable criteria and study evidence. inputs contains the original kits, evidence the inspected source snapshots, trials the fixture runs, work the research and verification materials, and skills the three project workflows.

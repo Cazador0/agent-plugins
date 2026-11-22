@@ -1,0 +1,93 @@
+{
+  "//": "The documented shape of .github/assets/manifest.json, the single source of truth for every generated README asset. The identity skill writes the real one from your repo's own facts; this file exists so the schema is readable without running anything. Edit the manifest, run `node .github/assets/generate.mjs` from the repo root, commit both. Keys starting with // are comments.",
+  "version": 1,
+
+  "//brand": "Who the repo is. `name` is the wordmark on the root banner, `tagline` its subtitle (rendered upper-case), `eyebrow` the small label on every folder banner, `homepage` the link target of every banner H1.",
+  "brand": {
+    "name": "ACME-DEMO",
+    "tagline": "One sentence that says what this repo is",
+    "eyebrow": "ACME · ACME-DEMO",
+    "homepage": "https://github.com/acme/acme-demo",
+
+    "//palette": "All 15 roles, each a hex colour, each named for its job in the artwork rather than for a colour. Start from payload/assets/palettes/{forest,violet,slate}.json, or derive one from the repo's own design tokens with harness/derive-palette.mjs.",
+    "palette": {
+      "groundDeep": "#0B0F14",
+      "groundMid": "#18212B",
+      "ground": "#111820",
+      "waveNear": "#060A0E",
+      "waveFar": "#04070A",
+      "text": "#E8EDF2",
+      "textMuted": "#9AA8B6",
+      "rim": "#8FA3B8",
+      "accent": "#38BDF8",
+      "accentAlt": "#FBBF24",
+      "accentSoft": "#94A3B8",
+      "pillAccentBg": "#0369A1",
+      "pillAccentFg": "#FFFFFF",
+      "pillAltBg": "#FEF3C7",
+      "pillAltFg": "#92400E"
+    }
+  },
+
+  "//paletteSource": "Where the palette came from, so the claim stays checkable. kind: \"preset\" (name it), \"custom\" (an operator chose the values), or \"derived\", and a derived palette records, per role, the file and token it was read from plus the value that token held. The lint re-reads those tokens on every run: when the app's design identity moves, the banners are reported as drifted instead of quietly misrepresenting the product.",
+  "paletteSource": {
+    "kind": "derived",
+    "roles": {
+      "accent": {
+        "file": "apps/web/styles/tokens.css",
+        "token": "--brand-primary",
+        "value": "#38BDF8",
+        "transform": "none"
+      },
+      "ground": {
+        "file": "apps/web/styles/tokens.css",
+        "token": "--surface-deep",
+        "value": "#111820",
+        "transform": "none"
+      }
+    }
+  },
+
+  "//pills": "The badge row on the root README. Every pill is a CLAIM about the repo, so every pill carries a `source` the lint re-verifies forever: { file, json: \"dotted.path\" } or { file, match: \"regex with one capture group\" }. The extracted truth must appear in `value` (case-insensitive), so display sugar like \"0.115+\" or \"v2\" still binds to the real number. A pill with no single source of truth declares `\"source\": false` with a `why`, and the lint prints that as a named skip on every run rather than passing it silently. scheme is \"accent\" or \"alt\". `href` is optional and is what the pill links to, written as it appears in the README rather than from the repo root: omit it and the pill renders as a bare image, because a claim with no real destination should not point at an invented one. A relative href has to resolve to a file that exists.",
+  "pills": [
+    {
+      "file": "version.svg",
+      "label": "VERSION",
+      "value": "1.4.0",
+      "scheme": "alt",
+      "href": "CHANGELOG.md",
+      "source": { "file": "package.json", "json": "version" }
+    },
+    {
+      "file": "node.svg",
+      "label": "NODE",
+      "value": "18+",
+      "scheme": "accent",
+      "href": "CONTRIBUTING.md",
+      "source": { "file": "package.json", "match": "\"node\"\\s*:\\s*\">=([0-9.]+)" }
+    },
+    {
+      "file": "tests.svg",
+      "label": "TESTS",
+      "value": "UNIT + E2E",
+      "scheme": "accent",
+      "source": false,
+      "why": "a prose summary of two suites, not a single value any one file states"
+    }
+  ],
+
+  "//banners": "One entry per folder README. `slug` names the SVG (banners/<slug>.svg), `dir` is the directory whose README carries it, `title` is the wordmark (a trailing slash reads as a path), `desc` the subtitle. Omit `dir` for a banner that is not a folder's H1. The lint holds each declared directory's README H1 to exactly the line the generator prints.",
+  "banners": [
+    { "slug": "src", "dir": "src", "title": "src/", "desc": "Application source · one module per surface" },
+    { "slug": "tests", "dir": "tests", "title": "tests/", "desc": "The standing suite · unit and end to end" }
+  ],
+
+  "//badges": "Live badges: claims that change without the repo changing, so they stay third-party and only their styling is governed. A locally rendered build status would be a claim that can never go red.",
+  "badges": [
+    {
+      "label": "ACCEPTANCE",
+      "endpoint": "github/actions/workflow/status/acme/acme-demo/test.yml?branch=main",
+      "href": "https://github.com/acme/acme-demo/actions/workflows/test.yml"
+    }
+  ]
+}

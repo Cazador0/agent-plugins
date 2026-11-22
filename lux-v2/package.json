@@ -1,0 +1,24 @@
+{
+  "name": "visual-edit-monorepo",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "test": "vitest run --exclude '**/.worktrees/**'",
+    "lint": "pnpm -r exec tsc --noEmit",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "pnpm lint"
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.4.1",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

@@ -1,0 +1,12 @@
+# PRFlow public distribution repository.
+#
+# This tree is a generated release projection. Development happens elsewhere and
+# reaches this repository only through the deterministic exporter, so this file
+# only needs to keep local noise out of a release branch.
+
+__pycache__/
+*.py[cod]
+.DS_Store
+*.swp
+node_modules/
+.venv/

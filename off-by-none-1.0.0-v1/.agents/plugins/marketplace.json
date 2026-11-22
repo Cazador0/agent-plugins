@@ -1,0 +1,20 @@
+{
+  "name": "off-by-none",
+  "interface": {
+    "displayName": "off-by-none"
+  },
+  "plugins": [
+    {
+      "name": "off-by-none",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

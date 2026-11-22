@@ -1,0 +1,12 @@
+{
+  "name": "axiomcore",
+  "description": "Dedicated project management agent for professional and personal use. Enforced structure (numbered folders, task IDs, wiki memory), disciplined plan-approve-execute workflow, agile or WBS-based project creation, modular: voice, brand, todos (optional Notion board), software dev planning. Run /axiom start in a new folder to begin.",
+  "version": "1.2.0",
+  "author": {
+    "name": "Alexander Dybov",
+    "email": "dybovalex@gmail.com"
+  },
+  "homepage": "https://github.com/protonium-labs/axiomcore-template",
+  "license": "MIT",
+  "keywords": ["project-management", "productivity", "routines", "pkm", "structure", "onboarding"]
+}

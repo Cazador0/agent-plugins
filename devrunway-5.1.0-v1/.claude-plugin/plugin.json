@@ -1,0 +1,24 @@
+{
+  "name": "devrunway",
+  "description": "Modular SDLC plugin for any tech stack. Pick your tools, get tailored coding standards, MCP wiring via /setup, sub-agent context management, 35+ safety/quality hooks, and the full SDLC workflow — brainstorm to production.",
+  "version": "5.1.0",
+  "license": "MIT",
+  "author": {
+    "name": "Mani Kumar KV",
+    "url": "https://github.com/manikumarkv"
+  },
+  "homepage": "https://devrunway.dev",
+  "repository": "https://github.com/manikumarkv/devrunway-claude-plugin",
+  "skills": [
+    "./skills",
+    "./layers/auth/cognito/cognito-auth",
+    "./layers/frontend/react/scaffold",
+    "./layers/cloud/aws/deploy",
+    "./layers/cloud/aws/validate",
+    "./layers/cloud/aws/logs",
+    "./layers/cloud/aws/feature-flag",
+    "./layers/cloud/aws/synthetic",
+    "./layers/cloud/aws/test-load",
+    "./layers/cloud/aws/test-smoke"
+  ]
+}

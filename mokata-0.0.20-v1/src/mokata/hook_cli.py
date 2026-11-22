@@ -1,0 +1,1007 @@
+"""`mokata-hook` — the console entry point for mokata's Claude Code hooks (Stage 53b).
+
+mokata's hooks used to be launched by a static plugin ``hooks.json`` that ran
+``sh launch.sh`` to resolve *a* ``python3`` / ``python`` / ``py`` at run time. That chain
+is fragile: Windows has no ``sh``, a GUI-launched macOS Claude Code runs with a minimal
+PATH, and any stale config that baked a bare ``python3`` never re-resolves — so test users
+hit ``python3: command not found`` on the PreToolUse hook.
+
+The bundled MCP server never had this problem: it's launched as the ``mokata-mcp`` **console
+entry point**, resolved exactly like any other installed script. This module gives the hooks
+the *same* mechanism: a single ``mokata-hook`` entry point with its subcommands —
+
+    mokata-hook session-start [--plugin-root <dir>]
+    mokata-hook secret-guard  [--text … --path … --send]
+    mokata-hook gate-guard    [--path … --cwd …]          (SI.1 — the run-state gates)
+    mokata-hook statusline    [--wrap <command>]
+
+No bare ``python3``, no ``sh``, no PATH guessing. If ``mokata-mcp`` resolves for a user (it
+must, for the MCP server to work), ``mokata-hook`` resolves identically.
+
+Two of these are PreToolUse hooks and BOTH may block with exit 2, for the two sanctioned reasons:
+``secret-guard`` is the SECURITY block (G4/I1 — never overridable), and ``gate-guard`` is the
+run-state GATE block (SI.1 — a methodology gate, overridable under P14's discipline). They are
+independent entries on the same event; neither knows about the other.
+
+This module is the **single source of truth** for the hook runtime. The standalone
+``hooks/session_start.py`` / ``hooks/secret_guard.py`` / ``hooks/gate_guard.py`` scripts are thin
+shims that import from here, so the legacy ``launch.sh`` fallback (and any direct invocation) still
+works.
+
+Copyright 2026 MoStack. Licensed under the Apache License, Version 2.0.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import threading
+from typing import Any, Callable, List, Optional
+
+# Stage 3d.1: with the mcp_admin ↔ harness_setup cycle broken (shared pieces extracted to
+# harness_paths), this import — previously lazy inside `_mcp_reachability_warning` — is top-level.
+from .mcp_admin import unreachable_registration
+
+# D5 — the degrade notice. TOP-LEVEL on purpose, even though both users are inside an `except`:
+# an import that lives in the handler for "the engine could not be imported" is an import that can
+# fail exactly when it is needed, turning a swallow into a traceback. `degrade` is stdlib-only at
+# module scope (its `team_health`/`dsn` imports are lazy), so it costs the SI.2 hot path nothing —
+# and if it cannot import, `hook_cli` itself never loaded and the hook was already dead.
+from .degrade import FAILURE_ENGINE, note_degraded
+
+# Security-block exit code (PreToolUse): a non-zero exit blocks the tool call.
+BLOCK_EXIT = 2
+
+# The two events mokata injects context on, and the names Claude Code keys the payload by. A
+# payload stamped with the wrong `hookEventName` is dropped silently, so these are named once.
+SESSION_START_EVENT = "SessionStart"
+USER_PROMPT_SUBMIT_EVENT = "UserPromptSubmit"
+
+# Keys inside tool_input that name the target path (for path-based detection, e.g. .env).
+_PATH_KEYS = ("file_path", "path", "notebook_path", "target_file")
+
+# How long a hook waits for stdin before giving up and using its default. Claude Code's real
+# invocation writes its JSON payload and closes stdin, so the read returns instantly at EOF —
+# this is pure headroom, not truncation. It only bites when stdin is an OPEN non-TTY pipe with
+# no writer, where a bare read() would block forever and hang the session.
+_STDIN_READ_TIMEOUT_SECS = 2.0
+
+# How long the UserPromptSubmit hook may spend on its OWN WORK — the H-1a recall pack — before it
+# gives up and injects nothing (OSS issue #43: "UserPromptSubmit hook timed out after 30s").
+#
+# WHY IT EXISTS. `_STDIN_READ_TIMEOUT_SECS` above bounds READING the payload; nothing bounded what
+# the hook then did with it. The hook is documented FAIL-OPEN, but that is fail-open on EXIT CODE,
+# not on TIME: it never blocks a tool call, and it still stalls the human for however long its
+# slowest phase takes. Claude Code kills a hook at 30 s, discards its output, and shows the user a
+# warning on an ordinary turn — so an unbounded body converts a slow disk, a cold cache or a
+# filtered network into a scary message about a hook the user never asked about.
+#
+# WHY 5 s. Measured, not guessed. End-to-end in a cold subprocess the whole hook is ~90-100 ms, of
+# which ~85 ms is interpreter start plus imports; the recall itself ran 0.5-1.1 ms at 0 / 50 / 500
+# memory items and `always_on_lines` peaked at 3.3 ms. 5 s is ~1000x the measured body cost and
+# ~50x the entire process, so it cannot trip a healthy turn on a far slower machine — and it is a
+# sixth of the harness's kill, so mokata's own degrade always fires FIRST and the user gets a
+# normal turn instead of a stall plus a warning. It is a runaway catch, not a performance target.
+#
+# WHAT IT CATCHES. `build_injection` opens the store on every prompt, and `MemoryStore.from_surface`
+# resolves the embedder; with `memory.embedder: auto|model2vec` that reaches `_load_model2vec`,
+# whose only bound is `MODEL_FETCH_TIMEOUT_S = 30.0` for the model fetch. A sub-budget equal to the
+# harness's WHOLE budget can never fire in time to help — this one can.
+#
+# THE DEGRADE IS SILENCE, never a partial pack: half a recall pack is context the model will trust,
+# cut wherever the clock stopped. A turn with no pack is a correct turn.
+_HOOK_WORK_BUDGET_SECS = 5.0
+
+
+def _read_stdin_bounded(timeout: float = _STDIN_READ_TIMEOUT_SECS) -> Optional[str]:
+    """Read all of stdin, but never block a session longer than ``timeout`` seconds.
+
+    A bare ``sys.stdin.read()`` blocks FOREVER when stdin is an OPEN non-TTY pipe with no
+    writer (a mis-wired launcher, a shell that leaves the write end open) — violating the
+    "hooks never block a session" contract. So we read on a daemon thread and give up after
+    ``timeout``, returning None (the caller falls back to its own default). Reuses the
+    ``mcp_admin.handshake`` bounded-reader pattern: cross-platform (no SIGALRM), Windows-safe.
+    Never raises. The normal path (payload + EOF) returns instantly, well inside ``timeout``."""
+    stream = sys.stdin
+    if stream is None:
+        return None
+    holder: dict = {}
+
+    def _reader() -> None:
+        try:
+            holder["raw"] = stream.read()
+        except Exception:            # torn-down/errored stream → treat as no input
+            holder["raw"] = None
+
+    thread = threading.Thread(target=_reader, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive():
+        return None                  # timed out: an open pipe with no writer — don't block
+    return holder.get("raw")
+
+
+def _bounded(work: "Callable[[], Any]", timeout: float) -> Any:
+    """Run `work` on a daemon thread and return its result, or None if it outlives `timeout`.
+    Never raises: an exception inside `work` also comes back as None, which every caller already
+    treats as "nothing to say" — so there is exactly ONE no-result answer and no caller has to
+    tell two flavours of nothing apart.
+
+    The SAME pattern `_read_stdin_bounded` uses, and for the same reason — cross-platform, no
+    SIGALRM, Windows-safe (the platform issue #43 was reported on). Deliberately RESULT-RETURNING
+    rather than side-effecting: the caller acts on a result only after the join, so a LATE worker
+    cannot emit, cannot record, and cannot be observed at all.
+
+    `is_alive()` IS the load-bearing line, not a formality. A worker can populate its result in
+    the instant between the join expiring and this check — a COMPLETE pack that arrived LATE, past
+    the budget. Reading the holder unconditionally would hand that back and emit it, which is
+    precisely what the budget exists to prevent, so a still-running worker is refused on the fact
+    that it is still running rather than on whether it happens to have left something behind.
+
+    The abandoned thread is left running as a daemon and dies with the process. Safe here because
+    the work is READ-ONLY (`build_injection` runs the ranked recall with `stamp=False`, precisely
+    so a per-prompt hook moves no durable state) — the worst a late worker can do is finish a
+    computation nobody reads."""
+    holder: dict = {}
+
+    def _run() -> None:
+        try:
+            holder["value"] = work()
+        except Exception:            # noqa: BLE001 — the caller's own fail-open floor applies
+            holder["value"] = None
+
+    thread = threading.Thread(target=_run, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive():
+        return None                  # over budget — refuse it for RUNNING, not for being empty
+    return holder.get("value")
+
+
+# ======================================================================================
+# secret-guard (PreToolUse, sync SECURITY hook — G4 + I1)
+# ======================================================================================
+
+def _iter_strings(obj):
+    """Yield every string value nested anywhere inside obj (dict/list/scalar)."""
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            yield from _iter_strings(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _iter_strings(v)
+
+
+def _find_path(obj):
+    """First path-like string found in a tool_input mapping (for path-based detection)."""
+    if isinstance(obj, dict):
+        for k in _PATH_KEYS:
+            v = obj.get(k)
+            if isinstance(v, str) and v:
+                return v
+        for v in obj.values():
+            found = _find_path(v)
+            if found:
+                return found
+    elif isinstance(obj, list):
+        for v in obj:
+            found = _find_path(v)
+            if found:
+                return found
+    return None
+
+
+def _from_envelope(raw):
+    """If raw stdin is a PreToolUse JSON envelope, return (content_to_scan, target_path)
+    drawn ONLY from tool_input. Return None if it isn't such an envelope (so the caller
+    falls back to raw-text scanning). The envelope metadata is never scanned."""
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(data, dict) or "tool_input" not in data:
+        return None
+    tool_input = data.get("tool_input")
+    if not isinstance(tool_input, (dict, list)):
+        return None
+    content = "\n".join(_iter_strings(tool_input))   # command / content / edit strings only
+    path = _find_path(tool_input)
+    return content, path
+
+
+def secret_guard_main(argv: Optional[List[str]] = None) -> int:
+    """Scan the tool's CONTENT (and its target path) for secrets; BLOCK (exit 2) if any
+    are found. Sync hooks block only for security; this is the canonical example.
+
+    Input resolution (priority): ``--text`` (+ optional ``--path``); else stdin as a
+    PreToolUse JSON envelope (scan only ``tool_input``); else stdin as raw text."""
+    parser = argparse.ArgumentParser(description="mokata secret guard (sync security hook)")
+    parser.add_argument("--text", default=None, help="content to scan")
+    parser.add_argument("--path", default=None, help="target path being written/sent")
+    parser.add_argument("--send", action="store_true", help="content is leaving the machine")
+    args = parser.parse_args(argv)
+
+    # Imported lazily so a half-installed environment degrades to a clean no-op (exit 0)
+    # rather than crashing a hook — a missing engine must never block a session/tool call.
+    #
+    # D5 — but NEVER a SILENT no-op. This is a SECURITY control: if `govern` cannot be imported,
+    # every Write/Edit/Bash from here on proceeds UNSCANNED FOR SECRETS, forever, and the user has
+    # no way to know. A disabled scanner that says nothing is worse than no scanner at all, because
+    # the user believes they are protected. Exit 0 stays (a hook must never wedge the session); the
+    # silence does not. Narrowed to ImportError — the class a half-installed engine actually raises
+    # (the same catch `session_start_main` already uses for this lazy-import pattern) — so a real
+    # BUG in `govern` surfaces as a crash instead of hiding inside the security no-op.
+    #
+    # A hook is a short-lived process handling ONE tool call, so once-per-process == one warning per
+    # unscanned write. That is not spam: it is the correct loudness for a security control that is
+    # not running.
+    try:
+        from .govern import scan
+    except ImportError as exc:
+        note_degraded("secret-guard", FAILURE_ENGINE,
+                      fallback="writes are NOT being scanned for secrets",
+                      fix="Reinstall mokata (`pip install -U mokata`)", detail=str(exc))
+        return 0
+
+    if args.text is not None:
+        text, path = args.text, args.path
+    else:
+        raw = sys.stdin.read()
+        envelope = _from_envelope(raw)
+        if envelope is not None:
+            text, path = envelope
+            path = path or args.path        # explicit --path still honored if given
+        else:
+            text, path = raw, args.path     # raw-text fallback (non-envelope callers)
+
+    # SECRET-IGNORE — the repo's RECORDED false positives (entropy layer only). Resolved from the
+    # target path, then the envelope cwd, then this process's cwd: a hook is launched by the
+    # harness, so its own cwd is the least reliable of the three. Every failure mode lands on
+    # `store=None`, which suppresses NOTHING — fail-closed, exactly as before the feature existed.
+    from .gate_hook import find_mokata_root
+    from .govern.secret_ignore import load_for_scan, render_block
+    store = None
+    ignore_notice = ""
+    root = find_mokata_root(os.path.dirname(os.path.abspath(path)) if path else os.getcwd())
+    if root is not None:
+        store, ignore_notice = load_for_scan(root)
+
+    findings = scan(text=text or "", path=path, for_send=args.send, ignores=store)
+    if ignore_notice:
+        # A suppression list that cannot be trusted is not a quiet condition: the user believes
+        # their recorded false positives are honoured, and they are not.
+        sys.stderr.write(ignore_notice + "\n")
+    if findings:
+        # ONE shared builder for the wording (R3/R4) — the MCP WriteGate renders the SAME text.
+        sys.stderr.write(render_block(findings, path=path, root=root) + "\n")
+        return BLOCK_EXIT
+    return 0
+
+
+# ======================================================================================
+# gate-guard (PreToolUse, sync RUN-STATE GATE hook — SI.1 / A1)
+# ======================================================================================
+# The lock on the door doc 74 named: mokata's gates all fired INSIDE its MCP write tools, so the
+# model could bypass every one of them by using its NATIVE Write/Edit. This hook runs on those
+# native tools and blocks (exit 2) a write that violates a run-state gate — enforcement stops being
+# advice the model may ignore and becomes an exit code it cannot.
+#
+# It is the I/O only; `gate_hook.check_write` is the decision (and is unit-tested without a
+# subprocess). Sync + exit-2 is sanctioned here: this IS the gate class G4 reserves the hard block
+# for. The overriding contract is FAIL-OPEN — a hook that wedges the editor would be uninstalled,
+# and an uninstalled gate enforces nothing — so EVERY uncertainty (no mokata repo, no run,
+# ambiguous window, unreadable state, a bug in our own code) exits 0.
+
+
+def gate_guard_main(argv: Optional[List[str]] = None) -> int:
+    """Block a native file-mutation tool call that violates a persisted run-state gate — and, ahead
+    of that, ANY write to installed or out-of-workspace code (SELF-PROTECT, 0.0.16 stage 3).
+
+    Reads the PreToolUse envelope on stdin (`tool_input` for the target path, `cwd` for the repo,
+    `session_id` for the once-per-window notice). Exit 2 + a one-line actionable reason on a
+    violation; exit 0 otherwise. Never raises: the outermost `except` is the fail-open floor.
+
+    TWO independent decisions live here, in this order and for a reason:
+      1. SELF-PROTECT — keys on the TARGET PATH alone (`selfprotect.check_target`), so it runs
+         BEFORE `find_mokata_root` and before every run-state gate. Those gates are positively
+         triggered and this hook exits 0 on a non-mokata cwd, which is precisely why a
+         `site-packages` edit was never examined: it is never inside a mokata repo, and never
+         inside a run. Security class, never overridable.
+      2. the SI.1 run-state gates — unchanged, in their existing order, on their existing signals."""
+    parser = argparse.ArgumentParser(description="mokata run-state gate (sync gate hook)")
+    parser.add_argument("--path", default=None, help="target path (bypasses stdin; for testing)")
+    parser.add_argument("--cwd", default=None, help="repo dir (bypasses stdin; for testing)")
+    parser.add_argument("--command", default=None,
+                        help="Bash command (bypasses stdin; for testing the self-protect lane)")
+    args, _unknown = parser.parse_known_args(argv)
+
+    try:
+        # Imported lazily (like secret-guard's engine import) so a half-installed environment
+        # degrades to a clean no-op instead of crashing a hook. The module's own import surface is
+        # SI.2-cheap: stdlib + state + tdd_state — no engine, no govern, no config.
+        from .gate_hook import (bash_command, check_write, find_mokata_root, notice_once,
+                                target_content, target_path)
+        from .selfprotect import (bash_write_targets, check_target, render_refusal,
+                                  workspace_root_for)
+
+        cwd, session_id, path = args.cwd or os.getcwd(), "", args.path
+        command = args.command
+        content = ""
+        if args.path is None and args.command is None:
+            raw = _read_stdin_bounded(_STDIN_READ_TIMEOUT_SECS)
+            payload = {}
+            if raw and raw.strip():
+                try:
+                    loaded = json.loads(raw)
+                    payload = loaded if isinstance(loaded, dict) else {}
+                except (ValueError, TypeError):
+                    payload = {}                  # unparseable envelope -> nothing to gate on
+            cwd = args.cwd or payload.get("cwd") or os.getcwd()
+            sid = payload.get("session_id")
+            session_id = sid if isinstance(sid, str) else ""
+            tool_input = payload.get("tool_input")
+            path = target_path(tool_input)
+            # SI-DEV — the envelope carries the TEXT about to be written, and this hook used to
+            # throw it away. It is what lets the scope gate see a deferred feature being added to an
+            # otherwise-authorized file (the incident's actual shape). Matched against literal
+            # markers only; never interpreted, never sent anywhere.
+            content = target_content(tool_input)
+            command = bash_command(tool_input)
+
+        # ---- 1 · SELF-PROTECT. Target path only, BEFORE find_mokata_root and every run-state
+        # gate. `_SOURCE_EXTS` is deliberately NOT consulted: that filter is what keeps a README
+        # edit from tripping a methodology gate, and inheriting it here would leave
+        # `settings.json` / `hooks.json` / `manifest.json` — the files that switch mokata's own
+        # enforcement OFF — outside the block entirely.
+        protect_root = workspace_root_for(cwd)
+        for target in ([path] if path else []) + bash_write_targets(command or ""):
+            # `base_dir=cwd`: a RELATIVE target is relative to the cwd the TOOL acts in (the
+            # envelope's), never to this hook process's own cwd — see `resolve_target`.
+            verdict = check_target(target, workspace_root=protect_root, base_dir=cwd)
+            if verdict.blocked:
+                sys.stderr.write(render_refusal(verdict) + "\n")
+                return BLOCK_EXIT
+
+        if not path:
+            return 0                              # no file target (or no envelope) -> nothing to do
+
+        # ---- 2 · the SI.1 run-state gates. Untouched, including this fail-open floor.
+        root = find_mokata_root(cwd)
+        if root is None:
+            return 0                              # not a mokata project -> zero cost, instant allow
+
+        outcome = check_write(root, path, content=content)
+
+        if outcome.notice:
+            once = notice_once(root, session_id, outcome.notice)
+            if once:
+                sys.stderr.write(once + "\n")
+
+        if outcome.allowed:
+            return 0
+        sys.stderr.write(f"BLOCKED [{outcome.gate}] {outcome.reason}\n")
+        return BLOCK_EXIT
+    except Exception as exc:
+        # FAIL OPEN. A gate that breaks the harness is worse than a gate that misses one write:
+        # the user can always re-run the tool, but they cannot edit through a crashed hook. The
+        # `return 0` and the BROAD catch are both correct and both stay: this IS the fail-open
+        # floor, and a floor that only catches the failures we predicted is not a floor.
+        #
+        # D5 — what was wrong was the SILENCE. Every EXPECTED case (no file target, not a mokata
+        # repo, an unparseable envelope) already returned 0 explicitly ABOVE, so reaching here means
+        # something genuinely unexpected: a bug in `check_write`, a corrupt state file, an
+        # ImportError from a half-installed engine. A gate that is persistently failing open
+        # enforces NOTHING while the statusline badge and the docs tell the user governance is on —
+        # a lie in the proof (P16). It still allows the write; it just says so.
+        #
+        # SUPPRESSION: `note_degraded` (once per PROCESS), deliberately NOT `gate_hook.notice_once`
+        # (once per SESSION), even though the latter's cross-process marker is the tighter squelch:
+        #   * its marker is keyed on the session_id ALONE (`.gate_notice__<sid>`), not on the
+        #     message — so a gate notice already emitted this session would SILENCE this degrade,
+        #     and emitting this degrade would silence a later legitimate gate notice. Re-introducing
+        #     the D5 bug to save a repeated line is a bad trade;
+        #   * it needs `root` and a non-empty `session_id`, and neither is guaranteed HERE — an
+        #     ImportError of `gate_hook` leaves both `notice_once` and `root` unbound, and `--path`
+        #     mode never parses an envelope, so `session_id` is "".
+        # A hook is a one-tool-call process, so once-per-process == one line per write that went
+        # ungated. For a gate enforcing nothing, that is the right loudness.
+        note_degraded("gate-guard", FAILURE_ENGINE,
+                      fallback="the run-state gate is FAILING OPEN and enforcing nothing",
+                      fix="Run `mokata doctor`", detail=str(exc))
+        return 0
+
+
+# ======================================================================================
+# dirty-track (PostToolUse, ASYNC OBSERVABILITY hook — GR.S4)
+# ======================================================================================
+
+def dirty_track_main(argv: Optional[List[str]] = None) -> int:
+    """Append the just-written path to the session graph dirty-set (GR.S4).
+
+    This is the ASYNC OBSERVABILITY lane (doc 85): the sync PreToolUse hooks are SECURITY ONLY
+    and are the only hooks that block (exit 2); this one NEVER blocks and NEVER fails an action —
+    it always exits 0, and every failure is swallowed. It records which files changed so the
+    read-time freshness contract can reconcile the code graph BEFORE the next query answers,
+    with no watcher and no daemon.
+
+    Input: the PostToolUse JSON envelope on stdin (`tool_input` + `cwd` + `session_id`), or the
+    `--path`/`--cwd`/`--session-id` argv escape (for tests / manual wiring)."""
+    try:
+        parser = argparse.ArgumentParser(description="mokata graph dirty-track (async observability hook)")
+        parser.add_argument("--path", default=None)
+        parser.add_argument("--cwd", default=None)
+        parser.add_argument("--session-id", default=None)
+        args, _unknown = parser.parse_known_args(argv)
+
+        payload: dict = {}
+        if args.path is None:
+            raw = _read_stdin_bounded(_STDIN_READ_TIMEOUT_SECS)
+            if raw and raw.strip():
+                try:
+                    loaded = json.loads(raw)
+                    payload = loaded if isinstance(loaded, dict) else {}
+                except (ValueError, TypeError):
+                    payload = {}
+
+        cwd = args.cwd or payload.get("cwd") or os.getcwd()
+        sid = args.session_id or payload.get("session_id")
+        session_id = sid if isinstance(sid, str) and sid.strip() else None
+
+        paths: List[str] = []
+        if args.path:
+            paths = [args.path]
+        else:
+            tool_input = payload.get("tool_input")
+            from .gate_hook import target_path
+            p = target_path(tool_input)
+            if p:
+                paths = [p]
+
+        if not paths:
+            return 0                       # nothing to record — still a clean success
+
+        from .config import find_project_root
+        from .knowledge.freshness import mark_dirty
+        from .repo_paths import name_of
+        root = find_project_root(cwd)
+        # The dirty set is a serialized list of NAMES: `freshness`'s cold walk fills the same
+        # channel with `name_of(...)` and the two are matched against each other and against the
+        # knowledge index's keys. This loop built them with a bare `relpath` until the invariant
+        # landed, so on Windows the hook wrote `src\a.py` into a set the walker wrote `src/a.py`
+        # into — the same half-moved pair as the eleven, in a lane too quiet to fail loudly.
+        rels = []
+        for p in paths:
+            ab = p if os.path.isabs(p) else os.path.join(cwd, p)
+            try:
+                rels.append(name_of(ab, root))
+            except (ValueError, OSError):
+                # DROPPED, not passed through raw. A path that cannot be expressed relative to
+                # the root (a different drive on Windows) has no NAME, and the old fallback put
+                # the caller's own string — an absolute native path — into a set of names, where
+                # it could never match anything and would be re-serialized as one. Nothing is
+                # lost that could have been used; the async lane stays silent either way.
+                continue
+        mark_dirty(root, rels, session_id=session_id)
+        return 0
+    except Exception:  # noqa: BLE001 — the async lane NEVER fails a tool call
+        return 0
+
+
+# ======================================================================================
+# session-start (SessionStart, async/observability hook — A4 bootstrap + Stage 23 offer)
+# ======================================================================================
+
+def _read_cwd_from_stdin() -> str:
+    """Claude Code passes a JSON payload on stdin; honour its cwd if present."""
+    if sys.stdin is None or sys.stdin.isatty():
+        return os.getcwd()
+    raw = _read_stdin_bounded(_STDIN_READ_TIMEOUT_SECS)
+    if not raw or not raw.strip():
+        return os.getcwd()
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return os.getcwd()
+    return payload.get("cwd") or os.getcwd()
+
+
+def _payload_from_stdin() -> dict:
+    """The SessionStart JSON payload as a dict, or `{}` (TTY / EOF / unparseable / not a mapping).
+    Reads stdin exactly ONCE — SessionStart needs `cwd` AND (B-BADGE) `session_id` + `source`, and
+    stdin can only be consumed once. Same bounded, never-blocks guards as `_read_cwd_from_stdin`."""
+    if sys.stdin is None or sys.stdin.isatty():
+        return {}
+    raw = _read_stdin_bounded(_STDIN_READ_TIMEOUT_SECS)
+    if not raw or not raw.strip():
+        return {}
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _emit(context: str, event: str = SESSION_START_EVENT) -> None:
+    """Emit ONE `additionalContext` payload for `event`.
+
+    The event name was hard-coded to `SessionStart` while there was exactly one context-injecting
+    hook. H-1a adds the second (`UserPromptSubmit`), and Claude Code keys the payload on
+    `hookEventName` — an emit stamped with the wrong event is silently ignored, so the parameter is
+    load-bearing, not cosmetic. It stays a DEFAULT rather than a required argument so every
+    existing SessionStart call site is byte-identical.
+
+    ONE channel, deliberately (doc 84's "no second competing channel"): both injection surfaces go
+    through this function, so the budget accounting has a single place to live."""
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": event,
+            "additionalContext": context,
+        }
+    }))
+
+
+def _record_plugin_root(plugin_root: Optional[str]) -> None:
+    """Cache the plugin root so the /mokata:init command can find the bundled engine.
+
+    Unlike the old in-tree hook, this module lives inside the installed package, so its
+    ``__file__`` is NOT the plugin root — the root is passed explicitly (the plugin
+    ``hooks.json`` forwards ``${CLAUDE_PLUGIN_ROOT}``; ``mokata setup`` forwards the clone
+    root) or read from the ``CLAUDE_PLUGIN_ROOT`` env. Never raises."""
+    try:
+        from .plugin_cache import record_plugin_root
+        root = plugin_root or os.environ.get("CLAUDE_PLUGIN_ROOT")
+        if root:
+            record_plugin_root(root)
+    except Exception:
+        # D5 — broad + silent ON PURPOSE: this is a best-effort CACHE of a hint. Nothing degrades
+        # when it fails (`/mokata:init` re-derives the root), so there is no fallback to announce
+        # and a notice here would be noise on a SessionStart that is working perfectly.
+        pass
+
+
+def _mcp_reachability_warning(root: str) -> Optional[str]:
+    """One-line SessionStart warning when mokata's MCP server is registered but its command
+    can't be resolved. Fast local lookup (no subprocess); None (silent) on reachable/absent
+    or any error — never blocks or breaks the session."""
+    try:
+        reg = unreachable_registration(root=root)
+        if reg is None:
+            return None
+        return (f"⚠ mokata-mcp: registered but its command isn't reachable ({reg.command}) — "
+                "run `mokata mcp install` to repair, then restart Claude Code.")
+    except Exception:
+        return None
+
+
+def session_start_main(argv: Optional[List[str]] = None) -> int:
+    """Inject mokata's sub-2k-token bootstrap (A4). Async/observability hook: only adds
+    context and ALWAYS exits 0 — a broken config degrades to a one-line note, never blocks
+    the session."""
+    parser = argparse.ArgumentParser(description="mokata SessionStart briefing hook")
+    parser.add_argument("--plugin-root", default=None,
+                        help="the plugin/clone root holding the bundled engine")
+    args, _unknown = parser.parse_known_args(argv)
+
+    # B-BADGE — one stdin read yields cwd AND the session identity (`session_id` + `source`) the
+    # badge binding needs; stdin can only be consumed once.
+    payload = _payload_from_stdin()
+    cwd = payload.get("cwd") or os.getcwd()
+    _sid = payload.get("session_id")
+    session_id = _sid if isinstance(_sid, str) and _sid.strip() else None
+    _src = payload.get("source")
+    source = _src if isinstance(_src, str) and _src.strip() else None
+    try:
+        from .bootstrap import build_bootstrap, build_setup_offer
+        from .config import ConfigError, Surface, find_project_root
+    except ImportError:
+        # mokata engine not available — say nothing, break nothing.
+        return 0
+
+    _record_plugin_root(args.plugin_root)
+
+    # Key off the REAL project root so an already-initialized repo is recognized from a
+    # subdirectory and never re-offered init (Stage 23 — the "asks every time" bug).
+    root = find_project_root(cwd)
+
+    if not Surface.is_initialized(root):
+        # WT-ROOT — the silent no-op goes, and THIS is where it did the most damage. A linked
+        # worktree of a repo that has a `.mokata/` but no readable manifest lands here, and the
+        # setup offer below is the single worst thing to say to it: `mokata init` run inside a
+        # worktree is precisely what forks the memory store and the audit ledger. A broken mokata
+        # repo must not be greeted in the voice of a directory that was never one.
+        #
+        # SessionStart is also the one surface where "say it once" is honestly once — the gate hook
+        # is a fresh process per tool call and would repeat this forever, so it stays silent.
+        from .repo_identity import resolve_mokata_root
+        resolution = resolve_mokata_root(cwd)
+        if resolution.unresolved_worktree:
+            _emit("mokata: this is a linked git WORKTREE of a repo whose `.mokata/` has no readable "
+                  "manifest.json — a BROKEN mokata repo, not an uninitialized one. Fix it in the "
+                  "main checkout. Do NOT run `mokata init` here: it would fork this repo's memory "
+                  "store and audit ledger into a second, empty copy.")
+            return 0
+        # Proactive, one-time offer. Disappears for good once .mokata/ exists.
+        _emit(build_setup_offer().text)
+        return 0
+
+    try:
+        surface = Surface.load(root)
+    except ConfigError:
+        _emit(build_setup_offer().text)
+        return 0
+    except Exception as exc:  # never let a config problem break a session
+        _emit(f"mokata: bootstrap skipped ({exc}).")
+        return 0
+
+    briefing = build_bootstrap(surface)
+    context = briefing.text
+    # R11 — log the briefing's tokenizer-free chars/4 estimate so its safety margin is MEASURED.
+    # Claude Code reports no real token count at inject time, so we log the ESTIMATE alone and
+    # wire the comparison point for when an actual arrives (never fabricate one). Fully guarded:
+    # observability that never blocks, slows, or raises in the SessionStart path.
+    try:
+        from .govern import log_bootstrap_calibration
+        log_bootstrap_calibration(surface, briefing.token_estimate)
+    except Exception:
+        pass
+    # Stage 3b.3 — minimal MCP reachability warning. If mokata's MCP server is registered but
+    # its command can't be resolved (a broken auto-start), append ONE warning line + the fix.
+    # A fast LOCAL lookup only (no handshake subprocess): SessionStart is async/observability
+    # and must never block or slow the session. Degrade-clean: any doubt → say nothing.
+    warning = _mcp_reachability_warning(root)
+    if warning:
+        context = context + "\n\n" + warning
+    _emit(context)
+
+    # Stage 60 — advance the "since last session" baseline at the session boundary. The briefing
+    # above already DERIVED its diff against the OLD snapshot (read-only); now capture the new
+    # baseline so the next session compares against this one. Guarded: a transient write to
+    # gitignored temp_local/, read-only on the governed state, never raises, never blocks.
+    try:
+        from .visibility import capture_session_snapshot
+        capture_session_snapshot(surface)
+    except Exception:
+        pass
+
+    # B-BADGE — bind THIS Claude Code session to its single live run so the statusline badge is
+    # session-aware (a cleared session never wears a dead run's strip; a resumed one re-attaches).
+    # SessionStart is the writer because the MCP process that REGISTERS the run cannot learn Claude
+    # Code's `session_id` (harness gap #25642) — see `run_resolver.maybe_bind_on_session_start`, which
+    # binds only on source=startup/resume with exactly one live run (never on `clear`). Run-state
+    # class, ungated, degrade-clean: on any failure the badge falls open to live-narrowing.
+    try:
+        from .run_resolver import maybe_bind_on_session_start
+        maybe_bind_on_session_start(root, session_id, source)
+    except Exception:
+        pass
+    return 0
+
+
+# ======================================================================================
+# user-prompt-submit (UserPromptSubmit, async CONTEXT-INJECTION hook — H-1a)
+# ======================================================================================
+# H-1a: memory stops being a once-per-session briefing and becomes per-turn inbuilt RAG. This
+# hook fires on every prompt the human submits, and returns a small `additionalContext` pack of
+# the rules + the recalled items relevant to THIS turn.
+#
+# Its class is the SessionStart class, not the PreToolUse one, and every line of it follows from
+# that. It is ASYNC/OBSERVABILITY: it only ADDS context, so it must ALWAYS exit 0.
+#
+#   * FAIL-OPEN, absolutely. Exit 2 on a UserPromptSubmit hook does not block a tool call — it
+#     EATS THE HUMAN'S TURN. There is no failure here worth that, so every arm (stdin parse,
+#     Surface load, store construction, recall, budget cap) returns 0 with an empty stdout and an
+#     unchanged prompt. `BLOCK_EXIT` is unreachable from this subcommand by construction and is
+#     pinned as such.
+#   * NON-COUNTING + SCOPED reads only (H-1a C1). It calls `jit_recall` + `always_on_lines`,
+#     never `recall_relevant` — which STAMPS the hits it returns (`record_usage`) and would make
+#     a per-turn injection a durable write on every turn. `recall_relevant(stamp=False)` is the
+#     deliberate future route to the wider tiered retrieval (semantic + graph + edge expansion);
+#     v1 is the lexical floor alone, so the injection stays zero-dependency and deterministic.
+#   * ANCHOR-FREE (items only). Wiring code anchors into the injection is H-6's job; inheriting
+#     that coupling here would create it by accident rather than by decision.
+
+
+def user_prompt_submit_main(argv: Optional[List[str]] = None) -> int:
+    """Inject the per-turn recall pack (H-1a). ALWAYS exits 0; prints nothing when there is
+    nothing to say (an uninitialized repo, an empty prompt, no relevant memory).
+
+    NOTHING is the normal quiet outcome: an empty prompt, a repo mokata isn't set up in, or a
+    turn with no relevant memory all emit NO `hookSpecificOutput` at all — not an empty
+    `additionalContext`, which is still a channel and still says "mokata spoke and had nothing"."""
+    parser = argparse.ArgumentParser(description="mokata per-turn recall injection hook")
+    parser.add_argument("--prompt", default=None,
+                        help="the submitted prompt (bypasses stdin; for testing)")
+    parser.add_argument("--cwd", default=None, help="repo dir (bypasses stdin; for testing)")
+    args, _unknown = parser.parse_known_args(argv)
+
+    try:
+        prompt, cwd, session_id = _prompt_envelope(args)
+        if not prompt:
+            return 0                       # nothing to key a recall on — say nothing
+
+        # Imported lazily (secret-guard's precedent) so a half-installed environment degrades to
+        # a clean no-op. `config` alone here — deliberately NOT the memory stack, which is the
+        # expensive import and must not be paid by the overwhelmingly common case of a repo
+        # mokata is not set up in. `build_injection` is what pulls it, and only past the
+        # `is_initialized` gate below.
+        from .config import Surface, find_project_root
+
+        root = find_project_root(cwd)
+        if not Surface.is_initialized(root):
+            return 0                       # not a mokata project — zero cost, total silence
+        surface = Surface.load(root)
+
+        # THE WALL-CLOCK BUDGET (OSS issue #43). Everything expensive lives past this point —
+        # opening the store, resolving the embedder, the ranked recall — and until now none of it
+        # was bounded by anything. It runs on a bounded worker; if the worker outlives the budget
+        # the hook injects NOTHING and returns, rather than handing back a pack the harness has
+        # already given up waiting for.
+        #
+        # The emit and the ledger write stay HERE, on the main thread, past the join. That is the
+        # load-bearing half: a worker that finishes late must not be able to emit into a turn that
+        # has moved on, and must not be able to mark items "already injected" that the model never
+        # saw (see `record_injected` below — the S4 ledger suppresses an item for the rest of the
+        # session, so recording a dropped pack loses that memory in the name of not repeating it).
+        from .injection_ledger import record_injected
+        pack = _bounded(lambda: _build_injection_for(surface, prompt, root, session_id),
+                        _HOOK_WORK_BUDGET_SECS)
+        if pack is None:
+            return 0                       # over budget / unreadable — silence, never a partial
+        if not pack.text:
+            return 0                       # nothing relevant this turn — emit NO channel at all
+        _emit(pack.text, event=USER_PROMPT_SUBMIT_EVENT)
+        # AFTER the emit, and only the ids that actually SURVIVED the budget (`pack.item_ids` is
+        # what was rendered, not what was retrieved). Recording a dropped item would suppress it
+        # for the rest of the session without the model ever having seen it — losing memory in
+        # the name of not repeating it.
+        record_injected(root, pack.item_ids, session_id=session_id)
+        return 0
+    except Exception:  # noqa: BLE001
+        # THE FAIL-OPEN FLOOR, and it is deliberately broad. On this event an exit 2 eats the
+        # human's turn and even a traceback on stderr is noise in their transcript, so the floor
+        # swallows and returns 0. Unlike gate-guard's floor there is no `note_degraded` here: a
+        # gate failing open enforces nothing and MUST say so (P16), whereas an injection failing
+        # open costs the turn some context it never promised — announcing it every turn would be
+        # the louder harm.
+        return 0
+
+
+def _build_injection_for(surface, prompt: str, root: str, session_id: str):
+    """The hook's WORK, in one callable so it can be bounded as a unit.
+
+    Extracted for `_bounded` rather than inlined: the budget is on the hook's work, not on one
+    call inside it, and the two expensive phases (`already_injected`'s read and `build_injection`'s
+    store-open + recall) belong on the same side of the clock. Imported lazily here for the same
+    reason the caller imports `config` lazily — a repo mokata is not set up in must never pay for
+    the memory stack.
+
+    READ-ONLY by construction (`build_injection` runs the ranked recall with `stamp=False`), which
+    is what makes it safe to abandon on a timeout."""
+    from .bootstrap import build_injection
+    from .injection_ledger import already_injected
+    # S4 — what this session has already been handed. Excluded from the ranking, so the budget
+    # goes to what is NEW rather than re-handing the model turn 3's answer on turn 20.
+    return build_injection(surface, prompt,
+                           exclude_ids=already_injected(root, session_id=session_id))
+
+
+def _prompt_envelope(args) -> "tuple":
+    """(prompt, cwd, session_id) from the UserPromptSubmit envelope on stdin, or from the
+    `--prompt`/`--cwd` argv escape. Never raises; every unreadable field degrades to empty."""
+    if args.prompt is not None:
+        return args.prompt, args.cwd or os.getcwd(), ""
+    raw = _read_stdin_bounded(_STDIN_READ_TIMEOUT_SECS)
+    payload = {}
+    if raw and raw.strip():
+        try:
+            loaded = json.loads(raw)
+            payload = loaded if isinstance(loaded, dict) else {}
+        except (ValueError, TypeError):
+            payload = {}
+    prompt = payload.get("prompt")
+    sid = payload.get("session_id")
+    return (prompt if isinstance(prompt, str) else "",
+            args.cwd or payload.get("cwd") or os.getcwd(),
+            sid if isinstance(sid, str) else "")
+
+
+# ======================================================================================
+# statusline (Claude Code statusLine command — Stage 54b)
+# ======================================================================================
+# Claude Code's statusLine is a command that receives the session JSON on stdin and prints
+# ONE line to stdout (re-run, debounced, as state changes). This subcommand reads that
+# payload, builds mokata's pipeline-stage mode-badge from the run-state, and prints it.
+# It is READ-ONLY, ALWAYS exits 0, never blocks, and prints NOTHING when the badge is
+# disabled (settings.ux.statusline=false) or mokata isn't initialized here — so it's pure,
+# safe surfacing that can never get in the way of a session.
+
+# How long we let a wrapped (pre-existing user) statusline command run before giving up —
+# a statusline must never block the harness, so composition degrades to mokata's part alone.
+_WRAP_TIMEOUT_SECS = 5
+
+
+def _read_statusline_stdin() -> str:
+    """The raw statusLine JSON on stdin; "" when there's nothing/at a TTY (never blocks)."""
+    if sys.stdin is None:
+        return ""
+    try:
+        if sys.stdin.isatty():
+            return ""
+    except (ValueError, OSError):
+        # D5 — the two classes `isatty()` actually raises: ValueError on a CLOSED stream ("I/O
+        # operation on closed file") and OSError on a broken/errored one. Either way there is no
+        # TTY to detect, so fall through to the bounded read. Nothing else is swallowed.
+        pass
+    raw = _read_stdin_bounded(_STDIN_READ_TIMEOUT_SECS)
+    return raw if raw is not None else ""
+
+
+def _cwd_and_session_name(raw: str):
+    """(cwd, session_name, session_id) from the statusLine payload. Honour `workspace.current_dir`
+    (then top-level `cwd`), the optional `session_name` Claude Code passes (the Stage-55 badge
+    slot), and the top-level `session_id` (B-BADGE — the session-aware badge resolution key).
+    Degrade to the process cwd / no name / no id on any parse problem — a payload with no
+    `session_id` (older/non-Claude caller) yields None, which keeps today's badge byte-identical."""
+    cwd, name, session_id = os.getcwd(), None, None
+    try:
+        payload = json.loads(raw)
+    except (ValueError, TypeError):
+        return cwd, name, session_id
+    if isinstance(payload, dict):
+        ws = payload.get("workspace")
+        if isinstance(ws, dict) and ws.get("current_dir"):
+            cwd = ws["current_dir"]
+        elif payload.get("cwd"):
+            cwd = payload["cwd"]
+        sn = payload.get("session_name")
+        if isinstance(sn, str) and sn.strip():
+            name = sn
+        sid = payload.get("session_id")
+        if isinstance(sid, str) and sid.strip():
+            session_id = sid
+    return cwd, name, session_id
+
+
+def _mokata_segment(cwd: str, session_name: Optional[str],
+                    session_id: Optional[str] = None) -> str:
+    """mokata's badge for `cwd` — "" when mokata isn't initialized here, the badge is
+    disabled, or the engine is unavailable. Never raises."""
+    try:
+        from .config import Surface, find_project_root
+        from .progress import statusline_badge, statusline_enabled
+    except Exception:
+        return ""
+    try:
+        root = find_project_root(cwd)
+        if not Surface.is_initialized(root):
+            return ""
+        surface = Surface.load(root)
+        if not statusline_enabled(surface):
+            return ""
+        # TM.S1 — the statusline segment prefixes the run mode (local|team) so a session is
+        # never ambiguous about which mode it's in, then the pipeline-stage badge. B-BADGE — the
+        # payload's `session_id` scopes the stage strip to THIS session (see `run_resolver`).
+        #
+        # MCP-R.D2's wait segment (UX-NOTIFY) used to be appended HERE, one call below. Lane F
+        # moved the composition into `statusline_badge` and put the wait FIRST — see that
+        # function for why order is the deliverable and why composing it here left it unpinned.
+        # Nothing is lost: this is `statusline_badge`'s only production caller, so the shipped
+        # line gains the ordering and loses nothing it rendered before.
+        return statusline_badge(surface, session_name=session_name, session_id=session_id)
+    except Exception:
+        return ""
+
+
+def _run_wrapped(command: str, raw: str) -> str:
+    """Run the statusLine command that was already in this settings.json (merge-safe
+    composition), feeding it the SAME payload, and return its first stdout line. Best-effort +
+    bounded: any failure / timeout degrades to "" so mokata's badge still renders and the
+    harness never blocks.
+
+    "already in this settings.json" is deliberate and is NOT "the user's own" — see the
+    B602 justification below."""
+    if not command:
+        return ""
+    try:
+        import subprocess
+        # Justification for the B602 suppression (F10, rewritten — the previous one asserted
+        # this string was never under an attacker's control, which is FALSE at the default
+        # scope and had been for four releases):
+        #
+        #   `command` reaches here from ONE writer — `harness_setup._statusline_command`, the
+        #   only thing in the package that spells this flag — which composes it from a
+        #   `harness_setup.WrapOrigin`: a statusLine command STAMPED WITH THE settings.json IT
+        #   WAS READ FROM. That function REFUSES a WrapOrigin whose origin is not the file
+        #   being written, so mokata never carries a statusLine command between files or
+        #   across scopes. The string that lands here is therefore always one the harness
+        #   itself already runs through a shell out of that same file — mokata adds no
+        #   execution path, and the human was shown the exact line before approving setup.
+        #
+        #   NOT "the user's own": at the default `project` scope the file is
+        #   `<root>/.claude/settings.json`, Claude Code's checked-in, shareable project
+        #   settings — a clone can carry one nobody here wrote. The no-added-privilege
+        #   argument above does not depend on who authored it, which is why it is the one
+        #   stated. The caller graph it rests on is DERIVED in
+        #   `tests/test_stage5_statusline_wrap_origin.py`, so a second writer, a second merge
+        #   site, or a `_merge_statusline` that read one file and wrote another goes RED here
+        #   rather than quietly turning this comment into a lie.
+        #
+        # `shell=True` STAYS: it must match how the harness itself runs a statusLine (pipes,
+        # $VARS); a shlex.split arg-list would silently break a user's existing line — a
+        # behaviour change. Bounded by `timeout`, best-effort (failure → "").
+        proc = subprocess.run(command, shell=True, input=raw,  # nosec B602
+                              capture_output=True, text=True, timeout=_WRAP_TIMEOUT_SECS)
+        first = (proc.stdout or "").splitlines()
+        return first[0].strip() if first else ""
+    except Exception:
+        return ""
+
+
+def statusline_main(argv: Optional[List[str]] = None) -> int:
+    """Print mokata's pipeline-stage badge for the Claude Code statusLine. With ``--wrap``
+    it first runs the user's pre-existing statusLine command and prepends its output
+    (compose, don't clobber). ALWAYS exits 0 and prints at most ONE line; prints nothing
+    when there's nothing to show."""
+    parser = argparse.ArgumentParser(description="mokata statusLine badge")
+    parser.add_argument("--wrap", default=None,
+                        help="a pre-existing statusLine command to run + compose with")
+    args, _unknown = parser.parse_known_args(argv)
+
+    raw = _read_statusline_stdin()
+    cwd, session_name, session_id = _cwd_and_session_name(raw)
+
+    their = _run_wrapped(args.wrap, raw) if args.wrap else ""
+    mine = _mokata_segment(cwd, session_name, session_id)
+
+    line = "  ".join(part for part in (their, mine) if part)
+    if line:
+        sys.stdout.write(line + "\n")
+    return 0
+
+
+# ======================================================================================
+# dispatcher
+# ======================================================================================
+
+_SUBCOMMANDS = {
+    "session-start": session_start_main,
+    "secret-guard": secret_guard_main,
+    "gate-guard": gate_guard_main,
+    "dirty-track": dirty_track_main,
+    "user-prompt-submit": user_prompt_submit_main,
+    "statusline": statusline_main,
+}
+
+# The one place the subcommand list is written for HUMANS (both error strings below). Derived
+# from `_SUBCOMMANDS` so a new hook cannot be added without appearing in the misconfiguration
+# message that tells a user what they mistyped.
+_SUBCOMMAND_LIST = " | ".join(_SUBCOMMANDS)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    """`mokata-hook <subcommand> [args…]`. A missing or unknown subcommand is a
+    MISCONFIGURATION (a mis-wired hook command), so it fails VISIBLY with exit 1 rather than
+    a silent no-op — otherwise a mis-wired hook looks successful to Claude Code and scripts.
+    It must NOT use exit 2: exit 2 is mokata's reserved SECURITY-BLOCK code, and only exit 2
+    blocks a PreToolUse tool call — so exit 1 still honors "hooks never block a session on a
+    routing mistake" (it fails loud without tripping the security-block path)."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv:
+        sys.stderr.write(
+            f"mokata-hook: missing subcommand ({_SUBCOMMAND_LIST})\n")
+        return 1  # misconfiguration → visible exit 1 (NOT 0=silent, NOT 2=security-block)
+    sub, rest = argv[0], argv[1:]
+    handler = _SUBCOMMANDS.get(sub)
+    if handler is None:
+        sys.stderr.write(
+            f"mokata-hook: unknown subcommand {sub!r} (expected {_SUBCOMMAND_LIST})\n")
+        return 1  # misconfiguration → visible exit 1 (NOT 0=silent, NOT 2=security-block)
+    return handler(rest)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

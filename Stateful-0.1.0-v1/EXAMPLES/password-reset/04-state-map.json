@@ -1,0 +1,2621 @@
+{
+  "$schema": "../../schema.json",
+  "schema_version": "0.1",
+  "system_sentence": "A password reset is a time-bound, single-use credential-replacement process, initiated from one context, continued via an out-of-band message, and completed under conditions that may differ from those at initiation.",
+  "conditions": [
+    {
+      "id": "request-form-empty",
+      "name": "Request form, empty",
+      "category": "state",
+      "scope": "in",
+      "description": "Initial state of the request surface; no email entered.",
+      "renders_on": [
+        "request-form-web",
+        "request-form-mobile-web",
+        "request-form-native-ios",
+        "request-form-native-android"
+      ],
+      "reentry_variants": [
+        {
+          "id": "from-signin-failure",
+          "context": "from-signin-failure",
+          "specification": "Accept a pre-populated email passed through from a failed sign-in attempt."
+        },
+        {
+          "id": "after-rate-limit",
+          "context": "after-rate-limit",
+          "specification": "Explain the cooldown; do not accept a further submission until it elapses."
+        },
+        {
+          "id": "returning-signed-in-user",
+          "context": "returning-signed-in-user",
+          "specification": "Prefill the email field only when the account context matches; do not prefill across account boundaries."
+        }
+      ],
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Initial state of the request surface; no email entered.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Request form, empty\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "returning-signed-in-user"
+          ],
+          "specification": "Prefill the email field only when the account context matches; do not prefill across account boundaries."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "from-signin-failure",
+            "after-rate-limit"
+          ],
+          "specification": "Accept a pre-populated email passed through from a failed sign-in attempt. Explain the cooldown; do not accept a further submission until it elapses."
+        }
+      }
+    },
+    {
+      "id": "request-form-email-entered",
+      "name": "Request form, email entered",
+      "category": "state",
+      "scope": "in",
+      "description": "Email is present in the field; submit has not been pressed.",
+      "renders_on": [
+        "request-form-web",
+        "request-form-mobile-web",
+        "request-form-native-ios",
+        "request-form-native-android"
+      ],
+      "reentry_variants": [
+        {
+          "id": "email-changed-in-interim",
+          "context": "email-changed-in-interim",
+          "specification": "Client-side validation hints must update rather than remain stale."
+        }
+      ],
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Email is present in the field; submit has not been pressed.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Request form, email entered\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "email-changed-in-interim"
+          ],
+          "specification": "Client-side validation hints must update rather than remain stale."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "captcha-challenge",
+      "name": "CAPTCHA challenge",
+      "category": "state",
+      "scope": "in",
+      "description": "Presented when abuse signals exceed a threshold; not every request encounters it.",
+      "renders_on": [
+        "request-form-web",
+        "request-form-mobile-web",
+        "request-form-native-ios",
+        "request-form-native-android"
+      ],
+      "reentry_variants": [
+        {
+          "id": "abandoned-and-returned",
+          "context": "abandoned-and-returned",
+          "specification": "The previous challenge is no longer valid; present a fresh challenge."
+        },
+        {
+          "id": "after-failed-attempt",
+          "context": "after-failed-attempt",
+          "specification": "Present a fresh challenge with a cooldown on repeated failures."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Presented when abuse signals exceed a threshold; not every request encounters it.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"CAPTCHA challenge\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "abandoned-and-returned"
+          ],
+          "specification": "The previous challenge is no longer valid; present a fresh challenge."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "after-failed-attempt"
+          ],
+          "specification": "Present a fresh challenge with a cooldown on repeated failures."
+        }
+      }
+    },
+    {
+      "id": "request-submitted-awaiting-delivery",
+      "name": "Request submitted, awaiting delivery",
+      "category": "state",
+      "scope": "in",
+      "description": "Backend has accepted the request; the email is being composed or dispatched.",
+      "transient": true,
+      "layers": [
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Backend has accepted the request; the email is being composed or dispatched.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Request submitted, awaiting delivery\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      }
+    },
+    {
+      "id": "request-acknowledged-email-sent",
+      "name": "Request acknowledged, email sent",
+      "category": "state",
+      "scope": "in",
+      "description": "Origin surface confirms the request; email is in delivery.",
+      "renders_on": [
+        "request-form-web",
+        "request-form-mobile-web",
+        "request-form-native-ios",
+        "request-form-native-android"
+      ],
+      "reentry_variants": [
+        {
+          "id": "return-after-minutes",
+          "context": "return-after-minutes",
+          "specification": "Cooldown timer reflects elapsed time rather than restarting."
+        },
+        {
+          "id": "return-after-hours",
+          "context": "return-after-hours",
+          "specification": "Surface degrades gracefully; offer a fresh start rather than appearing as though the request is still in flight."
+        },
+        {
+          "id": "direct-bookmark-visit",
+          "context": "direct-bookmark-visit",
+          "specification": "Render the request form instead; do not imply a request was made."
+        },
+        {
+          "id": "reset-completed-elsewhere",
+          "context": "reset-completed-elsewhere",
+          "specification": "On focus, detect the completed state (see state 44) and update accordingly."
+        },
+        {
+          "id": "after-delivery-failure",
+          "context": "after-delivery-failure",
+          "specification": "Copy must not promise delivery; recovery path via re-request must be visible."
+        }
+      ],
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Origin surface confirms the request; email is in delivery.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Request acknowledged, email sent\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "return-after-minutes",
+            "return-after-hours"
+          ],
+          "specification": "Cooldown timer reflects elapsed time rather than restarting. Surface degrades gracefully; offer a fresh start rather than appearing as though the request is still in flight."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "direct-bookmark-visit",
+            "reset-completed-elsewhere"
+          ],
+          "specification": "Render the request form instead; do not imply a request was made. On focus, detect the completed state (see state 44) and update accordingly."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "after-delivery-failure"
+          ],
+          "specification": "Copy must not promise delivery; recovery path via re-request must be visible."
+        }
+      }
+    },
+    {
+      "id": "email-in-inbox-unread",
+      "name": "Email in inbox, unread",
+      "category": "state",
+      "scope": "out-with-implication",
+      "description": "Rendered by the email client, not by the product.",
+      "scope_note": "Subject line, preheader, and first visible text are under our control; those are the designed artefacts.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "email-opened-link-not-clicked",
+      "name": "Email opened, link not clicked",
+      "category": "state",
+      "scope": "out-with-implication",
+      "description": "User is reading the email body.",
+      "scope_note": "Body copy, CTA copy, and plain-text fallback are under our control.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "link-clicked-token-validating",
+      "name": "Link clicked, token being validated",
+      "category": "state",
+      "scope": "in",
+      "description": "Token validity, expiry, and single-use status are being checked.",
+      "transient": true,
+      "layers": [
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Token validity, expiry, and single-use status are being checked.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Link clicked, token being validated\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      }
+    },
+    {
+      "id": "two-factor-challenge-required",
+      "name": "Two-factor challenge required",
+      "category": "state",
+      "scope": "in",
+      "description": "For accounts with a second factor, a 2FA challenge is required before the new-password form is revealed.",
+      "renders_on": [
+        "reset-form-stock-browser",
+        "reset-form-screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "return-within-challenge-window",
+          "context": "return-within-challenge-window",
+          "specification": "The challenge may still be valid; on expiry, revert to the token-validation error path."
+        },
+        {
+          "id": "challenge-on-different-device",
+          "context": "challenge-on-different-device",
+          "specification": "Challenge must be completable across devices (authenticator app on another device)."
+        },
+        {
+          "id": "after-failed-attempt",
+          "context": "after-failed-attempt",
+          "specification": "Rate-limit subsequent attempts."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "For accounts with a second factor, a 2FA challenge is required before the new-password form is revealed.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Two-factor challenge required\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "return-within-challenge-window"
+          ],
+          "specification": "The challenge may still be valid; on expiry, revert to the token-validation error path."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "challenge-on-different-device"
+          ],
+          "specification": "Challenge must be completable across devices (authenticator app on another device)."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "after-failed-attempt"
+          ],
+          "specification": "Rate-limit subsequent attempts."
+        }
+      }
+    },
+    {
+      "id": "new-password-form-empty",
+      "name": "New-password form, empty",
+      "category": "state",
+      "scope": "in",
+      "description": "Token validated; form presented with policy hints and account context.",
+      "renders_on": [
+        "reset-form-stock-browser",
+        "reset-form-screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "return-after-time",
+          "context": "return-after-time",
+          "specification": "Detect token expiry on focus, not only on submit; present link-expired with a re-request path."
+        },
+        {
+          "id": "arrival-from-email-deep-link",
+          "context": "arrival-from-email-deep-link",
+          "specification": "Do not assume any session context; display account identity derived from token."
+        },
+        {
+          "id": "arrival-without-valid-token",
+          "context": "arrival-without-valid-token",
+          "specification": "Validate token presence and correctness before rendering form."
+        },
+        {
+          "id": "account-state-changed",
+          "context": "account-state-changed",
+          "specification": "Re-validate token and account state at submit, not only the password value."
+        },
+        {
+          "id": "after-prior-commit-failure",
+          "context": "after-prior-commit-failure",
+          "specification": "Re-check credential state before offering a second submit."
+        }
+      ],
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Token validated; form presented with policy hints and account context.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"New-password form, empty\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "return-after-time"
+          ],
+          "specification": "Detect token expiry on focus, not only on submit; present link-expired with a re-request path."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "arrival-from-email-deep-link",
+            "arrival-without-valid-token"
+          ],
+          "specification": "Do not assume any session context; display account identity derived from token. Validate token presence and correctness before rendering form."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "account-state-changed"
+          ],
+          "specification": "Re-validate token and account state at submit, not only the password value."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "after-prior-commit-failure"
+          ],
+          "specification": "Re-check credential state before offering a second submit."
+        }
+      }
+    },
+    {
+      "id": "new-password-form-entering",
+      "name": "New-password form, entry in progress",
+      "category": "state",
+      "scope": "in",
+      "description": "User is typing; client-side policy hints are rendering.",
+      "renders_on": [
+        "reset-form-stock-browser",
+        "reset-form-screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "return-after-time",
+          "context": "return-after-time",
+          "specification": "On the next keystroke or focus, revalidate token expiry before accepting more input."
+        },
+        {
+          "id": "underlying-account-changed",
+          "context": "underlying-account-changed",
+          "specification": "Apply the account and token revalidation rules from the empty form before submission."
+        }
+      ],
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User is typing; client-side policy hints are rendering.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"New-password form, entry in progress\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "specification": "On the next keystroke or focus, revalidate token expiry before accepting more input.",
+          "variant_ids": [
+            "return-after-time"
+          ]
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "specification": "Apply the account and token revalidation rules from the empty form before submission.",
+          "variant_ids": [
+            "underlying-account-changed"
+          ]
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "new-password-submitted-validating",
+      "name": "New-password submitted, server-side validation",
+      "category": "state",
+      "scope": "in",
+      "description": "Server-side policy, history, and breach-list checks.",
+      "transient": true,
+      "reentry_variants": [
+        {
+          "id": "validation-failure",
+          "context": "validation-failure",
+          "specification": "Restore entered password value subject to sensitivity constraints; do not clear the field."
+        }
+      ],
+      "layers": [
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Server-side policy, history, and breach-list checks.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"New-password submitted, server-side validation\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      }
+    },
+    {
+      "id": "reset-committed-confirmation",
+      "name": "Reset committed, confirmation rendering",
+      "category": "state",
+      "scope": "in",
+      "description": "Password replaced in credential store; confirmation surface rendered.",
+      "renders_on": [
+        "confirmation-surface-each"
+      ],
+      "reentry_variants": [
+        {
+          "id": "revisit-after-session-ends",
+          "context": "revisit-after-session-ends",
+          "specification": "Must not re-commit; safe to revisit."
+        },
+        {
+          "id": "arrival-from-change-notification",
+          "context": "arrival-from-change-notification",
+          "specification": "Link in the change-notification email (state 57) should route to an account-review surface, not this confirmation."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Password replaced in credential store; confirmation surface rendered.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Reset committed, confirmation rendering\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "revisit-after-session-ends"
+          ],
+          "specification": "Must not re-commit; safe to revisit."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "arrival-from-change-notification"
+          ],
+          "specification": "Link in the change-notification email (state 57) should route to an account-review surface, not this confirmation."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "sessions-elsewhere-terminated",
+      "name": "Sessions elsewhere terminated",
+      "category": "state",
+      "scope": "in",
+      "description": "Other active sessions for the account have been invalidated.",
+      "reentry_variants": [
+        {
+          "id": "on-other-device-signed-out",
+          "context": "on-other-device-signed-out",
+          "specification": "The user on the other device requires a separate rendering specification for the mid-task sign-out."
+        }
+      ],
+      "layers": [
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Other active sessions for the account have been invalidated.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Sessions elsewhere terminated\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "on-other-device-signed-out"
+          ],
+          "specification": "The user on the other device requires a separate rendering specification for the mid-task sign-out."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "auto-signed-in-on-this-device",
+      "name": "Auto-signed-in on this device",
+      "category": "state",
+      "scope": "in",
+      "description": "Reset completed; user signed into a new session on the completion device.",
+      "renders_on": [
+        "reset-form-stock-browser",
+        "reset-form-screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "without-preceding-confirmation",
+          "context": "without-preceding-confirmation",
+          "specification": "This arrival is invalid. Route through a safe account-session check and record the invariant violation rather than rendering an undefined signed-in state."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Reset completed; user signed into a new session on the completion device.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Auto-signed-in on this device\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "applicable",
+          "specification": "This arrival is invalid. Route through a safe account-session check and record the invariant violation rather than rendering an undefined signed-in state.",
+          "variant_ids": [
+            "without-preceding-confirmation"
+          ]
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "redirected-to-signin",
+      "name": "Redirected to sign-in",
+      "category": "state",
+      "scope": "out",
+      "description": "Alternative completion path.",
+      "scope_note": "Auto-sign-in is the chosen completion path. Documented so the decision is not rediscovered later.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "email-not-recognised",
+      "name": "Email not recognised",
+      "category": "failure",
+      "scope": "out-with-implication",
+      "description": "Submitted email has no account.",
+      "cause": "user-input",
+      "scope_note": "Never rendered to the user by design. Implication: acknowledgement copy in request-acknowledged-email-sent must be compatible with the case where no email exists.",
+      "layers": [
+        "backend"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "rate-limited-per-email",
+      "name": "Rate-limited per email",
+      "category": "failure",
+      "scope": "in",
+      "description": "Too many reset requests for this address within the window.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Too many reset requests for this address within the window.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Rate-limited per email\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "rate-limited-per-ip-or-device",
+      "name": "Rate-limited per IP or device",
+      "category": "failure",
+      "scope": "in",
+      "description": "Too many reset requests from this origin, regardless of address.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Too many reset requests from this origin, regardless of address.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Rate-limited per IP or device\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "email-deliverability-failure",
+      "name": "Email deliverability failure",
+      "category": "failure",
+      "scope": "out-with-implication",
+      "description": "Email bounced or was rejected.",
+      "cause": "external",
+      "scope_note": "Unknown to the user on the origin surface. Acknowledgement copy must not promise delivery and must offer a re-request path.",
+      "layers": [
+        "backend",
+        "infrastructure"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "email-delayed",
+      "name": "Email delayed",
+      "category": "failure",
+      "scope": "out-with-implication",
+      "description": "Email delivered but not within expected window.",
+      "cause": "external",
+      "scope_note": "Acknowledgement surface must offer a re-request affordance after a cooldown.",
+      "layers": [
+        "infrastructure"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "link-expired",
+      "name": "Link expired",
+      "category": "failure",
+      "scope": "in",
+      "description": "Token past validity window at click time.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Token past validity window at click time.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Link expired\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "link-already-used",
+      "name": "Link already used",
+      "category": "failure",
+      "scope": "in",
+      "description": "Token consumed by prior request, often by a scanner or double click.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Token consumed by prior request, often by a scanner or double click.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Link already used\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "link-tampered-or-malformed",
+      "name": "Link tampered or malformed",
+      "category": "failure",
+      "scope": "in",
+      "description": "Token does not parse or does not match.",
+      "cause": "user-input",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Token does not parse or does not match.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Link tampered or malformed\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "link-for-different-account",
+      "name": "Link for a different account than signed-in",
+      "category": "failure",
+      "scope": "in",
+      "description": "Current session belongs to a different account than the link's token.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Current session belongs to a different account than the link's token.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Link for a different account than signed-in\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "account-deleted-between-request-and-click",
+      "name": "Account deleted between request and click",
+      "category": "failure",
+      "scope": "in",
+      "description": "Account existed at request time but not at click time.",
+      "cause": "system",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Account existed at request time but not at click time.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Account deleted between request and click\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "account-locked-independently",
+      "name": "Account locked independently",
+      "category": "failure",
+      "scope": "in",
+      "description": "Account locked for another reason; reset cannot complete.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Account locked for another reason; reset cannot complete.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Account locked independently\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "account-is-sso-only",
+      "name": "Account is SSO-only",
+      "category": "failure",
+      "scope": "out",
+      "description": "Password reset is not applicable for SSO accounts.",
+      "cause": "policy",
+      "scope_note": "Product does not currently support SSO. Becomes in-scope if SSO is introduced.",
+      "layers": [
+        "backend",
+        "data-model"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "new-password-fails-policy",
+      "name": "New password fails policy",
+      "category": "failure",
+      "scope": "in",
+      "description": "Too short, too common, missing character class, or matches a breach list.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Too short, too common, missing character class, or matches a breach list.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"New password fails policy\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "new-password-matches-old",
+      "name": "New password matches old",
+      "category": "failure",
+      "scope": "in",
+      "description": "Specific policy case; user's mental model says 'changed'; system must disabuse.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Specific policy case; user's mental model says 'changed'; system must disabuse.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"New password matches old\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "concurrent-reset-requests",
+      "name": "Concurrent reset requests",
+      "category": "failure",
+      "scope": "in",
+      "description": "Two requests in flight; the second link's behaviour with respect to the first is a policy decision this state must encode.",
+      "cause": "policy",
+      "layers": [
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Two requests in flight; the second link's behaviour with respect to the first is a policy decision this state must encode.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Concurrent reset requests\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "two-factor-challenge-failed",
+      "name": "Two-factor challenge failed",
+      "category": "failure",
+      "scope": "in",
+      "description": "Challenge from two-factor-challenge-required was not completed successfully.",
+      "cause": "user-input",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Challenge from two-factor-challenge-required was not completed successfully.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Two-factor challenge failed\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "server-error-during-commit",
+      "name": "Server error during commit",
+      "category": "failure",
+      "scope": "in",
+      "description": "Validation passed; credential store write failed. Indeterminate from the user's point of view.",
+      "cause": "system",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Validation passed; credential store write failed. Indeterminate from the user's point of view.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Server error during commit\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "tab-closed-before-submit",
+      "name": "Tab closed before submit",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Request form abandoned before submit.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Request form abandoned before submit.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Tab closed before submit\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "tab-closed-after-submit",
+      "name": "Tab closed after submit, before email",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Origin surface is gone; the continuation point is the email.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Origin surface is gone; the continuation point is the email.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Tab closed after submit, before email\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "email-on-different-device",
+      "name": "Email on different device from request",
+      "category": "interruption",
+      "scope": "in",
+      "description": "User decides whether to continue on request device or email device.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User decides whether to continue on request device or email device.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Email on different device from request\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "link-clicked-long-after-request",
+      "name": "Link clicked long after request",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Link still valid but surrounding system state may have moved on.",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Link still valid but surrounding system state may have moved on.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Link clicked long after request\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "link-opened-in-different-browser",
+      "name": "Link opened in different browser or incognito",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Request-origin session context is unavailable.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Request-origin session context is unavailable.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Link opened in different browser or incognito\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "link-prefetched-by-scanner",
+      "name": "Link prefetched by security scanner",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Single-use token consumed before user sees email.",
+      "layers": [
+        "backend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Single-use token consumed before user sees email.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Link prefetched by security scanner\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "link-prefetched-by-email-client",
+      "name": "Link prefetched by email client",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Similar consumption failure with a different cause.",
+      "layers": [
+        "backend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Similar consumption failure with a different cause.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Link prefetched by email client\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "network-drop-during-submit",
+      "name": "Network drop during password submission",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Client cannot determine whether commit succeeded.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Client cannot determine whether commit succeeded.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Network drop during password submission\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "app-backgrounded-mid-form",
+      "name": "App backgrounded mid-form, returned hours later",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Token may have expired in the interim.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Token may have expired in the interim.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"App backgrounded mid-form, returned hours later\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "email-missed-user-re-requests",
+      "name": "Email missed, user re-requests",
+      "category": "interruption",
+      "scope": "in",
+      "description": "User did not see the first email and initiates a second request.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User did not see the first email and initiates a second request.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Email missed, user re-requests\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "original-tab-open-after-reset-elsewhere",
+      "name": "Original tab open after reset completed elsewhere",
+      "category": "interruption",
+      "scope": "in",
+      "description": "The request-origin tab still shows request-acknowledged while the reset has completed on another device. On focus, the tab must detect the completion and update.",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "The request-origin tab still shows request-acknowledged while the reset has completed on another device. On focus, the tab must detect the completion and update.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Original tab open after reset completed elsewhere\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "request-form-web",
+      "name": "Request form, web",
+      "category": "surface",
+      "scope": "in",
+      "description": "Standard desktop web rendering of the request form.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Standard desktop web rendering of the request form.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Request form, web\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "request-form-mobile-web",
+      "name": "Request form, mobile web",
+      "category": "surface",
+      "scope": "in",
+      "description": "Mobile browser rendering of the request form.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Mobile browser rendering of the request form.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Request form, mobile web\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "request-form-native-ios",
+      "name": "Request form, native iOS",
+      "category": "surface",
+      "scope": "in",
+      "description": "iOS-native rendering of the request form.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "iOS-native rendering of the request form.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Request form, native iOS\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "request-form-native-android",
+      "name": "Request form, native Android",
+      "category": "surface",
+      "scope": "in",
+      "description": "Android-native rendering of the request form.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Android-native rendering of the request form.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Request form, native Android\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "email-html",
+      "name": "Email, HTML rendering",
+      "category": "surface",
+      "scope": "in",
+      "description": "HTML version of the reset email.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "HTML version of the reset email.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Email, HTML rendering\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "email-plain-text",
+      "name": "Email, plain-text rendering",
+      "category": "surface",
+      "scope": "in",
+      "description": "Plain-text version; a second rendering surface for the same structural content.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Plain-text version; a second rendering surface for the same structural content.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Email, plain-text rendering\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "email-preview-pane",
+      "name": "Email, mobile preview pane",
+      "category": "surface",
+      "scope": "in",
+      "description": "Portion of the email visible before opening.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Portion of the email visible before opening.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Email, mobile preview pane\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "email-push-preview",
+      "name": "Email, push-notification preview",
+      "category": "surface",
+      "scope": "in",
+      "description": "Portion of the email visible in the lock-screen notification.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Portion of the email visible in the lock-screen notification.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Email, push-notification preview\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "reset-form-embedded-browser",
+      "name": "Reset form in embedded email-client browser",
+      "category": "surface",
+      "scope": "out",
+      "description": "Constrained rendering environment; inconsistent session, JS, and autofill support.",
+      "scope_note": "Out this iteration; a measurable share of users (estimated 8\u201315%) will experience an inconsistent reset surface until this state is brought in.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "reset-form-stock-browser",
+      "name": "Reset form in stock browser",
+      "category": "surface",
+      "scope": "in",
+      "description": "Standard browser rendering of the reset form.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Standard browser rendering of the reset form.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Reset form in stock browser\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "reset-form-screen-reader",
+      "name": "Reset form, screen-reader rendering",
+      "category": "surface",
+      "scope": "in",
+      "description": "Second rendering surface; focus order and live-region announcements are specified here.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Second rendering surface; focus order and live-region announcements are specified here.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Reset form, screen-reader rendering\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "confirmation-surface-each",
+      "name": "Confirmation surface on each rendering",
+      "category": "surface",
+      "scope": "in",
+      "description": "Confirmation has its own rendering variant on each surface.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Confirmation has its own rendering variant on each surface.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Confirmation surface on each rendering\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "email-notification-of-change",
+      "name": "Email notification of password change",
+      "category": "surface",
+      "scope": "in",
+      "description": "Sent to the account's primary email regardless of where the reset was completed.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Sent to the account's primary email regardless of where the reset was completed.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Email notification of password change\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "push-notification-of-change",
+      "name": "Push notification of password change",
+      "category": "surface",
+      "scope": "in",
+      "description": "Delivered to other devices signed in to the account.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Delivered to other devices signed in to the account.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Push notification of password change\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "cross-device-retry-after-ambiguous-commit",
+      "name": "Cross-device retry after an ambiguous password commit",
+      "scope": "in",
+      "status": "specified",
+      "conditions": [
+        "new-password-submitted-validating",
+        "server-error-during-commit",
+        "network-drop-during-submit",
+        "request-form-mobile-web"
+      ],
+      "description": "The user loses the network during submission, sees an ambiguous error, and retries from another device where the credential may already have changed.",
+      "priority": {
+        "likelihood": "low",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Ambiguous commits are uncommon but can lock a user out or cause unsafe duplicate submission behavior."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "03-reentry-pass.md",
+          "note": "Illustrative composite scenario derived from the commit-failure re-entry review."
+        }
+      ],
+      "specification": {
+        "behavior": "Before offering another commit, re-check token, account, and credential state. If the first commit succeeded, show confirmation without submitting again; if it did not, restore a safe retry path.",
+        "owner": "Authentication product and engineering",
+        "acceptance_criteria": [
+          "A retry after an ambiguous commit never changes the password twice and always resolves to either confirmed success or a safe, explicit retry state."
+        ]
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "request-form-empty",
+      "to": "request-form-email-entered",
+      "trigger": "user enters an email address",
+      "type": "transition"
+    },
+    {
+      "from": "request-form-email-entered",
+      "to": "captcha-challenge",
+      "trigger": "abuse signal over threshold",
+      "type": "transition"
+    },
+    {
+      "from": "request-form-email-entered",
+      "to": "request-submitted-awaiting-delivery",
+      "trigger": "user submits (no CAPTCHA required)",
+      "type": "transition"
+    },
+    {
+      "from": "captcha-challenge",
+      "to": "request-submitted-awaiting-delivery",
+      "trigger": "challenge passed",
+      "type": "transition"
+    },
+    {
+      "from": "request-submitted-awaiting-delivery",
+      "to": "request-acknowledged-email-sent",
+      "trigger": "backend accepts request",
+      "type": "transition"
+    },
+    {
+      "from": "request-submitted-awaiting-delivery",
+      "to": "rate-limited-per-email",
+      "trigger": "rate limit hit for this email",
+      "type": "transition"
+    },
+    {
+      "from": "request-submitted-awaiting-delivery",
+      "to": "rate-limited-per-ip-or-device",
+      "trigger": "rate limit hit for this origin",
+      "type": "transition"
+    },
+    {
+      "from": "request-submitted-awaiting-delivery",
+      "to": "email-not-recognised",
+      "trigger": "no account for this email",
+      "notes": "Structural transition only; user-facing surface still routes to request-acknowledged-email-sent by design.",
+      "type": "transition"
+    },
+    {
+      "from": "request-acknowledged-email-sent",
+      "to": "email-in-inbox-unread",
+      "trigger": "email delivered",
+      "notes": "Out-of-band; system does not render this transition.",
+      "type": "transition"
+    },
+    {
+      "from": "request-acknowledged-email-sent",
+      "to": "email-deliverability-failure",
+      "trigger": "email bounces or is rejected",
+      "notes": "Silent from the user's perspective.",
+      "type": "transition"
+    },
+    {
+      "from": "request-acknowledged-email-sent",
+      "to": "email-delayed",
+      "trigger": "email deferred past expected window",
+      "type": "transition"
+    },
+    {
+      "from": "email-in-inbox-unread",
+      "to": "email-opened-link-not-clicked",
+      "trigger": "user opens the email",
+      "type": "transition"
+    },
+    {
+      "from": "email-opened-link-not-clicked",
+      "to": "link-clicked-token-validating",
+      "trigger": "user clicks the reset link",
+      "type": "transition"
+    },
+    {
+      "from": "link-clicked-token-validating",
+      "to": "two-factor-challenge-required",
+      "trigger": "token valid and account has 2FA enabled",
+      "type": "transition"
+    },
+    {
+      "from": "link-clicked-token-validating",
+      "to": "new-password-form-empty",
+      "trigger": "token valid and no 2FA",
+      "type": "transition"
+    },
+    {
+      "from": "link-clicked-token-validating",
+      "to": "link-expired",
+      "trigger": "token past expiry",
+      "type": "transition"
+    },
+    {
+      "from": "link-clicked-token-validating",
+      "to": "link-already-used",
+      "trigger": "token already consumed",
+      "type": "transition"
+    },
+    {
+      "from": "link-clicked-token-validating",
+      "to": "link-tampered-or-malformed",
+      "trigger": "token does not parse or does not match",
+      "type": "transition"
+    },
+    {
+      "from": "link-clicked-token-validating",
+      "to": "link-for-different-account",
+      "trigger": "current session belongs to a different account",
+      "type": "transition"
+    },
+    {
+      "from": "link-clicked-token-validating",
+      "to": "account-deleted-between-request-and-click",
+      "trigger": "account no longer exists",
+      "type": "transition"
+    },
+    {
+      "from": "link-clicked-token-validating",
+      "to": "account-locked-independently",
+      "trigger": "account is locked for another reason",
+      "type": "transition"
+    },
+    {
+      "from": "two-factor-challenge-required",
+      "to": "new-password-form-empty",
+      "trigger": "challenge passed",
+      "type": "transition"
+    },
+    {
+      "from": "two-factor-challenge-required",
+      "to": "two-factor-challenge-failed",
+      "trigger": "challenge not completed",
+      "type": "transition"
+    },
+    {
+      "from": "new-password-form-empty",
+      "to": "new-password-form-entering",
+      "trigger": "user types in the password field",
+      "type": "transition"
+    },
+    {
+      "from": "new-password-form-entering",
+      "to": "new-password-submitted-validating",
+      "trigger": "user submits the form",
+      "type": "transition"
+    },
+    {
+      "from": "new-password-submitted-validating",
+      "to": "new-password-fails-policy",
+      "trigger": "password fails server-side policy",
+      "type": "transition"
+    },
+    {
+      "from": "new-password-submitted-validating",
+      "to": "new-password-matches-old",
+      "trigger": "password matches existing credential",
+      "type": "transition"
+    },
+    {
+      "from": "new-password-submitted-validating",
+      "to": "server-error-during-commit",
+      "trigger": "credential store write fails",
+      "type": "transition"
+    },
+    {
+      "from": "new-password-submitted-validating",
+      "to": "reset-committed-confirmation",
+      "trigger": "credential replaced successfully",
+      "type": "transition"
+    },
+    {
+      "from": "reset-committed-confirmation",
+      "to": "sessions-elsewhere-terminated",
+      "trigger": "session invalidation propagates",
+      "type": "transition"
+    },
+    {
+      "from": "reset-committed-confirmation",
+      "to": "auto-signed-in-on-this-device",
+      "trigger": "new session established",
+      "type": "transition"
+    },
+    {
+      "from": "reset-committed-confirmation",
+      "to": "email-notification-of-change",
+      "trigger": "commit event",
+      "notes": "A rendering side-effect, not a user-facing transition.",
+      "type": "projects-to"
+    },
+    {
+      "from": "reset-committed-confirmation",
+      "to": "push-notification-of-change",
+      "trigger": "commit event",
+      "notes": "A rendering side-effect, not a user-facing transition.",
+      "type": "projects-to"
+    },
+    {
+      "from": "link-expired",
+      "to": "request-form-empty",
+      "trigger": "user requests a new link",
+      "type": "transition"
+    },
+    {
+      "from": "link-already-used",
+      "to": "request-form-empty",
+      "trigger": "user requests a new link",
+      "type": "transition"
+    },
+    {
+      "from": "link-tampered-or-malformed",
+      "to": "request-form-empty",
+      "trigger": "user requests a new link",
+      "type": "transition"
+    },
+    {
+      "from": "rate-limited-per-email",
+      "to": "request-form-empty",
+      "trigger": "cooldown elapses",
+      "type": "transition"
+    },
+    {
+      "from": "rate-limited-per-ip-or-device",
+      "to": "request-form-empty",
+      "trigger": "cooldown elapses",
+      "type": "transition"
+    },
+    {
+      "from": "new-password-fails-policy",
+      "to": "new-password-form-empty",
+      "trigger": "user corrects and retries",
+      "type": "transition"
+    },
+    {
+      "from": "new-password-matches-old",
+      "to": "new-password-form-empty",
+      "trigger": "user chooses a new password",
+      "type": "transition"
+    },
+    {
+      "from": "server-error-during-commit",
+      "to": "new-password-submitted-validating",
+      "trigger": "user retries submission",
+      "type": "transition"
+    },
+    {
+      "from": "email-missed-user-re-requests",
+      "to": "request-form-empty",
+      "trigger": "user returns to re-request",
+      "type": "reenters-as"
+    },
+    {
+      "from": "email-delayed",
+      "to": "request-form-empty",
+      "trigger": "user gives up waiting and re-requests",
+      "type": "transition"
+    },
+    {
+      "from": "original-tab-open-after-reset-elsewhere",
+      "to": "auto-signed-in-on-this-device",
+      "trigger": "tab focus detects completion",
+      "type": "reenters-as"
+    }
+  ],
+  "metadata": {
+    "project_name": "Password reset (Stateful worked example)",
+    "version": "0.1.0",
+    "last_updated": "2026-07-24",
+    "maturity": "illustrative"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "argyronix-lorm",
+  "description": "The reference implementation of LORM, the Layered Operational Responsibility Model — a specification that grades an agent's authority to act by who authorized the action. One plugin: the agent skill and the enforcement hooks that make the authorization boundary deterministic.",
+  "owner": {
+    "name": "Argyronix",
+    "email": "edwardfish@argyronix.com",
+    "url": "https://argyronix.com"
+  },
+  "plugins": [
+    {
+      "name": "lorm",
+      "source": "./",
+      "displayName": "LORM — Layered Operational Responsibility Model",
+      "description": "Authorization gate and audit trail for agent actions: what a written policy grants runs, what it does not requires approval, what it forbids is denied.",
+      "category": "security",
+      "tags": [
+        "authorization",
+        "governance",
+        "policy",
+        "audit-trail",
+        "ai-safety",
+        "autonomy",
+        "permissions",
+        "hooks"
+      ],
+      "author": {
+        "name": "Argyronix",
+        "email": "edwardfish@argyronix.com",
+        "url": "https://github.com/Argyronix"
+      },
+      "homepage": "https://github.com/Argyronix/lorm",
+      "repository": "https://github.com/Argyronix/lorm",
+      "license": "Apache-2.0"
+    }
+  ]
+}

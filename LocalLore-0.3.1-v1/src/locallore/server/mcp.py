@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+
+from ..config import Settings
+from ..search import ContextResponse, SearchResponse, get_context, search_messages
+from ..status import Status, get_status
+from ..storage.db import connect
+from .runtime import LocalLoreRuntime
+
+_runtime: LocalLoreRuntime | None = None
+
+
+@asynccontextmanager
+async def _daemon_lifespan(app: Starlette) -> AsyncIterator[None]:
+    global _runtime
+    runtime = LocalLoreRuntime(Settings.from_env())
+    await runtime.start()
+    _runtime = runtime
+    original_lifespan = app.state.locallore_original_lifespan
+    try:
+        async with original_lifespan(app):
+            yield
+    finally:
+        _runtime = None
+        await runtime.stop()
+
+
+mcp = FastMCP(
+    "LocalLore",
+    instructions="Offline memory for local Claude Code sessions.",
+    streamable_http_path="/mcp",
+    stateless_http=True,
+    json_response=True,
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=["127.0.0.1:8765"],
+        allowed_origins=["http://127.0.0.1:8765"],
+    ),
+)
+
+
+@mcp.custom_route(  # type: ignore[untyped-decorator]
+    "/healthz", methods=["GET"], include_in_schema=False
+)
+async def healthz(_request: Request) -> JSONResponse:
+    """Return non-sensitive liveness after migration and listener startup."""
+    return JSONResponse({"status": "ok"})
+
+
+@mcp.custom_route(  # type: ignore[untyped-decorator]
+    "/statusz", methods=["GET"], include_in_schema=False
+)
+async def statusz(_request: Request) -> JSONResponse:
+    runtime = _runtime
+    status = get_status(
+        Settings.from_env().database_path,
+        runtime.status() if runtime is not None else None,
+    )
+    return JSONResponse(status)
+
+
+@mcp.tool()
+def locallore_status() -> Status:
+    """Report LocalLore index and offline-runtime status."""
+    runtime = _runtime
+    return get_status(
+        Settings.from_env().database_path,
+        runtime.status() if runtime is not None else None,
+    )
+
+
+@mcp.tool()
+def locallore_search(
+    query: str,
+    project: str | None = None,
+    after: str | None = None,
+    before: str | None = None,
+    role: str | None = None,
+    files: list[str] | None = None,
+    limit: int = 8,
+) -> SearchResponse:
+    """Search indexed session history using full-text search and filters."""
+    runtime = _runtime
+    if runtime is None:
+        raise RuntimeError("LocalLore HTTP runtime is not ready")
+    with connect(Settings.from_env().database_path) as connection:
+        return search_messages(
+            connection,
+            query,
+            embedder=runtime.search_embedder,
+            project=project,
+            after=after,
+            before=before,
+            role=role,
+            files=files,
+            limit=limit,
+        )
+
+
+@mcp.tool()
+def locallore_context(
+    session_id: str,
+    message_id: str,
+    before: int = 3,
+    after: int = 3,
+) -> ContextResponse:
+    """Return bounded messages surrounding one search result."""
+    with connect(Settings.from_env().database_path) as connection:
+        return get_context(
+            connection, session_id, message_id, before=before, after=after
+        )
+
+
+def run_http_server() -> None:
+    """Serve the persistent, multi-client Streamable HTTP transport."""
+    import uvicorn
+
+    app = mcp.streamable_http_app()
+    app.state.locallore_original_lifespan = app.router.lifespan_context
+    app.router.lifespan_context = _daemon_lifespan
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=8000,
+        log_level="info",
+    )

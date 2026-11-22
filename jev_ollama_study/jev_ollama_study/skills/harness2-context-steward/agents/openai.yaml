@@ -1,0 +1,15 @@
+interface:
+  display_name: Harness² Context Steward
+  short_description: Spec-driven sessions, context review and scoped memory
+  default_prompt: Use $harness2-context-steward to review this repository’s Markdown,
+    resolve drift with multiple-choice questions, and preserve concise spec-driven
+    session context.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

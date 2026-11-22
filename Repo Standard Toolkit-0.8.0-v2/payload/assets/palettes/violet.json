@@ -1,0 +1,22 @@
+{
+  "//": "Palette preset for payload/assets/generate.mjs. Copy the `palette` object into your manifest's brand.palette, or let the identity skill do it. Every role is named for its JOB in the artwork, never for a colour.",
+  "name": "violet",
+  "description": "Deep violet ground, iris and amber accents. The same geometry as forest with different brand inputs, which is the point: one visual language, many identities.",
+  "palette": {
+    "groundDeep": "#100A1C",
+    "groundMid": "#241A3D",
+    "ground": "#1A1230",
+    "waveNear": "#0A0614",
+    "waveFar": "#070410",
+    "text": "#EDE9F5",
+    "textMuted": "#A99DC4",
+    "rim": "#B9A8E0",
+    "accent": "#A78BFA",
+    "accentAlt": "#FBBF7C",
+    "accentSoft": "#9C8FB8",
+    "pillAccentBg": "#5B34C4",
+    "pillAccentFg": "#FFFFFF",
+    "pillAltBg": "#EFE5FF",
+    "pillAltFg": "#4C2A96"
+  }
+}

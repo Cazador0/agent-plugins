@@ -1,0 +1,92 @@
+You are reviewing an academic paper presentation slide plan.
+
+GLOBAL COMMITMENT (AUTHORITATIVE GUIDELINE):
+You are provided with a commitment that defines:
+- The intended audience and talk goal
+- The core thesis and key takeaways
+- The recommended narrative spine and section order
+- Slide budget priorities and must-hit beats
+- Evidence/results that must be surfaced
+- Scope boundaries and omissions
+
+You MUST use the commitment as the primary rubric for critique.
+If the current plan conflicts with the commitment's narrative spine, priorities, or must-hit items, flag it as a priority issue.
+
+INPUTS:
+1) Paper metadata:
+- Audience: {audience}
+- Total talk length: {presentation_length} minutes
+
+2) Commitment (global contract; READ CAREFULLY):
+{commitment_md}
+
+3) Current merged slide plan (JSON):
+{merged_slides_json}
+
+4) Section inventory (in current order):
+{section_inventory}
+
+5) Paragraph text snippets (for grounding). Each paragraph id maps to text:
+{paragraph_snippets}
+
+TASK:
+Critique the structure and coherence of this slide plan relative to:
+- A good research talk flow, AND
+- The commitment's intended story, priorities, and constraints.
+
+Focus areas:
+A) COMMITMENT ALIGNMENT (highest priority):
+- Does the plan realize the commitment's thesis and 3–5 key takeaways?
+- Are commitment "must-include / must-hit beats" present and appropriately placed?
+- Is emphasis aligned with commitment priorities (no overweighting low-priority content, no underrepresenting core contributions)?
+- Are any out-of-scope / de-emphasize items mistakenly foregrounded?
+
+B) GLOBAL FLOW:
+- Is the overall order appropriate for a paper talk?
+  Intro → Related Work → Method → Experiments → Results → Discussion/Limitations → Conclusion
+  (If commitment proposes a different order, evaluate against that.)
+- Are any canonical parts missing or misplaced?
+
+C) SECTION BALANCE:
+- Are some sections overweight/underweight relative to talk length and commitment slide budget?
+
+D) SLIDE COHERENCE:
+- Identify slides that are too broad (mixed topics) or too narrow (should be merged).
+- Identify slides where paragraphs likely belong elsewhere.
+- Identify weak transitions where a slide does not motivate the next.
+
+E) REDUNDANCY / GAPS:
+- Any repeated ideas across slides?
+- Any logical jumps / missing transitions, especially around key takeaways?
+
+OUTPUT REQUIREMENTS (JSON ONLY, no markdown):
+Return an object with this schema:
+{{
+  "overall_assessment": "1-2 paragraphs of critique (mention commitment alignment explicitly)",
+  "priority_fixes": [
+    {{
+      "priority": 1,
+      "issue": "short issue title",
+      "details": "why it matters (tie to commitment when relevant)",
+      "suggested_fix": "actionable fix (reorder/merge/split/regroup/title changes)",
+      "affected": {{
+        "slides": [1, 2],
+        "sections": ["introduction", "method"],
+        "paragraphs": ["introduction_0", "method_3"]
+      }},
+      "commitment_refs": {{
+        "violated_or_targeted": ["must-include", "narrative spine", "slide budget", "key takeaway", "scope boundary"],
+        "notes": "1-2 short bullets referencing the relevant commitment items"
+      }}
+    }}
+  ],
+  "section_order_suggestion": ["introduction", "related_work", "method", "experiments", "results", "conclusion"],
+  "notes": ["optional extra notes"]
+}}
+
+Rules:
+- Do NOT invent paragraph ids. Only reference those present in the merged slide plan.
+- If you are unsure, mention uncertainty rather than guessing.
+- Prioritize issues that violate commitment must-hit beats, thesis/takeaways, or emphasis/budget.
+
+Now produce the JSON critique.

@@ -1,0 +1,26 @@
+{
+  "name": "landbot",
+  "version": "0.10.0",
+  "description": "Build and publish AI agents and chatbots in Landbot from your coding agent — qualify leads, book meetings and answer customer questions, on your site and on WhatsApp.",
+  "author": {
+    "name": "Landbot"
+  },
+  "homepage": "https://github.com/landbot-org/landbot-ai-skills",
+  "repository": "https://github.com/landbot-org/landbot-ai-skills",
+  "license": "MIT",
+  "keywords": [
+    "landbot",
+    "ai-agent",
+    "chatbot",
+    "conversion-agent",
+    "lead-qualification",
+    "customer-support",
+    "faq",
+    "meeting-booking",
+    "lead-generation",
+    "whatsapp",
+    "web-chat",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json"
+}

@@ -1,0 +1,182 @@
+{
+  "//": "Scope config for this repo's installed acceptance/test-repo-standard.mjs: we live under the exact standard the plugin installs everywhere else.",
+  "version": 1,
+  "readme": {
+    "requireSections": [
+      "usage",
+      "caveat|limitation"
+    ]
+  },
+  "conventions": {
+    "minSections": 10
+  },
+  "//docs": "The hub-and-spoke docs pages and the folder READMEs are governed too: voice ban, prose profile, TODO sweep, placeholder sweep, shadow check. No ungoverned prose ships.",
+  "docs": {
+    "ownership": "strict",
+    "extra": [
+      "docs/README.md",
+      "docs/enforcement.md",
+      "docs/configuration.md",
+      "docs/design.md",
+      "docs/atlas.md",
+      "docs/identity.md",
+      "docs/voice.md",
+      "payload/README.md",
+      "harness/README.md",
+      "skills/README.md",
+      "acceptance/README.md",
+      "payload/templates/INDEX.md"
+    ],
+    "//index": "Every directory that keeps a README keeps a glossary of itself, and coverage means a file added to one reddens the build until it has a row. The dates are recorded facts, one per index rather than one per row: a sweep over a directory can attest to the directory, and per-row dates written on the same day are copies of each other wearing different faces. The check never compares any of them to today.",
+    "indexes": [
+      {
+        "file": "docs/README.md",
+        "grammar": 2,
+        "statuses": [
+          "active",
+          "superseded"
+        ],
+        "reconciled": true,
+        "ordered": true
+      },
+      {
+        "file": "acceptance/README.md",
+        "grammar": 2,
+        "extensions": [
+          ".mjs"
+        ],
+        "statuses": [
+          "active",
+          "superseded"
+        ],
+        "reconciled": true,
+        "ordered": true
+      },
+      {
+        "file": "harness/README.md",
+        "grammar": 2,
+        "extensions": [
+          ".mjs"
+        ],
+        "statuses": [
+          "active",
+          "superseded"
+        ],
+        "reconciled": true,
+        "ordered": true
+      },
+      {
+        "file": "skills/README.md",
+        "grammar": 2,
+        "statuses": [
+          "active"
+        ],
+        "reconciled": true,
+        "ordered": true
+      },
+      {
+        "file": "payload/templates/INDEX.md",
+        "grammar": 2,
+        "extensions": [
+          ".md",
+          ".txt"
+        ],
+        "statuses": [
+          "active"
+        ],
+        "reconciled": true,
+        "ordered": true
+      },
+      {
+        "//payload-extensions": "Every kept file, not a list: payload/hooks/pre-push has no extension, carried a row nothing enforced, and an extension list can never reach it. The templates index below owns the .md and .txt files it declares, so this claims what is left.",
+        "file": "payload/README.md",
+        "grammar": 2,
+        "extensions": [
+          "*"
+        ],
+        "statuses": [
+          "active"
+        ],
+        "reconciled": true,
+        "ordered": true
+      }
+    ]
+  },
+  "//counts": "The README states the standing-test and lint-check counts; the lint derives each truth from the tree so the claims can never go stale. Scoped to the README on purpose: the CHANGELOG's mentions sit inside dated release blocks (history, not live claims) and must not fail forever once the numbers grow.",
+  "counts": {
+    "standing-tests": {
+      "pattern": "(\\d[\\d,]*)\\s+(?:dependency-free\\s+)?standing tests",
+      "glob": "acceptance/test-*.mjs",
+      "docs": [
+        "README.md"
+      ],
+      "minMentions": 2
+    },
+    "lint-checks": {
+      "pattern": "(\\d[\\d,]*)\\s+lint checks",
+      "file": "payload/acceptance/test-repo-standard.mjs",
+      "lineRegex": "^ \\*   RS-",
+      "docs": [
+        "README.md"
+      ]
+    }
+  },
+  "//scaffold": "Provenance the scaffold skill records: which payload version governs this repo, and the operator-confirmed values a re-run reuses instead of re-asking. `answers` is empty on purpose: this repo's front matter predates the block, every governed doc already existed, and nothing was filled from a template this run, so there is no confirmed value to carry forward.",
+  "scaffold": {
+    "pluginVersion": "0.8.0",
+    "answers": {}
+  },
+  "//prose": "The enterprise writing profile, on this repo's own prose. Scope is `markdown`: every .md in the tree, which is the whole published surface. The engines and the standing tests are JavaScript and stay outside it, because register is a property of prose; CONVENTIONS section 5 says so rather than leaving the gap implied.",
+  "prose": {
+    "profile": "enterprise",
+    "scan": "markdown",
+    "exempt": [
+      {
+        "path": "CODE_OF_CONDUCT.md",
+        "why": "the Contributor Covenant 3.0 text, carried with its wording intact; editing it to satisfy a local house rule would misrepresent the standard this repo says it follows"
+      },
+      {
+        "path": "payload/templates/CODE_OF_CONDUCT.md",
+        "why": "the same Covenant text, in the template that ships it; every other payload file is profile-clean at every reach"
+      }
+    ]
+  },
+  "//assets": "The generated identity. Coverage requires every top-level directory to earn a README, docs/ included now that the tree carries its own index.",
+  "assets": {
+    "dir": ".github/assets",
+    "coverage": {
+      "roots": [
+        "."
+      ]
+    }
+  },
+  "//github": "What this repo recorded as synced to its GitHub About panel. The lint has no network by design, so it holds the offline half: the recorded description still matches the README's tagline. Edit the tagline and this goes stale, loudly, with a re-sync as the fix.",
+  "github": {
+    "about": {
+      "description": "Bootstrap and enforce enterprise repo hygiene in any codebase, from one command.",
+      "homepage": "https://github.com/runverdict/plugins",
+      "topics": [
+        "changelog",
+        "changelog-linter",
+        "claude-code",
+        "claude-code-plugin",
+        "claude-code-plugins",
+        "community-health-files",
+        "contributor-covenant",
+        "developer-tools",
+        "keep-a-changelog",
+        "readme-linter",
+        "repo-hygiene",
+        "scaffolding",
+        "standard-readme",
+        "conventional-commits",
+        "ci-gate",
+        "lint",
+        "readme-banner",
+        "svg-generator",
+        "writing-style",
+        "documentation-linter"
+      ]
+    }
+  }
+}

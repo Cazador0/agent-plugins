@@ -1,0 +1,14 @@
+{
+  "name": "cascade",
+  "description": "A hybrid task router that cuts LLM cost by sending each task to the cheapest capable model and escalating to a premium model only when needed. Classifies by functional type, complexity (Tier 1-5), privacy, speed and memory; verifies with a cascade and escalates on failure.",
+  "version": "1.2.0",
+  "author": {
+    "name": "Aleksei Tkachev",
+    "email": "tkachev@axioma-ai.ru",
+    "url": "https://github.com/tkachev-ai"
+  },
+  "homepage": "https://github.com/tkachev-ai/cascade",
+  "repository": "https://github.com/tkachev-ai/cascade",
+  "license": "MIT",
+  "keywords": ["llm-routing", "cost-optimization", "local-llm", "model-cascade", "token-saving", "inference"]
+}

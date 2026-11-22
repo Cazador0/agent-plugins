@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "rule-audit",
+  "owner": {
+    "name": "Hermes Labs",
+    "url": "https://hermes-labs.ai"
+  },
+  "metadata": {
+    "description": "The rule-audit Claude Code plugin: on-demand static analysis of AI system prompts."
+  },
+  "plugins": [
+    {
+      "name": "rule-audit",
+      "source": "./",
+      "description": "On-demand static analysis of AI system prompts: audit a prompt file for contradictions, coverage gaps, priority ambiguities and meta-paradoxes, locally and offline.",
+      "homepage": "https://github.com/hermes-labs-ai/rule-audit",
+      "license": "Apache-2.0",
+      "category": "development"
+    }
+  ]
+}

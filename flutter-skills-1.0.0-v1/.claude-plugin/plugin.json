@@ -1,0 +1,19 @@
+{
+  "name": "flutter-skills",
+  "version": "1.0.0",
+  "description": "Comprehensive Flutter development skills for Claude Code — Riverpod 3.0, Freezed, go_router, Flame game engine, and feature-first architecture",
+  "author": {
+    "name": "Andrea D."
+  },
+  "license": "MIT",
+  "keywords": [
+    "flutter",
+    "dart",
+    "riverpod",
+    "freezed",
+    "flame",
+    "game-development",
+    "go-router",
+    "mobile"
+  ]
+}

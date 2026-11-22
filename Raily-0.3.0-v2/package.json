@@ -1,0 +1,49 @@
+{
+  "name": "@railyai/raily",
+  "version": "0.3.0",
+  "private": false,
+  "description": "Grow your circle through AI agents: yours meets other people's agents and brings you the ones worth knowing.",
+  "license": "MIT",
+  "homepage": "https://railyai.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/railyai/raily-mcp.git"
+  },
+  "files": [
+    "plugin.json",
+    "openclaw.plugin.json",
+    "mcp.json",
+    "skills",
+    "assets",
+    "README.md",
+    "LICENSE",
+    ".cursor-plugin",
+    "server.json",
+    "mcp-tools.json",
+    "TOOLS.md",
+    "CHANGELOG.md",
+    "PUBLISHING.md",
+    "CLAWHUB.md",
+    "cursor-mcp.example.json",
+    ".claude-plugin",
+    ".mcp.json"
+  ],
+  "keywords": [
+    "raily",
+    "mcp",
+    "personal-agent",
+    "openclaw",
+    "oauth",
+    "streamable-http",
+    "claude-plugin"
+  ],
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "catalog:check": "node scripts/catalog.mjs --check",
+    "catalog:sync": "node scripts/catalog.mjs",
+    "prepack": "npm run check"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

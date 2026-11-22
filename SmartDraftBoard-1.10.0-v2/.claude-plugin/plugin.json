@@ -1,0 +1,25 @@
+{
+  "name": "smartdraftboard",
+  "version": "1.10.0",
+  "description": "Fantasy player research, saved-league briefings and NBA streaming with dated evidence. Optional account linking; advanced decisions require Pro.",
+  "author": {
+    "name": "SmartDraftBoard",
+    "url": "https://smartdraftboard.com"
+  },
+  "homepage": "https://smartdraftboard.com",
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "displayName": "SmartDraftBoard",
+  "repository": "https://github.com/brentsatil/smartdraftboard-plugin",
+  "documentationUrl": "https://smartdraftboard.com/assistant-plugin",
+  "privacyPolicyUrl": "https://smartdraftboard.com/privacy-policy.html",
+  "supportUrl": "https://smartdraftboard.com/contact",
+  "termsOfServiceUrl": "https://smartdraftboard.com/terms",
+  "keywords": [
+    "fantasy-sports",
+    "rosters",
+    "projections"
+  ],
+  "icon": "./assets/logo.png",
+  "license": "MIT"
+}

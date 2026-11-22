@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>iceberg</title><style>
+@font-face{font-family:"Libre Caslon Text";font-weight:400;src:url("fonts/libre-caslon-text-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Libre Caslon Text";font-weight:700;src:url("fonts/libre-caslon-text-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Libre Caslon Text";font-style:italic;font-weight:400;src:url("fonts/libre-caslon-text-latin-400-italic.woff2") format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1200px;height:630px;position:relative;overflow:hidden;font-family:"Libre Caslon Text",Georgia,serif;background:linear-gradient(180deg,#f7fcfe 0,#eaf6fb 300px,#bfe3ea 300px,#86c6d0 470px,#125f70 560px,#0b3a53 630px)}
+.line{position:absolute;left:0;right:0;top:298px;height:4px;background:#0e7c86}
+.eb{position:absolute;left:84px;top:44px;font:700 20px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#085b65}
+h1{position:absolute;left:80px;top:68px;font-weight:400;font-size:150px;line-height:1;letter-spacing:-.02em;color:#0a2f45}
+.tag{position:absolute;left:84px;top:252px;width:660px;font-style:italic;font-size:30px;line-height:1.2;color:#2b4d60;display:none}
+.sub{position:absolute;left:84px;top:332px;width:640px;font-size:38px;line-height:1.28;color:#0a2f45}
+.sub em{color:#0b3a53}
+.cmd{position:absolute;left:84px;bottom:44px;font:600 24px system-ui,sans-serif;color:#fff;letter-spacing:.01em}
+.chip{position:absolute;left:84px;top:262px;font:700 17px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0a2f45}
+.chip2{position:absolute;left:84px;top:314px;display:none}
+svg{position:absolute;right:70px;top:20px;width:430px;height:560px}
+.stamp{position:absolute;right:64px;top:64px;width:120px;height:120px;border-radius:50%;border:5px solid #0e7c86;background:#f7fcfe;color:#085b65;font-weight:700;font-size:74px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg)}
+</style></head><body>
+<div class="eb">Claude Code plugin</div>
+<h1>iceberg</h1>
+<div class="chip">Above the waterline: what you ship</div>
+<div class="line"></div>
+<div class="sub">Claude writes like a consultant. iceberg makes it write like <em>an engineer.</em></div>
+<div class="cmd">14 Hemingway rules &nbsp;&middot;&nbsp; /plugin marketplace add gagoar/iceberg</div>
+<svg viewBox="0 0 430 560"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7c86" stop-opacity=".75"/><stop offset=".6" stop-color="#0b3a53" stop-opacity=".5"/><stop offset="1" stop-color="#0b3a53" stop-opacity=".1"/></linearGradient></defs>
+<path d="M20 280 L100 170 L150 195 L225 80 L285 135 L330 100 L400 220 L410 280 Z" fill="#fff" stroke="#0e7c86" stroke-width="4" stroke-linejoin="round"/>
+<path d="M285 135 L330 100 L400 220 L410 280 L270 280 Z" fill="#cfe9f1"/>
+<path d="M20 284 L410 284 L425 360 L380 430 L400 500 L300 545 L215 520 L120 548 L55 450 L65 370 L10 330 Z" fill="url(#g)"/>
+<path d="M130 284 L100 380 L150 480 M240 284 L270 390 L220 500 M340 284 L320 370 L370 450" fill="none" stroke="#eaf6fb" stroke-opacity=".45" stroke-width="3"/></svg>
+<div class="stamp">A</div>
+</body></html>

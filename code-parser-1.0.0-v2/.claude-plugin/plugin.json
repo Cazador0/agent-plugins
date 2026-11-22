@@ -1,0 +1,35 @@
+{
+  "name": "code-parser",
+  "version": "1.0.0",
+  "description": "Index Dart, Python, and TypeScript codebases with code-parser to slash LLM token consumption by 70–97%. Extracts classes, methods, and exact line ranges so Claude reads only the code that matters instead of entire files.",
+  "author": {
+    "name": "code-parser contributors",
+    "url": "https://github.com/M97Chahboun/code-parser-plugin"
+  },
+  "repository": "https://github.com/M97Chahboun/code-parser-plugin",
+  "homepage": "https://github.com/M97Chahboun/code-parser-plugin",
+  "keywords": [
+    "dart",
+    "python",
+    "typescript",
+    "token-reduction",
+    "code-navigation",
+    "ast",
+    "indexing",
+    "performance",
+    "flutter",
+    "llm"
+  ],
+  "license": "MIT",
+  "components": {
+    "commands": [
+      "commands/"
+    ],
+    "agents": [
+      "agents/"
+    ],
+    "skills": [
+      "skills/"
+    ]
+  }
+}

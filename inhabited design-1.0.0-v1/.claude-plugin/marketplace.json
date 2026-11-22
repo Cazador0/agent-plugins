@@ -1,0 +1,25 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "inhabited-design",
+  "owner": {
+    "name": "Shimin Zhang"
+  },
+  "metadata": {
+    "description": "Polished, target-user-rated design via Verbalized Sampling at every input."
+  },
+  "plugins": [
+    {
+      "name": "inhabited-design",
+      "source": "./",
+      "description": "Builds polished web apps/pages/tools/assets via Verbalized Sampling at every design input; grounded in the VS and Intent Factored Generation (IFG) methods.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Shimin Zhang"
+      },
+      "homepage": "https://github.com/Shimin-Zhang/inhabited-design",
+      "license": "Apache-2.0",
+      "category": "design",
+      "tags": ["design", "frontend", "ui", "ux", "verbalized-sampling"]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rust-cli-skills",
+  "version": "1.0.1",
+  "description": "Independent skills for fast, resource-conscious Rust command-line utilities.",
+  "author": {
+    "name": "Dankosik",
+    "url": "https://github.com/Dankosik"
+  },
+  "homepage": "https://github.com/Dankosik/rust-cli-skills",
+  "repository": "https://github.com/Dankosik/rust-cli-skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "developer-tools",
+    "rust",
+    "cli"
+  ],
+  "extensions": {
+    "io.github.dankosik.distribution": {
+      "displayName": "Rust CLI Skills",
+      "shortDescription": "Independent skills for fast, resource-conscious Rust command-line utilities.",
+      "longDescription": "16 independent skills for Rust command-line tools. Implement requested behavior, preserve project choices, and match evidence to ownership, I/O, process, platform, and resource contracts.",
+      "defaultPrompt": [
+        "Implement this Rust CLI requirement with our existing parser and supported Rust version. Complete applicable checks and fix failures caused by the change.",
+        "Add focused tests for this command's stdout, stderr, exit status, and affected file effects. Use only the process or OS boundary the claim needs.",
+        "Assess why this Rust command retains memory as input grows. Separate supported ownership findings from hypotheses; do not edit or claim unmeasured savings."
+      ],
+      "brandColor": "#B54A31",
+      "skillCount": 16
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "wazatator",
+  "description": "Wazatator: evaluate and improve Agent Skills with Claude Code",
+  "owner": {
+    "name": "Engineering Software Lab (ESL)",
+    "email": "daniel.l@eswlab.com"
+  },
+  "plugins": [
+    {
+      "name": "wazatator",
+      "source": "./",
+      "description": "Run eval suites, quality checks, and trigger tests for your Agent Skills through Claude Code, then fix what fails"
+    }
+  ]
+}

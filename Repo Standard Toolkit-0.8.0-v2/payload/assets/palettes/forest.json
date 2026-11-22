@@ -1,0 +1,22 @@
+{
+  "//": "Palette preset for payload/assets/generate.mjs. Copy the `palette` object into your manifest's brand.palette, or let the identity skill do it. Every role is named for its JOB in the artwork, never for a colour.",
+  "name": "forest",
+  "description": "Deep desaturated forest ground, emerald and gold accents. The instrument-deck identity: dark, calm, high contrast.",
+  "palette": {
+    "groundDeep": "#071B12",
+    "groundMid": "#0E3122",
+    "ground": "#0A2418",
+    "waveNear": "#041209",
+    "waveFar": "#030D07",
+    "text": "#EAF0EA",
+    "textMuted": "#9DB3A4",
+    "rim": "#96C8AA",
+    "accent": "#46C088",
+    "accentAlt": "#E2C079",
+    "accentSoft": "#8FB89E",
+    "pillAccentBg": "#1F6E47",
+    "pillAccentFg": "#FFFFFF",
+    "pillAltBg": "#F6EDD0",
+    "pillAltFg": "#805E16"
+  }
+}

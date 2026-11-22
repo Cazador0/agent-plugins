@@ -1,0 +1,26 @@
+{
+  "name": "arcdeck",
+  "description": "Convert academic PDF papers into polished, narrative-driven PowerPoint presentations using 13 specialized AI agents. Based on Rhetorical Structure Theory (RST) discourse parsing with multi-agent critique-revise-judge refinement loops and CARP+ aesthetic design principles.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Tarik Can Ozden, Sachidanand VS, Furkan Horoz, Ozgur Kara, Junho Kim, James M. Rehg",
+    "email": "tozden2@illinois.edu"
+  },
+  "homepage": "https://arcdeck.org/",
+  "repository": "https://github.com/RehgLab/ArcDeck",
+  "license": "MIT",
+  "keywords": [
+    "academic",
+    "paper-to-slides",
+    "presentation",
+    "powerpoint",
+    "pptx",
+    "discourse-parsing",
+    "rst",
+    "multi-agent",
+    "narrative",
+    "slide-generation",
+    "pdf",
+    "research"
+  ]
+}

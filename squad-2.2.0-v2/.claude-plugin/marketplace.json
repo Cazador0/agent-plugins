@@ -1,0 +1,15 @@
+{
+  "name": "build-squad",
+  "description": "Build Squad's Claude Code adapter: five specialized roles, disciplined pipelines, human gates, and a mechanical security hook.",
+  "owner": {
+    "name": "Marc Sturlese",
+    "url": "https://github.com/sturlese"
+  },
+  "plugins": [
+    {
+      "name": "squad",
+      "source": "./",
+      "description": "Build Squad's Claude Code adapter: five specialized roles, conversational specs, a security hook, and delivery pipelines."
+    }
+  ]
+}

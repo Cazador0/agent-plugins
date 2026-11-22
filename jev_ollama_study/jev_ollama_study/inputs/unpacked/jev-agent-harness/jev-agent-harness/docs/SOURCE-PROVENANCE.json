@@ -1,0 +1,20 @@
+{
+  "scope": "Source bytes retained in the supplied workspace; selected governance, contract and handoff sections reviewed",
+  "sources": [
+    {
+      "name": "deep-research-report (5).md",
+      "sha256": "1fdb027bcbab29e437c8b168057ede5e8578b9c06b1db2bfe2c8ffebe5e70ab9"
+    },
+    {
+      "name": "skills-research-to-spec.md",
+      "sha256": "8716aa53e4354384a632dde93957f91fc42383d52181ec25c0ee5a94b2199e86"
+    },
+    {
+      "name": "Zed_Agent_Ollama_Repository_Intelligence_Research(2).md",
+      "sha256": "3f86a71daf5c67197dfe66f4502b911db1ea2ab0b6107d1030e6fe0fc3f32733"
+    }
+  ],
+  "accepted_factory_decision": "D-a64e2dce216900d9efa3da5e",
+  "q4_q16_definitions": "unresolved",
+  "breakdown_skills_installed_in_build_environment": []
+}

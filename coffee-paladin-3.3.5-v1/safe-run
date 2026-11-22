@@ -1,0 +1,1334 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+safe-run - starts a heavy job under thermal supervision.
+
+What it does that a plain launch does not:
+  1. checks BEFORE starting whether the Mac is already hot (and refuses to start),
+  2. runs the job at low priority and background QoS (efficiency cores),
+  3. gives it its own process group, so coffee-paladin can pause it together with its children,
+  4. registers it in ~/.coffee-paladin/managed/ so the guard knows the job explicitly and
+     never has to recognise it by name,
+  5. enforces a time budget (6 h by default) - then SIGTERM, and SIGKILL 30 s later,
+  6. prints a summary at the end: duration, peak temperature, whether it was ever paused.
+
+Usage:
+  safe-run -- ffmpeg -i in.mp4 ...
+  safe-run --hours 3 --name scan -- python scan.py 6 1000000
+  safe-run --allow-hot -- ...      # start even though the Mac is warm (deliberately)
+  safe-run --wait-cool -- ...      # on a hot Mac wait for cooldown instead of refusing (exit 3)
+  safe-run --grace 120 -- ...      # seconds between SIGTERM and SIGKILL when cleaning up (default 30)
+  safe-run --cores 6 -- ...        # declare how many cores this job chews; enforced via the CPU limit
+  safe-run --queue-priority 3 ...  # admission queue rank, 0 first .. 9 last (default 5)
+  safe-run --after NAME -- ...     # start only after the safe-run job NAME finishes
+  safe-run --normal -- ...         # all cores, normal priority (overrides job_cores_mode)
+  safe-run --efficiency -- ...     # efficiency cores only (overrides job_cores_mode)
+  safe-run --cpu-limit 80 -- ...   # cap the job at 80% duty (overrides job_cpu_percent)
+  safe-run --allow-sleep -- ...    # do not hold the Mac awake for this job
+  safe-run --progress-interval 300 -- ...  # the job promises to touch $PALADIN_PROGRESS
+                                   # about every 300 s; the guard may then say
+                                   # "this job may be stalled" (advisory, never a signal)
+
+Defaults come from ~/.coffee-paladin/config.json: job_cores_mode ("efficiency" or "all")
+and job_cpu_percent (95 = full speed with a sliver of headroom; below 100 the whole
+process group gets cpulimit-style micro-pauses, so it also works for tools that ignore
+thread options). The temperature itself is always the guard's job.
+
+Language: TG_LANG=en|pl, or "lang" in ~/.coffee-paladin/config.json. Default: en.
+"""
+
+import datetime
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+BASE = os.environ.get("TG_BASE") or os.path.join(HOME, ".coffee-paladin")
+BASE = os.path.expanduser(BASE)   # TG_BASE lets tests run in isolation.
+MANAGED_DIR = os.path.join(BASE, "managed")
+PROGRESS_DIR = os.path.join(BASE, "progress")
+HISTORY_EVENTS_PATH = os.path.join(BASE, "history_events.jsonl")
+HISTORY_EVENTS_MAX_BYTES = 5 * 1024 * 1024
+HISTORY_EVENTS_GENERATIONS = 5
+
+
+def _rotate_events(path):
+    """Deliberate copy of guard.rotate() (same generation scheme, same limits).
+
+    Without it, a machine where only safe-run writes events - the daemon
+    disabled, a queue still running - would grow the file without bound.
+    """
+    try:
+        if os.path.getsize(path) <= HISTORY_EVENTS_MAX_BYTES:
+            return
+    except OSError:
+        return
+    try:
+        oldest = "%s.%d" % (path, HISTORY_EVENTS_GENERATIONS)
+        if os.path.exists(oldest):
+            os.remove(oldest)
+        for n in range(HISTORY_EVENTS_GENERATIONS - 1, 0, -1):
+            source = "%s.%d" % (path, n)
+            if os.path.exists(source):
+                os.replace(source, "%s.%d" % (path, n + 1))
+        os.replace(path, path + ".1")
+    except OSError:
+        pass
+
+
+def event_name(name):
+    """A job name safe for the event stream: no paths, no control bytes.
+
+    `--name` is free text and people paste paths into it; the stream promises
+    to carry neither paths nor client names hidden in them.
+    """
+    s = os.path.basename(str(name or "?")).strip()
+    s = "".join(ch for ch in s if ch >= " ")[:64]
+    return s or "?"
+
+
+def event_jsonl(etype, source="safe-run", **fields):
+    """Append one event to history_events.jsonl; same contract as guard.event_jsonl.
+
+    No command line and no paths on purpose (they can hold client names and
+    tokens). Telemetry must never break a start.
+    """
+    try:
+        # Record construction sits INSIDE the try: it touches the clock, and a
+        # telemetry line must never take down a job start with it.
+        rec = {"time": time.strftime("%Y-%m-%d %H:%M:%S%z"),
+               "epoch": round(time.time(), 1), "type": etype, "source": source}
+        rec.update({k: v for k, v in fields.items() if v is not None})
+        _rotate_events(HISTORY_EVENTS_PATH)
+        with open(HISTORY_EVENTS_PATH, "a") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+HIST = os.path.join(BASE, "history.csv")
+GUARD = os.path.join(HOME, ".local/bin/coffee-paladin")
+THERMALSTATE = os.path.join(HOME, ".local/bin/thermalstate")
+AGENT_LABEL = "pl.pawel.coffee-paladin"
+
+
+SUPPORTED_LANGS = ("en", "pl", "ru", "zh", "es")
+
+
+def abs_epoch(s):
+    """Return an absolute epoch parsed from `ts()` output.
+
+    Accept timestamps with or without a UTC offset; rows before 2.1.8 have no
+    offset. Return 0.0 when the input is not parseable, including non-strings.
+    This is an intentional copy of `guard.abs_epoch`; tests/test_spojnosc.py keeps
+    all copies aligned.
+    """
+    # Evidence-file parser: it must never raise. One bad row must not abort the
+    # whole document. Narrowing `except` to (ValueError, OverflowError) loses
+    # tolerance for non-strings: 123 raises AttributeError, b"..." raises TypeError.
+    if not isinstance(s, str):
+        return 0.0
+    s = s.strip()
+    if len(s) < 19:
+        return 0.0
+    try:
+        if len(s) >= 24 and s[19] in "+-":
+            return datetime.datetime.strptime(s[:24], "%Y-%m-%d %H:%M:%S%z").timestamp()
+        return time.mktime(time.strptime(s[:19], "%Y-%m-%d %H:%M:%S"))
+    except Exception:      # noqa: BLE001 - contract: never raise
+        return 0.0
+
+
+def _lang():
+    v = (os.environ.get("TG_LANG") or "").lower()[:2]
+    if v in SUPPORTED_LANGS:
+        return v
+    try:
+        with open(os.path.join(BASE, "config.json")) as f:
+            v = (json.load(f).get("lang") or "").lower()[:2]
+        if v in SUPPORTED_LANGS:
+            return v
+    except Exception:
+        pass
+    return "en"
+
+
+LANG = _lang()
+
+PL = {
+    "safe-run: unknown option %s": "safe-run: nieznana opcja %s",
+    "safe-run: SIGTERM at %s unless the job ends first (--hours %.1f)":
+        "safe-run: SIGTERM o %s, chyba że zadanie skończy się wcześniej (--hours %.1f)",
+    "safe-run: thermal state=%s, battery=%s, time budget=%.1f h":
+        "safe-run: stan termiczny=%s, bateria=%s, limit czasu=%.1f h",
+    "safe-run: REFUSING TO START - the Mac is already hot. Use --wait-cool to wait, let it cool down, or pass --allow-hot.":
+        "safe-run: ODMOWA STARTU - Mac jest już gorący. Użyj --wait-cool żeby poczekać, daj mu ostygnąć albo użyj --allow-hot.",
+    "safe-run: --wait-cool - the Mac is hot (%s), waiting until it cools down (checking every 60 s)":
+        "safe-run: --wait-cool - Mac jest gorący (%s), czekam aż ostygnie (sprawdzam co 60 s)",
+    "safe-run: cooled down after %d min - starting the job":
+        "safe-run: ostygło po %d min - startuję zadanie",
+    "safe-run: --after %s - waiting until that job finishes":
+        "safe-run: --after %s - czekam, aż tamto zadanie się skończy",
+    "safe-run: admitted - starting the job":
+        "safe-run: wpuszczone - startuję zadanie",
+    "safe-run: waiting for admission (declared %d core(s), %d job(s) ahead)":
+        "safe-run: czekam na wpuszczenie (zadeklarowane rdzenie: %d, zadań przede mną: %d)",
+    "safe-run: WARNING - admission control is on but the guard's snapshot is stale; starting without admission":
+        "safe-run: UWAGA - admission control włączone, ale migawka bezpiecznika jest nieświeża; startuję bez wpuszczania",
+    "safe-run: --cores %d caps the CPU limit at %d%%":
+        "safe-run: --cores %d ogranicza limit CPU do %d%%",
+    "safe-run: cleaning up %d leftover process(es) from the job's group (SIGTERM, then SIGKILL after %d s)":
+        "safe-run: sprzątam %d proces(y) pozostałe w grupie zadania (SIGTERM, po %d s SIGKILL)",
+    "safe-run: WARNING - the job left %d process(es) running in its group (pids: %s) - no time budget applies to them":
+        "safe-run: UWAGA - zadanie zostawiło w swojej grupie %d działających procesów (pidy: %s) - limit czasu ich już nie obejmuje",
+    "safe-run: coffee-paladin is not running - trying to start it...":
+        "safe-run: coffee-paladin nie działa - próbuję uruchomić...",
+    "safe-run: WARNING - the guard did not start, this job will NOT be supervised.":
+        "safe-run: UWAGA - guard nie wstał, zadanie NIE będzie pilnowane.",
+    "safe-run: cannot start: %r": "safe-run: nie mogę uruchomić: %r",
+    "safe-run: TIME BUDGET %.1f h reached - terminating the job (SIGTERM)":
+        "safe-run: LIMIT CZASU %.1f h - kończę zadanie (SIGTERM)",
+    "safe-run: %s - exit code %s, took %dh %dm, peak temperature %s%s":
+        "safe-run: %s - kod %s, czas %dh %dm, max temperatura %s%s",
+    "safe-run: the job was stopped by signal %d - check ~/.coffee-paladin/guard.log":
+        "safe-run: zadanie zatrzymane sygnałem %d - sprawdź ~/.coffee-paladin/guard.log",
+    "finished": "zakonczone",
+    "failed": "nieudane",
+    "n/a": "n/d",
+    "terminated by the time budget": "ubite przez limit czasu",
+    "safe-run: cores=%s, CPU limit=%d%%": "safe-run: rdzenie=%s, limit CPU=%d%%",
+    "all": "wszystkie",
+    "efficiency only": "tylko energooszczędne (E)",
+    "the guard reports a hot machine": "guard zgłasza gorącą maszynę",
+    "safe-run: already inside a supervised job - running the command directly":
+        "safe-run: jesteśmy już w nadzorowanym zadaniu - uruchamiam polecenie wprost",
+    "safe-run: WARNING - the guard's snapshot is stale, the daemon is probably not running. This job will start, but NOTHING will supervise its temperature.":
+        "safe-run: UWAGA - migawka bezpiecznika jest nieświeża, demon najpewniej nie działa. Zadanie wystartuje, ale NIKT nie będzie pilnował jego temperatury.",
+}
+
+RU = {
+    "safe-run: unknown option %s": "safe-run: неизвестный параметр %s",
+    "safe-run: SIGTERM at %s unless the job ends first (--hours %.1f)": "safe-run: SIGTERM в %s, если задача не завершится раньше (--hours %.1f)",
+    "safe-run: thermal state=%s, battery=%s, time budget=%.1f h":
+        "safe-run: термосостояние=%s, батарея=%s, лимит времени=%.1f ч",
+    "safe-run: REFUSING TO START - the Mac is already hot. Use --wait-cool to wait, let it cool down, or pass --allow-hot.":
+        "safe-run: ОТКАЗ ЗАПУСКА - Mac уже горячий. Используйте --wait-cool чтобы подождать, дайте ему остыть или передайте --allow-hot.",
+    "safe-run: --wait-cool - the Mac is hot (%s), waiting until it cools down (checking every 60 s)":
+        "safe-run: --wait-cool - Mac горячий (%s), жду остывания (проверка каждые 60 с)",
+    "safe-run: cooled down after %d min - starting the job":
+        "safe-run: остыл через %d мин - запускаю задачу",
+    "safe-run: --after %s - waiting until that job finishes":
+        "safe-run: --after %s - жду завершения той задачи",
+    "safe-run: admitted - starting the job":
+        "safe-run: допущено - запускаю задачу",
+    "safe-run: waiting for admission (declared %d core(s), %d job(s) ahead)":
+        "safe-run: жду допуска (заявлено ядер: %d, задач впереди: %d)",
+    "safe-run: WARNING - admission control is on but the guard's snapshot is stale; starting without admission":
+        "safe-run: ВНИМАНИЕ - admission control включён, но снимок защитника устарел; запускаю без допуска",
+    "safe-run: --cores %d caps the CPU limit at %d%%":
+        "safe-run: --cores %d ограничивает лимит CPU до %d%%",
+    "safe-run: cleaning up %d leftover process(es) from the job's group (SIGTERM, then SIGKILL after %d s)":
+        "safe-run: убираю %d оставшихся процессов из группы задачи (SIGTERM, через %d с SIGKILL)",
+    "safe-run: WARNING - the job left %d process(es) running in its group (pids: %s) - no time budget applies to them":
+        "safe-run: ВНИМАНИЕ - задача оставила в своей группе %d работающих процессов (pid: %s) - лимит времени на них больше не действует",
+    "safe-run: coffee-paladin is not running - trying to start it...":
+        "safe-run: coffee-paladin не работает - пробую запустить...",
+    "safe-run: WARNING - the guard did not start, this job will NOT be supervised.":
+        "safe-run: ВНИМАНИЕ - guard не запустился, задача останется БЕЗ присмотра.",
+    "safe-run: cannot start: %r": "safe-run: не могу запустить: %r",
+    "safe-run: TIME BUDGET %.1f h reached - terminating the job (SIGTERM)":
+        "safe-run: ЛИМИТ ВРЕМЕНИ %.1f ч исчерпан - завершаю задачу (SIGTERM)",
+    "safe-run: %s - exit code %s, took %dh %dm, peak temperature %s%s":
+        "safe-run: %s - код %s, время %dч %dм, пик температуры %s%s",
+    "safe-run: the job was stopped by signal %d - check ~/.coffee-paladin/guard.log":
+        "safe-run: задача остановлена сигналом %d - смотрите ~/.coffee-paladin/guard.log",
+    "finished": "завершено",
+    "failed": "неудачно",
+    "n/a": "н/д",
+    "terminated by the time budget": "завершено по лимиту времени",
+    "safe-run: cores=%s, CPU limit=%d%%": "safe-run: ядра=%s, лимит CPU=%d%%",
+    "all": "все",
+    "efficiency only": "только энергоэффективные (E)",
+    "the guard reports a hot machine": "страж сообщает о горячей машине",
+    "safe-run: already inside a supervised job - running the command directly":
+        "safe-run: уже внутри контролируемой задачи - запускаю команду напрямую",
+    "safe-run: WARNING - the guard's snapshot is stale, the daemon is probably not running. This job will start, but NOTHING will supervise its temperature.":
+        "safe-run: ВНИМАНИЕ - снимок защиты устарел, демон скорее всего не работает. Задача запустится, но НИКТО не будет следить за её температурой.",
+}
+
+ZH = {
+    "safe-run: unknown option %s": "safe-run: 未知选项 %s",
+    "safe-run: SIGTERM at %s unless the job ends first (--hours %.1f)": "safe-run: 将在 %s 发送 SIGTERM,除非任务提前结束(--hours %.1f)",
+    "safe-run: thermal state=%s, battery=%s, time budget=%.1f h":
+        "safe-run: 热状态=%s, 电池=%s, 时间预算=%.1f 小时",
+    "safe-run: REFUSING TO START - the Mac is already hot. Use --wait-cool to wait, let it cool down, or pass --allow-hot.":
+        "safe-run: 拒绝启动 - Mac 已经过热。可用 --wait-cool 等待降温、让它冷却或使用 --allow-hot。",
+    "safe-run: --wait-cool - the Mac is hot (%s), waiting until it cools down (checking every 60 s)":
+        "safe-run: --wait-cool - Mac 过热 (%s), 等待降温 (每 60 秒检查一次)",
+    "safe-run: cooled down after %d min - starting the job":
+        "safe-run: %d 分钟后已降温 - 启动任务",
+    "safe-run: --after %s - waiting until that job finishes":
+        "safe-run: --after %s - 等待该任务结束",
+    "safe-run: admitted - starting the job":
+        "safe-run: 已获准入 - 启动任务",
+    "safe-run: waiting for admission (declared %d core(s), %d job(s) ahead)":
+        "safe-run: 等待准入 (声明核心数: %d, 前面还有 %d 个任务)",
+    "safe-run: WARNING - admission control is on but the guard's snapshot is stale; starting without admission":
+        "safe-run: 警告 - 已启用准入控制, 但守护进程快照已过期; 不经准入直接启动",
+    "safe-run: --cores %d caps the CPU limit at %d%%":
+        "safe-run: --cores %d 将 CPU 限制压到 %d%%",
+    "safe-run: cleaning up %d leftover process(es) from the job's group (SIGTERM, then SIGKILL after %d s)":
+        "safe-run: 清理任务进程组中残留的 %d 个进程 (SIGTERM, %d 秒后 SIGKILL)",
+    "safe-run: WARNING - the job left %d process(es) running in its group (pids: %s) - no time budget applies to them":
+        "safe-run: 警告 - 任务在其进程组中留下了 %d 个仍在运行的进程 (pid: %s) - 时间预算不再约束它们",
+    "safe-run: coffee-paladin is not running - trying to start it...":
+        "safe-run: coffee-paladin 未运行 - 正在尝试启动...",
+    "safe-run: WARNING - the guard did not start, this job will NOT be supervised.":
+        "safe-run: 警告 - guard 未能启动, 该任务将不受监管。",
+    "safe-run: cannot start: %r": "safe-run: 无法启动: %r",
+    "safe-run: TIME BUDGET %.1f h reached - terminating the job (SIGTERM)":
+        "safe-run: 已达到时间预算 %.1f 小时 - 正在终止任务 (SIGTERM)",
+    "safe-run: %s - exit code %s, took %dh %dm, peak temperature %s%s":
+        "safe-run: %s - 退出码 %s, 用时 %d 小时 %d 分, 峰值温度 %s%s",
+    "safe-run: the job was stopped by signal %d - check ~/.coffee-paladin/guard.log":
+        "safe-run: 任务被信号 %d 停止 - 请查看 ~/.coffee-paladin/guard.log",
+    "finished": "已完成",
+    "failed": "失败",
+    "n/a": "无",
+    "terminated by the time budget": "因时间预算终止",
+    "safe-run: cores=%s, CPU limit=%d%%": "safe-run: 核心=%s, CPU 限制=%d%%",
+    "all": "全部",
+    "efficiency only": "仅能效核心 (E)",
+    "the guard reports a hot machine": "守卫报告机器过热",
+    "safe-run: already inside a supervised job - running the command directly":
+        "safe-run: 已在受监管的任务中 - 直接运行该命令",
+    "safe-run: WARNING - the guard's snapshot is stale, the daemon is probably not running. This job will start, but NOTHING will supervise its temperature.":
+        "safe-run: 警告 - 守护的快照已过期,守护进程很可能没有运行。任务会启动,但没有任何程序会监控其温度。",
+}
+
+ES = {
+    "safe-run: unknown option %s": "safe-run: opción desconocida %s",
+    "safe-run: SIGTERM at %s unless the job ends first (--hours %.1f)": "safe-run: SIGTERM a las %s salvo que el trabajo termine antes (--hours %.1f)",
+    "safe-run: thermal state=%s, battery=%s, time budget=%.1f h":
+        "safe-run: estado térmico=%s, batería=%s, límite de tiempo=%.1f h",
+    "safe-run: REFUSING TO START - the Mac is already hot. Use --wait-cool to wait, let it cool down, or pass --allow-hot.":
+        "safe-run: ME NIEGO A EMPEZAR - el Mac ya está caliente. Usa --wait-cool para esperar, déjalo enfriarse o pasa --allow-hot.",
+    "safe-run: --wait-cool - the Mac is hot (%s), waiting until it cools down (checking every 60 s)":
+        "safe-run: --wait-cool - el Mac está caliente (%s), esperando a que se enfríe (comprobando cada 60 s)",
+    "safe-run: cooled down after %d min - starting the job":
+        "safe-run: se enfrió tras %d min - arrancando la tarea",
+    "safe-run: --after %s - waiting until that job finishes":
+        "safe-run: --after %s - esperando a que esa tarea termine",
+    "safe-run: admitted - starting the job":
+        "safe-run: admitida - arrancando la tarea",
+    "safe-run: waiting for admission (declared %d core(s), %d job(s) ahead)":
+        "safe-run: esperando admisión (núcleos declarados: %d, tareas por delante: %d)",
+    "safe-run: WARNING - admission control is on but the guard's snapshot is stale; starting without admission":
+        "safe-run: AVISO - admission control está activo pero la instantánea del guardián está caducada; arrancando sin admisión",
+    "safe-run: --cores %d caps the CPU limit at %d%%":
+        "safe-run: --cores %d limita el CPU al %d%%",
+    "safe-run: cleaning up %d leftover process(es) from the job's group (SIGTERM, then SIGKILL after %d s)":
+        "safe-run: limpiando %d proceso(s) restantes del grupo de la tarea (SIGTERM, SIGKILL tras %d s)",
+    "safe-run: WARNING - the job left %d process(es) running in its group (pids: %s) - no time budget applies to them":
+        "safe-run: AVISO - la tarea dejó %d proceso(s) en su grupo (pids: %s) - el límite de tiempo ya no les aplica",
+    "safe-run: coffee-paladin is not running - trying to start it...":
+        "safe-run: coffee-paladin no está funcionando - intentando arrancarlo...",
+    "safe-run: WARNING - the guard did not start, this job will NOT be supervised.":
+        "safe-run: AVISO - el guard no arrancó, esta tarea NO estará supervisada.",
+    "safe-run: cannot start: %r": "safe-run: no puedo arrancar: %r",
+    "safe-run: TIME BUDGET %.1f h reached - terminating the job (SIGTERM)":
+        "safe-run: LÍMITE DE TIEMPO %.1f h alcanzado - terminando la tarea (SIGTERM)",
+    "safe-run: %s - exit code %s, took %dh %dm, peak temperature %s%s":
+        "safe-run: %s - código %s, duró %dh %dm, temperatura máxima %s%s",
+    "safe-run: the job was stopped by signal %d - check ~/.coffee-paladin/guard.log":
+        "safe-run: la tarea fue detenida por la señal %d - revisa ~/.coffee-paladin/guard.log",
+    "finished": "terminada",
+    "failed": "fallida",
+    "n/a": "n/d",
+    "terminated by the time budget": "terminada por el límite de tiempo",
+    "safe-run: cores=%s, CPU limit=%d%%": "safe-run: núcleos=%s, límite de CPU=%d%%",
+    "all": "todos",
+    "efficiency only": "solo los de eficiencia (E)",
+    "the guard reports a hot machine": "el guardián informa de una máquina caliente",
+    "safe-run: already inside a supervised job - running the command directly":
+        "safe-run: ya dentro de una tarea supervisada - ejecuto el comando directamente",
+    "safe-run: WARNING - the guard's snapshot is stale, the daemon is probably not running. This job will start, but NOTHING will supervise its temperature.":
+        "safe-run: AVISO - la instantanea del guardian esta obsoleta, el demonio probablemente no esta en marcha. La tarea arrancara, pero NADIE vigilara su temperatura.",
+}
+
+DICTS = {"pl": PL, "ru": RU, "zh": ZH, "es": ES}
+
+
+def T(s):
+    return DICTS.get(LANG, {}).get(s, s)
+
+HOT = ("serious", "critical")
+
+
+def cfg():
+    d = {"batt_pause_c": 40.0}
+    try:
+        with open(os.path.join(BASE, "config.json")) as f:
+            d.update(json.load(f))
+    except Exception:
+        pass
+    return d
+
+
+def sh(cmd, timeout=15):
+    # After a timeout, the child must be killed: communicate() only raises, and
+    # the process keeps running. In the daemon this left hung macmon processes and
+    # stopped the loop. The same failure would be quieter here.
+    p = None
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        out, _ = p.communicate(timeout=timeout)
+        return out.decode("utf-8", "replace")
+    except Exception:
+        if p is not None and p.poll() is None:
+            try:
+                p.kill()
+                p.communicate(timeout=2)
+            except Exception:
+                pass
+        return ""
+
+
+def thermal_state():
+    out = sh([THERMALSTATE]).strip()
+    return out if out else "unknown"
+
+
+def batt_temp():
+    import re
+    out = sh(["ioreg", "-r", "-c", "AppleSmartBattery", "-d", "1", "-w", "0"])
+    m = re.search(r'"Temperature"\s*=\s*(\d+)', out)
+    if not m:
+        return None
+    # Same normalization as the guard: controllers report hundredths, tenths, or
+    # whole degrees. Hardcoding /100 produced 4.4 C instead of 44 C, so the
+    # battery start gate never fired on that Mac.
+    v = float(m.group(1))
+    for _ in range(4):
+        if v <= 100.0:
+            break
+        v /= 10.0
+    return v if 0.0 < v <= 100.0 else None
+
+
+def guard_running():
+    return guard_alive()
+
+
+def start_guard():
+    uid = os.getuid()
+    subprocess.call(["launchctl", "kickstart", "-k", "gui/%d/%s" % (uid, AGENT_LABEL)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    return guard_running()
+
+
+def parse():
+    args = sys.argv[1:]
+    c = cfg()
+    # 20 h, not 6: the budget is the anti-zombie fuse, not a thermal one, and 6 h killed two
+    # cold multi-hour transfers whose failure then looked like the network (23.08). A day
+    # still ends an agent loop nobody is watching; SAFE_RUN_HOURS or --hours set the rest.
+    opt = {"hours": float(os.environ.get("SAFE_RUN_HOURS", 20)), "name": None,
+           "allow_hot": False, "allow_sleep": False, "wait_cool": False,
+           # Defaults from config.json; the menu bar controls them with toggles.
+           "normal": (c.get("job_cores_mode") or "efficiency") == "all",
+           # 95, not 100: same default as guard DEFAULTS and the documentation.
+           "cpu_limit": float(c.get("job_cpu_percent") or 95),
+           # 30 s = previous fixed window between SIGTERM and SIGKILL.
+           "grace": 30.0,
+           # Admission control (guard arbiter): declared cores, queue rank,
+           # and an optional job to wait for. cores=None means "not declared";
+           # with admission_control on it defaults to the P-core count.
+           "cores": None, "priority": 5, "after": None,
+           # Progress heartbeat (advisory only): the job touches the file safe-run
+           # hands it in $PALADIN_PROGRESS; a declared interval lets the guard say
+           # "this job may be stalled" instead of a monitor guessing thresholds.
+           "progress_interval": None}
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--":
+            i += 1
+            break
+        elif a == "--hours" and i + 1 < len(args):
+            opt["hours"] = float(args[i + 1]); i += 2
+        elif a == "--name" and i + 1 < len(args):
+            opt["name"] = args[i + 1]; i += 2
+        elif a == "--cpu-limit" and i + 1 < len(args):
+            opt["cpu_limit"] = float(args[i + 1]); i += 2
+        elif a == "--allow-hot":
+            opt["allow_hot"] = True; i += 1
+        elif a == "--wait-cool":
+            opt["wait_cool"] = True; i += 1
+        elif a == "--grace" and i + 1 < len(args):
+            opt["grace"] = float(args[i + 1]); i += 2
+        elif a == "--cores" and i + 1 < len(args):
+            opt["cores"] = int(args[i + 1]); i += 2
+        elif a == "--queue-priority" and i + 1 < len(args):
+            opt["priority"] = int(args[i + 1]); i += 2
+        elif a == "--after" and i + 1 < len(args):
+            opt["after"] = args[i + 1]; i += 2
+        elif a == "--progress-interval" and i + 1 < len(args):
+            opt["progress_interval"] = max(1.0, float(args[i + 1])); i += 2
+        elif a == "--normal":
+            opt["normal"] = True; i += 1
+        elif a == "--efficiency":
+            opt["normal"] = False; i += 1
+        elif a == "--allow-sleep":
+            opt["allow_sleep"] = True; i += 1
+        elif a in ("-h", "--help"):
+            print(__doc__); sys.exit(0)
+        elif a.startswith("-"):
+            print(T("safe-run: unknown option %s") % a); sys.exit(2)
+        else:
+            break
+    cmd = args[i:]
+    if not cmd:
+        print(__doc__)
+        sys.exit(2)
+    opt["name"] = opt["name"] or os.path.basename(cmd[0])
+    opt["cpu_limit"] = min(max(opt["cpu_limit"], 10.0), 100.0)
+    # Cap at 1 h: a "grace window" longer than an hour is effectively no limit.
+    opt["grace"] = min(max(opt["grace"], 0.0), 3600.0)
+    if opt["cores"] is not None:
+        opt["cores"] = min(max(opt["cores"], 1), os.cpu_count() or 64)
+    opt["priority"] = min(max(opt["priority"], 0), 9)
+    return opt, cmd
+
+
+def snapshot_fresh(name, max_age=120):
+    """Return whether a daemon snapshot is fresh enough to mean anything.
+
+    `max_wiek` is seconds. False means the file is missing, stale, or unreadable.
+    A stale snapshot means no daemon is available to decide - never "stay
+    stopped". A daemon that died while the machine was hot leaves status.json
+    frozen at level 2 forever; a limiter that kept asking that corpse for
+    permission to resume would leave the job in state T until the time budget
+    executed it. Checking freshness here is what breaks that trap.
+    """
+    try:
+        return (time.time() - os.path.getmtime(os.path.join(BASE, name))) <= max_age
+    except Exception:
+        return False
+
+
+def guard_paused(pid):
+    """Return whether the guard paused this job or anything in its process group.
+
+    False also means `state.json` is missing, stale, unreadable, or has no
+    matching live entry. A stale snapshot means "no daemon can decide", not
+    "stay stopped". The caller must not SIGCONT a group while this returns true.
+
+    The check covers the WHOLE group, not the bare pid: the guard freezes the
+    process that generates heat, which is usually a child (ffmpeg), not our
+    group leader. Comparing only `proc.pid` returned False, so the limiter's
+    micro-pause ended with killpg(SIGCONT) and woke the very process the guard
+    had just frozen; once the chip cooled, the limiter resumed the job behind
+    the guard's back while the guard still counted it as paused and eventually
+    sent SIGTERM at the pause limit.
+    """
+    if not snapshot_fresh("state.json"):
+        return False
+    try:
+        with open(os.path.join(BASE, "state.json")) as f:
+            paused = json.load(f).get("paused") or {}
+        if not paused:
+            return False
+        try:
+            my_group = os.getpgid(pid)
+        except OSError:
+            return False
+        if str(pid) in paused:
+            # A PID match still needs proof. PID numbers are recycled, so the
+            # entry may describe a dead process whose number we now have. The
+            # saved pgid must match today's process group; an invalid pgid
+            # invalidates only this entry.
+            entry = paused[str(pid)]
+            saved_group = entry.get("pgid") if isinstance(entry, dict) else None
+            try:
+                if saved_group is None or int(saved_group) == my_group:
+                    return True
+            except (TypeError, ValueError):
+                pass                              # malformed entry cannot stop us
+        for k, v in paused.items():
+            # A DEAD ENTRY MUST NOT STOP US. Process group numbers are recycled.
+            # If an entry from a long-dead job survived in state.json, a new
+            # safe-run with the same pgid would wait forever for a guard decision
+            # that does not apply to it. A live PID is cheap proof that the entry
+            # still describes something real.
+            try:
+                os.kill(int(k), 0)
+            except ValueError:
+                continue
+            except ProcessLookupError:
+                continue
+            except PermissionError:
+                pass                              # another user's process, but alive
+            except OSError:
+                continue
+            # THE SAVED GROUP MUST BE THIS PROCESS'S GROUP TODAY. Process group
+            # numbers are recycled: a live unrelated process whose saved `pgid`
+            # equals ours would make the limiter wait for a guard decision that
+            # will never come, leaving our job in state T after a micro-pause.
+            # Ask the system, not the note.
+            try:
+                current_group = os.getpgid(int(k))
+            except (OSError, ValueError):
+                continue
+            # ONE malformed entry (non-numeric pgid) must not blind the limiter
+            # to a real pause in a later entry. Skip the bad entry and keep
+            # reading.
+            saved_group = v.get("pgid") if isinstance(v, dict) else None
+            try:
+                if saved_group is not None and int(saved_group) != current_group:
+                    continue                      # entry now describes something else
+            except (TypeError, ValueError):
+                continue                          # malformed entry: skip only this one
+            if current_group == my_group:
+                return True
+        return False
+    except Exception:
+        return False
+
+
+def guard_hot():
+    """Return whether the guard publishes level >=2, meaning hot.
+
+    When this is true, only the guard may resume the job.
+    """
+    # Close the remaining race: the guard may have sent SIGSTOP before writing
+    # state.json. The level in status.json is enough to keep the limiter from
+    # waking the group.
+    if not snapshot_fresh("status.json"):
+        return False
+    try:
+        with open(os.path.join(BASE, "status.json")) as f:
+            return (json.load(f).get("level") or 0) >= 2
+    except Exception:
+        return False
+
+
+def chip_already_hot():
+    """Return whether the chip is already near the pause threshold.
+
+    Use the guard snapshot, not ProcessInfo.thermalState. Return (hot, reason);
+    reason is suitable for a refusal message and empty when no reason is known.
+    """
+    # ProcessInfo.thermalState can report "nominal" on Apple Silicon at 92 C when
+    # macOS believes the fans are handling it. The guard's own level and chip
+    # temperature are the safety contract for starting heavy jobs.
+    try:
+        with open(os.path.join(BASE, "status.json")) as f:
+            st = json.load(f)
+        if not isinstance(st, dict):
+            return False, ""      # snapshot may be null/list/text after manual editing
+    except Exception:
+        return False, ""          # no snapshot: do not block; the guard will warn
+    if (time.time() - os.path.getmtime(os.path.join(BASE, "status.json"))) > 120:
+        # A stale snapshot does not mean "cool". It means the daemon is probably
+        # dead, so nobody will supervise this job's temperature. Still do not
+        # block: safe-run must work where the daemon is absent, but the user must
+        # be told explicitly.
+        return False, "STALE"
+    try:
+        if float(st.get("level") or 0) >= 2:
+            return True, T("the guard reports a hot machine")
+    except (TypeError, ValueError, OverflowError):
+        pass                      # non-numeric level: continue to temperature
+    chip = st.get("chip_c")
+    # The guard publishes thresholds as {"pause": ..., "kill": ...} (guard.py, status_write).
+    # This used to read "soc_pause_c", a key nobody writes. It always returned
+    # None and silently fell back to config. On a fanless Mac where calibration
+    # lowers the pause threshold to 78 C, that made the decision use 85 C.
+    thresholds = st.get("thresholds")
+    threshold = (thresholds.get("pause") if isinstance(thresholds, dict) else None) or cfg().get("soc_pause_c", 85.0)
+    try:
+        c, p = float(chip), float(threshold)
+        if c == c and c >= p - 5.0:          # c == c filters NaN
+            return True, "chip %.1f C" % c
+    except (TypeError, ValueError, OverflowError):
+        pass
+    return False, ""
+
+
+def read_chip_state():
+    """Return (chip_c, resume_threshold_c, level) from a fresh guard snapshot.
+
+    Temperatures are degrees C. chip_c is None when the snapshot is stale,
+    missing, unreadable, or has no usable chip reading. level is None when
+    missing or not an integer. The resume threshold falls back to 76.0 C.
+    """
+    # Read thresholds from the snapshot, not config.json: sanity-clamp can
+    # correct daemon thresholds in memory (`config_corrections`), so the file may
+    # describe a system that is not running. Level is separate because the guard
+    # can stay hot for reasons chip temperature does not show, such as throttling
+    # or battery state.
+    try:
+        path = os.path.join(BASE, "status.json")
+        with open(path) as f:
+            st = json.load(f)
+        if not isinstance(st, dict) or (time.time() - os.path.getmtime(path)) > 120:
+            st = {}
+    except Exception:
+        st = {}
+    thresholds = st.get("thresholds")
+    threshold = (thresholds.get("resume") if isinstance(thresholds, dict) else None) or cfg().get("soc_resume_c", 76.0)
+    try:
+        threshold = float(threshold)
+    except (TypeError, ValueError):
+        threshold = 76.0
+    try:
+        chip = float(st.get("chip_c"))
+        if chip != chip:                      # NaN
+            chip = None
+    except (TypeError, ValueError):
+        chip = None
+    try:
+        lvl = int(st.get("level"))
+    except (TypeError, ValueError):
+        lvl = None
+    return chip, threshold, lvl
+
+
+# Poll interval for --wait-cool. The environment variable exists for tests:
+# a real one-minute sleep loop is not testable in reasonable time.
+WAIT_POLL_S = float(os.environ.get("SAFE_RUN_WAIT_POLL", 60))
+
+
+def wait_for_cooldown(limit):
+    """Block until the machine cools down and return waited minutes.
+
+    The target is the guard's resume threshold, not "pause threshold minus 5":
+    a job started just under the pause threshold gets SIGSTOP within seconds
+    and crawls in a pause-resume cycle. The resume threshold is the level at
+    which the guard itself considers work safe, so it carries real headroom.
+    Battery temperature and thermalState use the same rules as the normal start
+    gate.
+    """
+    t0 = time.time()
+    last_message = 0.0
+    while True:
+        chip, threshold, lvl = read_chip_state()
+        state = thermal_state()
+        bat = batt_temp()
+        reasons = []
+        if state in HOT:
+            reasons.append("thermalState=%s" % state)
+        if bat is not None and bat >= limit - 2:
+            reasons.append("batt %.1f C" % bat)
+        if chip is not None and chip > threshold:
+            reasons.append("chip %.1f C > %.0f C" % (chip, threshold))
+        # Same condition as the start gate: guard level "hot" counts even with a
+        # cool chip (throttling, battery). Without it, waiting could end
+        # immediately and start the job straight into a pause loop.
+        if lvl is not None and lvl >= 2:
+            reasons.append("guard level %d" % lvl)
+        if not reasons:
+            return (time.time() - t0) / 60.0
+        # Print once at the start and then about every 10 min. Overnight queue
+        # logs must show that waiting is alive without flooding the file with
+        # identical lines.
+        if not last_message or time.time() - last_message >= 600.0:
+            print(T("safe-run: --wait-cool - the Mac is hot (%s), waiting until it "
+                    "cools down (checking every 60 s)") % ", ".join(reasons))
+            sys.stdout.flush()
+            last_message = time.time()
+        time.sleep(WAIT_POLL_S)
+
+
+# Poll intervals for --after and admission waiting. Environment overrides
+# exist for tests; real minutes-long sleeps are untestable in reasonable time.
+AFTER_POLL_S = float(os.environ.get("SAFE_RUN_AFTER_POLL", 10))
+# The wrapper's own birth, for managed/ identity checks. The guard compares a
+# placeholder's `started` with the process start time it sees and drops the entry
+# on a mismatch over 90 s (pid reuse). Stamping the time of the WRITE broke that
+# for every wrapper that spent longer than 90 s in --after or --wait-cool before
+# registering: its own placeholder looked like a recycled pid.
+WRAPPER_STARTED = time.time()
+ADMIT_POLL_S = float(os.environ.get("SAFE_RUN_ADMIT_POLL", 5))
+# How long a fresh snapshot may lack the admission block before we conclude
+# the daemon simply does not support it. Right after admission_control is
+# enabled, the running daemon needs a tick or two to publish the block; a
+# 2.4-era daemon never will. Bounded waiting serves both without a trap.
+ADMIT_GRACE_S = float(os.environ.get("SAFE_RUN_ADMIT_GRACE", 45))
+
+
+def default_cores():
+    """Declared-core default: this machine's performance-core count."""
+    try:
+        with open(os.path.join(BASE, "hardware.json")) as f:
+            p = int(json.load(f).get("p_cores") or 0)
+        if p > 0:
+            return p
+    except Exception:
+        pass
+    n = os.cpu_count() or 8
+    return max(1, n // 2 + n % 2)
+
+
+def job_named_alive(job_name):
+    """Return whether a live safe-run registration with this name exists.
+
+    Our own pid never counts: a stale registration left by a crash can carry
+    a recycled pid, and if that pid is THIS wrapper, `--after build --name
+    build` would wait for itself forever. The guard validates and removes
+    stale registrations within a tick; ignoring ourselves closes the one
+    self-deadlock the guard cannot fix for us.
+    """
+    try:
+        for fn in os.listdir(MANAGED_DIR):
+            if not fn.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(MANAGED_DIR, fn)) as f:
+                    d = json.load(f)
+                if str(d.get("name")) != job_name:
+                    continue
+                pid = int(d.get("pid", 0))
+                if pid == os.getpid():
+                    continue
+                os.kill(pid, 0)
+                return True
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                continue
+    except OSError:
+        pass                      # unreadable managed/ must not deadlock --after
+    return False
+
+
+def register_waiting(opt, job_name):
+    """Write a managed/ placeholder for a wrapper blocked in --after; return its path.
+
+    A wrapper waiting for its predecessor used to be invisible: nothing in managed/
+    carried its name until the job started, so a third job chained behind it saw no
+    live job and started at once. In an omniai queue 3d ran alongside 3b because 3c
+    was only waiting for 3b (20.08). The placeholder makes the wait itself a live
+    registration. queued:true keeps the guard's sweeper treating it as a wrapper,
+    never a pause or kill target; waiting_for tells the admission arbiter it asks
+    for no cores yet. The sweeper also checks identity by process birth, so
+    `started` is the wrapper's own start, not the time of this write.
+    """
+    reg = os.path.join(MANAGED_DIR, "%d.json" % os.getpid())
+    entry = {"pid": os.getpid(), "name": opt["name"], "queued": True,
+             "waiting_for": job_name, "cores": opt["cores"],
+             "priority": opt["priority"], "since": time.time(),
+             "started": WRAPPER_STARTED}
+    try:
+        os.makedirs(MANAGED_DIR, 0o700, exist_ok=True)
+        fd = os.open(reg, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump(entry, f)
+    except OSError:
+        return None          # an unwritable managed/ must not break the chain itself
+    return reg
+
+
+def drop_registration(path):
+    """Remove a placeholder; a missing file is fine, the guard's sweeper may have won."""
+    if path:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+
+def wait_for_job(job_name):
+    """Block until no live safe-run job carries this name (--after).
+
+    A wrapper that is itself waiting counts as live only if it registered through
+    `register_waiting` first; both call sites in main() do that before calling here.
+    """
+    last_message = 0.0
+    while job_named_alive(job_name):
+        if not last_message or time.time() - last_message >= 600.0:
+            print(T("safe-run: --after %s - waiting until that job finishes") % job_name)
+            sys.stdout.flush()
+            last_message = time.time()
+        time.sleep(AFTER_POLL_S)
+
+
+def admission_wait(opt):
+    """Queue with the guard's arbiter; return a placeholder path once admitted.
+
+    The wrapper writes a pre-registration with queued=true and polls the guard
+    snapshot until its own pid appears in admission.admitted. On admission the
+    placeholder flips to queued=false so the declared cores count as used from
+    the very first arbiter tick - otherwise two admissions in one tick could
+    overshoot the budget. The caller removes the placeholder right after the
+    real registration (keyed by the child pid) exists.
+
+    Waiting must never become a trap: a stale snapshot (daemon dead) or a
+    daemon that publishes no admission block (older version) means "start
+    without admission", loudly. Thermal safety is the pause logic's job.
+    """
+    my_pid = os.getpid()
+    reg = os.path.join(MANAGED_DIR, "%d.json" % my_pid)
+    entry = {"pid": my_pid, "name": opt["name"], "queued": True,
+             "cores": opt["cores"], "priority": opt["priority"],
+             "since": time.time(), "started": WRAPPER_STARTED}
+    fd = os.open(reg, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(entry, f)
+    last_message = 0.0
+    admitted = False
+    wait_started = time.time()
+    try:
+        while True:
+            path = os.path.join(BASE, "status.json")
+            try:
+                with open(path) as f:
+                    st = json.load(f)
+                stale = (time.time() - os.path.getmtime(path)) > 120
+                if not isinstance(st, dict):
+                    st, stale = {}, True
+            except Exception:
+                st, stale = {}, True
+            if stale:
+                print(T("safe-run: WARNING - admission control is on but the guard's "
+                        "snapshot is stale; starting without admission"), file=sys.stderr)
+                return None
+            adm = st.get("admission")
+            if not isinstance(adm, dict):
+                # A fresh snapshot without the block: either a pre-admission
+                # daemon (never publishes it) or the flag was flipped moments
+                # ago (publishes it next tick). Give it a bounded grace, then
+                # start rather than wait forever on an old daemon.
+                if time.time() - wait_started < ADMIT_GRACE_S:
+                    time.sleep(ADMIT_POLL_S)
+                    continue
+                return None
+            if my_pid in (adm.get("admitted") or []):
+                admitted = True
+                entry["queued"] = False
+                fd = os.open(reg, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w") as f:
+                    json.dump(entry, f)
+                print(T("safe-run: admitted - starting the job"))
+                sys.stdout.flush()
+                return reg
+            if not last_message or time.time() - last_message >= 600.0:
+                ahead = 0
+                for q in adm.get("queued") or []:
+                    if q.get("pid") == my_pid:
+                        break
+                    ahead += 1
+                print(T("safe-run: waiting for admission (declared %d core(s), "
+                        "%d job(s) ahead)") % (opt["cores"], ahead))
+                sys.stdout.flush()
+                last_message = time.time()
+            time.sleep(ADMIT_POLL_S)
+    finally:
+        if not admitted:
+            try:
+                os.unlink(reg)
+            except OSError:
+                pass
+
+
+def limited_wait(proc, pct, deadline):
+    """Wait for the job and enforce a CPU limit with process-group micro-pauses.
+
+    The window is 2 s. At pct=95, the group gets SIGSTOP for 100 ms and then
+    SIGCONT. At pct>=100, this is a normal wait. Return (rc, killed_by_time).
+    """
+    window = 2.0
+    run_t = window * pct / 100.0
+    stop_t = window - run_t
+    while True:
+        rc = proc.poll()
+        if rc is not None:
+            return rc, False
+        if time.time() > deadline:
+            return None, True
+        if stop_t < 0.02 or guard_paused(proc.pid):
+            time.sleep(2)
+            continue
+        # No sleep may outlive the time budget; maximum overrun is 50 ms.
+        time.sleep(min(run_t, max(deadline - time.time(), 0.05)))
+        if proc.poll() is not None or guard_paused(proc.pid):
+            continue
+        try:
+            os.killpg(proc.pid, signal.SIGSTOP)
+            time.sleep(min(stop_t, max(deadline - time.time(), 0.05)))
+        finally:
+            # Do not wake a job frozen by the guard or while the guard publishes
+            # "hot" (level >=2). In that state, resume belongs only to the guard.
+            if not guard_paused(proc.pid) and not guard_hot():
+                try:
+                    os.killpg(proc.pid, signal.SIGCONT)
+                except Exception:
+                    pass
+
+
+def max_temp_since(t0):
+    best = None
+    try:
+        with open(HIST) as f:
+            next(f, None)
+            for line in f:
+                p = line.split(",")
+                if len(p) < 3 or not p[2]:
+                    continue
+                try:
+                    when = abs_epoch(p[0])
+                    if not when:
+                        continue
+                except Exception:
+                    continue
+                if when >= t0:
+                    v = float(p[2])
+                    best = v if best is None or v > best else best
+    except Exception:
+        pass
+    return best
+
+
+def alive_in_group(pgid):
+    """Return live PIDs in a job process group.
+
+    safe-run itself is in another group. None means unknown: pgrep failed or
+    could not read the process table. None is not the same as an empty list;
+    cleanup must not skip SIGKILL for an orphan because discovery failed.
+    """
+    try:
+        p = subprocess.run(["pgrep", "-g", str(pgid)], capture_output=True, timeout=10)
+    except Exception:
+        return None
+    if p.returncode == 1:                     # pgrep: no matches
+        return []
+    if p.returncode != 0:                     # pgrep: error, not an empty group
+        return None
+    pids = []
+    for part in p.stdout.decode("utf-8", "replace").split():
+        try:
+            pids.append(int(part))
+        except ValueError:
+            pass
+    return pids
+
+
+def sweep_group(pgid, grace):
+    """Send SIGCONT and SIGTERM to the group, then SIGKILL survivors after grace.
+
+    `grace` is seconds. SIGCONT is sent first because SIGTERM delivered to a
+    process stopped by the guard stays pending until resume.
+    """
+    try:
+        os.killpg(pgid, signal.SIGCONT)
+        os.killpg(pgid, signal.SIGTERM)
+    except Exception:
+        pass
+    deadline = time.time() + grace
+    while time.time() < deadline:
+        # Only an explicitly empty group exits early. None (pgrep failed) waits
+        # until SIGKILL; firing at an empty group is safer than skipping a live one.
+        if alive_in_group(pgid) == []:
+            return
+        time.sleep(1)
+    if alive_in_group(pgid) != []:
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except Exception:
+            pass
+
+
+def guard_alive():
+    """Return whether the daemon is really alive, not only loaded in launchd.
+
+    `launchctl list` can print "-  1  pl.pawel.coffee-paladin" for a dead job.
+    Check the PID column, matching install.sh (`has_pid`). Fall back to the real
+    binary name, not only "guard.py".
+    """
+    for line in sh(["launchctl", "list"]).splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and parts[2] == AGENT_LABEL and parts[0] != "-":
+            return True
+    return bool(sh(["pgrep", "-f", "coffee-paladin$"]).strip()
+                or sh(["pgrep", "-f", "guard.py"]).strip())
+
+
+def main():
+    opt, cmd = parse()
+
+    # Nested safe-run: a script launched by safe-run calls safe-run itself.
+    # Without this, the inner wrapper ran `setsid` again and the real work landed
+    # in a third process group, while the outer wrapper registered a group
+    # containing only the inner supervisor. Observed effect: SIGSTOP froze the
+    # supervisor while ffmpeg kept heating; the CPU limit did not work because
+    # the supervisor was stopped 90% of the time while the work ran at 100%;
+    # escalation killed the supervisor instead of the job. This exact layout
+    # exists in the compression queue.
+    # Solution: the second safe-run does not create its own supervision. It
+    # replaces itself with the command via execvp. One session, one registration,
+    # one owner.
+    if os.environ.get("TG_SAFE_RUN_PGID") and cmd:
+        # --after keeps its meaning inside a supervised job: waiting is just a
+        # sleep in the outer group, and a chain script relies on it. Admission
+        # is deliberately skipped here - the inner work already lives inside
+        # the outer job's admitted core budget, so queueing it again would
+        # double-count the same cores.
+        if opt["after"]:
+            waiting = register_waiting(opt, opt["after"])
+            try:
+                wait_for_job(opt["after"])
+            except KeyboardInterrupt:
+                drop_registration(waiting)
+                return 130
+            # The inner job has no registration of its own, so a chain can see
+            # this wrapper only while it waits; that ends here, before exec.
+            drop_registration(waiting)
+        print(T("safe-run: already inside a supervised job - running the command directly"))
+        sys.stdout.flush()
+        try:
+            os.execvp(cmd[0], cmd)
+        except OSError as e:
+            print("safe-run: %s: %s" % (cmd[0], e), file=sys.stderr)
+            return 127
+
+    for d in (BASE, MANAGED_DIR):
+        # exist_ok: several safe-run instances starting at once on a fresh install
+        # made three out of four fail with FileExistsError, and those jobs never
+        # started.
+        os.makedirs(d, 0o700, exist_ok=True)   # see guard.ensure_dirs: not public
+
+    # Chains first: waiting for a predecessor makes every later gate (thermal,
+    # admission) evaluate fresh conditions instead of hour-old ones.
+    waiting = None
+    if opt["after"]:
+        waiting = register_waiting(opt, opt["after"])
+        try:
+            wait_for_job(opt["after"])
+        except KeyboardInterrupt:
+            drop_registration(waiting)
+            return 130
+
+    admission_on = bool(cfg().get("admission_control"))
+    if opt["cores"] is None and admission_on:
+        opt["cores"] = default_cores()
+    if opt["cores"] is not None and admission_on:
+        # The admission budget never exceeds the P-core pool. A declaration
+        # above it could NEVER be admitted and would block the whole queue
+        # from the head - clamp it to the largest admissible value.
+        opt["cores"] = min(opt["cores"], default_cores())
+    if opt["cores"] is not None:
+        # The declaration is HARD: the duty-cycle limiter caps the job at its
+        # declared share of the machine, so the arbiter's budget stays truthful.
+        cap = max(10, round(100.0 * opt["cores"] / (os.cpu_count() or 8)))
+        if cap < opt["cpu_limit"]:
+            opt["cpu_limit"] = float(cap)
+            print(T("safe-run: --cores %d caps the CPU limit at %d%%")
+                  % (opt["cores"], int(cap)))
+
+    state, temp = thermal_state(), batt_temp()
+    limit = cfg().get("batt_pause_c", 40.0)
+    chip_hot, chip_reason = chip_already_hot()
+    if chip_reason == "STALE":
+        chip_reason = ""
+        print(T("safe-run: WARNING - the guard's snapshot is stale, the daemon is probably "
+                "not running. This job will start, but NOTHING will supervise its "
+                "temperature."), file=sys.stderr)
+    hot = state in HOT or (temp is not None and temp >= limit - 2) or chip_hot
+    print(T("safe-run: thermal state=%s, battery=%s, time budget=%.1f h") % (
+        state, ("%.1f C" % temp) if temp else T("n/a"), opt["hours"]))
+    print(T("safe-run: cores=%s, CPU limit=%d%%") % (
+        T("all") if opt["normal"] else T("efficiency only"), int(opt["cpu_limit"])))
+    # The clock time, not only the number of hours: "budget 6.0 h" printed at 09:00 did not
+    # connect with a transfer that died at 15:00 and was blamed on the network.
+    print(T("safe-run: SIGTERM at %s unless the job ends first (--hours %.1f)") % (
+        time.strftime("%H:%M", time.localtime(time.time() + opt["hours"] * 3600)), opt["hours"]))
+    if hot and not opt["allow_hot"]:
+        if not opt["wait_cool"]:
+            print(T("safe-run: REFUSING TO START - the Mac is already hot. Use --wait-cool to wait, let it cool down, or pass --allow-hot.")
+                  + ((" (%s)" % chip_reason) if chip_reason else ""))
+            drop_registration(waiting)
+            return 3
+        # Waiting DOES NOT consume the --hours budget: t0, the job deadline,
+        # starts below after cooldown. Ctrl-C while waiting is a normal manual
+        # interruption (rc 130, same contract as retry_run.sh: do not retry).
+        try:
+            minutes = wait_for_cooldown(limit)
+        except KeyboardInterrupt:
+            drop_registration(waiting)
+            return 130
+        print(T("safe-run: cooled down after %d min - starting the job") % round(minutes))
+        sys.stdout.flush()
+
+    if not guard_running():
+        print(T("safe-run: coffee-paladin is not running - trying to start it..."))
+        if not start_guard():
+            print(T("safe-run: WARNING - the guard did not start, this job will NOT be supervised.")
+                  + "  launchctl kickstart -k gui/$UID/%s" % AGENT_LABEL)
+
+    # The waiting placeholder lives at the same path as the admission one, so
+    # admission_wait simply overwrites it; without admission it stays until the
+    # real registration exists and is removed with the same unlink below.
+    placeholder = waiting
+    if admission_on:
+        try:
+            placeholder = admission_wait(opt)
+        except KeyboardInterrupt:
+            drop_registration(waiting)
+            return 130
+
+    wrapped = list(cmd)
+    if not opt["normal"]:
+        # Background QoS (E-cores) + nice: the cheapest thermal form of long compute.
+        wrapped = ["nice", "-n", "10", "taskpolicy", "-b"] + wrapped
+
+    t0 = time.time()
+    # Progress heartbeat: the job (or its wrapper script) touches this file after
+    # every finished unit of work. Created BEFORE the fork and touched once, so
+    # "age of the file" means "time since start" until the first real tick.
+    # Purely advisory: the guard may say "stalled?", it never acts on it.
+    progress_path = os.path.join(PROGRESS_DIR, "%d.progress" % os.getpid())
+    try:
+        os.makedirs(PROGRESS_DIR, exist_ok=True)
+        with open(progress_path, "w"):
+            pass
+    except OSError:
+        progress_path = None      # no heartbeat is a lost feature, not a lost job
+    try:
+        env = dict(os.environ)
+        env["TG_SAFE_RUN_PGID"] = str(os.getpid())   # see note in main()
+        if progress_path:
+            env["PALADIN_PROGRESS"] = progress_path
+        proc = subprocess.Popen(wrapped, preexec_fn=os.setsid, env=env)
+    except Exception as e:
+        print(T("safe-run: cannot start: %r") % (e,))
+        drop_registration(placeholder)
+        # The heartbeat file was created before the fork; a failed start must
+        # not leave an orphan for the daemon's sweeper to explain.
+        if progress_path:
+            try:
+                os.unlink(progress_path)
+            except OSError:
+                pass
+        return 4
+
+    # Sleep in the middle of a job leaves it stuck until morning.
+    # `caffeinate -is -w PID` exits with the job, so there is nothing to track or
+    # clean up.
+    if not opt["allow_sleep"]:
+        try:
+            subprocess.Popen(["caffeinate", "-is", "-w", str(proc.pid)],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            pass          # no sleep lock is worse, but the job should start
+
+    reg = os.path.join(MANAGED_DIR, "%d.json" % proc.pid)
+    # 0600: the file contains the FULL command line: project paths, file names,
+    # and sometimes tokens in arguments. On a Mac with multiple accounts, only
+    # the owner should read it.
+    _fd = os.open(reg, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(_fd, "w") as f:
+        # "normal": the user explicitly asked for all cores. The guard must not
+        # silently undo that decision five minutes later by demoting the job to
+        # E-cores.
+        json.dump({"pid": proc.pid, "pgid": proc.pid, "name": opt["name"],
+                   "cmd": cmd, "started": t0, "hours": opt["hours"],
+                   "cores": opt["cores"], "priority": opt["priority"],
+                   "cpu_limit_pct": opt["cpu_limit"],
+                   "progress_path": progress_path,
+                   "progress_interval_s": opt["progress_interval"],
+                   "normal": bool(opt["normal"])}, f, indent=1)
+    event_jsonl("job_start", name=event_name(opt["name"]), pid=proc.pid,
+                pgid=proc.pid, cores=opt["cores"], cpu_limit_pct=opt["cpu_limit"])
+    if placeholder:
+        # The admission placeholder held the declared cores between "admitted"
+        # and this registration; from here the real entry carries them.
+        try:
+            os.unlink(placeholder)
+        except OSError:
+            pass
+
+    def forward(signum, frame):
+        try:
+            os.killpg(proc.pid, signum)
+        except Exception:
+            pass
+
+    signal.signal(signal.SIGINT, forward)
+    signal.signal(signal.SIGTERM, forward)
+
+    deadline = t0 + opt["hours"] * 3600
+    rc, killed_by_time = limited_wait(proc, opt["cpu_limit"], deadline)
+    if killed_by_time:
+        print(T("safe-run: TIME BUDGET %.1f h reached - terminating the job (SIGTERM)") % opt["hours"])
+        # Cleanup checks the WHOLE group, not proc.poll(): if the leader died
+        # while grandchildren were alive, SIGKILL used to be skipped and the
+        # grandchildren stayed forever.
+        sweep_group(proc.pid, opt["grace"])
+        rc = proc.wait()
+
+    # Leftover group members at exit. If the leader dies from an external signal
+    # (kill of one pid, not killpg), children in the group keep running without a
+    # time budget and without registration, because it is removed below. Also
+    # clean up rc >= 128: a shell leader that catches SIGTERM exits as
+    # 128+signal and leaves the same orphan. After a clean exit, the job may have
+    # intentionally left something in the background; warn loudly but do not
+    # touch it.
+    # After killed_by_time, the group already had the full grace window and
+    # SIGKILL. A second cleanup cannot kill anything SIGKILL did not kill, so
+    # only report.
+    leftovers = alive_in_group(proc.pid)
+    if leftovers:
+        died_from_signal = rc is not None and (rc < 0 or rc >= 128)
+        if died_from_signal and not killed_by_time:
+            print(T("safe-run: cleaning up %d leftover process(es) from the job's group (SIGTERM, then SIGKILL after %d s)")
+                  % (len(leftovers), int(opt["grace"])))
+            sweep_group(proc.pid, opt["grace"])
+        else:
+            print(T("safe-run: WARNING - the job left %d process(es) running in its group (pids: %s) - no time budget applies to them")
+                  % (len(leftovers), ", ".join(str(p) for p in leftovers)))
+
+    try:
+        os.unlink(reg)
+    except Exception:
+        pass
+    if progress_path:
+        try:
+            os.unlink(progress_path)
+        except OSError:
+            pass
+
+    dur = time.time() - t0
+    mx = max_temp_since(t0)
+    # A job killed by signal returns a negative rc (-15 SIGTERM, -9 SIGKILL).
+    # Returning 0 made `safe-run ... && next_step` continue after a half-finished
+    # job, for example a compression queue deleting the source after an
+    # incomplete encode. 128+signal is the shell convention for "killed by signal".
+    # A time-budget kill is not a crash: it exits 124 (the timeout(1) convention)
+    # so monitors can tell "the supervisor closed the window" from "the job died".
+    # killed_by_time is the source of truth, not rc: after cleanup the child can
+    # end as -15, -9 or even 0, and a child that itself exits 124 stays a plain
+    # child code because the flag is not set.
+    if killed_by_time:
+        final = 124
+    elif rc and rc < 0:
+        final = 128 - rc
+    else:
+        final = rc if rc and rc > 0 else 0
+    event_jsonl("job_end", name=event_name(opt["name"]), pid=proc.pid,
+                pgid=proc.pid, exit_code=final,
+                killed_by_time=killed_by_time or None, duration_s=round(dur))
+    print(T("safe-run: %s - exit code %s, took %dh %dm, peak temperature %s%s") % (
+        opt["name"], final, int(dur // 3600), int(dur % 3600 // 60),
+        ("%.1f C" % mx) if mx else T("n/a"),
+        (", " + T("terminated by the time budget")) if killed_by_time else ""))
+    if (not killed_by_time and rc is not None and rc < 0
+            and -rc in (signal.SIGTERM, signal.SIGKILL)):
+        print(T("safe-run: the job was stopped by signal %d - check ~/.coffee-paladin/guard.log") % -rc)
+    return final
+
+
+if __name__ == "__main__":
+    sys.exit(main())

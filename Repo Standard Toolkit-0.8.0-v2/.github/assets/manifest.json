@@ -1,0 +1,116 @@
+{
+  "//": "Source of truth for every generated README asset. Edit here, then run `node .github/assets/generate.mjs` from the repo root and commit both. Never hand-edit an SVG: RS-assets re-renders this manifest on every CI run and compares the bytes.",
+  "version": 1,
+  "brand": {
+    "name": "REPO-STANDARD-TOOLKIT",
+    "tagline": "Scaffold the standard, then enforce it forever",
+    "eyebrow": "RUNVERDICT · REPO-STANDARD-TOOLKIT",
+    "homepage": "https://github.com/runverdict/repo-standard-toolkit",
+    "palette": {
+      "groundDeep": "#071B12",
+      "groundMid": "#0E3122",
+      "ground": "#0A2418",
+      "waveNear": "#041209",
+      "waveFar": "#030D07",
+      "text": "#EAF0EA",
+      "textMuted": "#9DB3A4",
+      "rim": "#96C8AA",
+      "accent": "#46C088",
+      "accentAlt": "#E2C079",
+      "accentSoft": "#8FB89E",
+      "pillAccentBg": "#1F6E47",
+      "pillAccentFg": "#FFFFFF",
+      "pillAltBg": "#F6EDD0",
+      "pillAltFg": "#805E16"
+    }
+  },
+  "//paletteSource": "This repo declares no design tokens of its own (it ships no application), so there is nothing to derive from. The forest preset is used as shipped, recorded as a preset rather than dressed up as derived.",
+  "paletteSource": {
+    "kind": "preset",
+    "preset": "forest"
+  },
+  "pills": [
+    {
+      "file": "version.svg",
+      "label": "VERSION",
+      "value": "0.8.0",
+      "scheme": "alt",
+      "href": "CHANGELOG.md",
+      "source": {
+        "file": ".claude-plugin/plugin.json",
+        "json": "version"
+      }
+    },
+    {
+      "file": "license.svg",
+      "label": "LICENSE",
+      "value": "APACHE-2.0",
+      "scheme": "alt",
+      "href": "LICENSE",
+      "source": {
+        "file": ".claude-plugin/plugin.json",
+        "json": "license"
+      }
+    },
+    {
+      "file": "node.svg",
+      "label": "NODE",
+      "value": "18+",
+      "scheme": "accent",
+      "href": "CONTRIBUTING.md",
+      "source": {
+        "file": "CONTRIBUTING.md",
+        "match": "\\*\\*Node\\.js (\\d+)\\+"
+      }
+    },
+    {
+      "file": "dependencies.svg",
+      "label": "DEPENDENCIES",
+      "value": "NONE",
+      "scheme": "accent",
+      "href": "acceptance/test-supply-chain.mjs",
+      "source": false,
+      "why": "no file can state an absence; SC1 in the standing suite is what keeps it true, by failing the build if a package.json ever appears"
+    }
+  ],
+  "banners": [
+    {
+      "slug": "payload",
+      "dir": "payload",
+      "title": "payload/",
+      "desc": "The product · everything installed into a governed repo"
+    },
+    {
+      "slug": "harness",
+      "dir": "harness",
+      "title": "harness/",
+      "desc": "Read-only engines · the agent half of the split"
+    },
+    {
+      "slug": "acceptance",
+      "dir": "acceptance",
+      "title": "acceptance/",
+      "desc": "The standing suite · dependency-free, zero failures"
+    },
+    {
+      "slug": "skills",
+      "dir": "skills",
+      "title": "skills/",
+      "desc": "The four journeys · scaffold, identity, voice, atlas"
+    },
+    {
+      "slug": "docs",
+      "dir": "docs",
+      "title": "docs/",
+      "desc": "The reference tree · how it works, and why it refuses"
+    }
+  ],
+  "//badges": "Live badges: claims that change without the repo changing, so they stay third-party and only their styling is governed. A locally rendered build status would be a claim that can never go red.",
+  "badges": [
+    {
+      "label": "ACCEPTANCE",
+      "endpoint": "github/actions/workflow/status/runverdict/repo-standard-toolkit/test.yml?branch=main",
+      "href": "https://github.com/runverdict/repo-standard-toolkit/actions/workflows/test.yml"
+    }
+  ]
+}

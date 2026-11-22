@@ -1,0 +1,16 @@
+{
+  "name": "simplemuscle",
+  "description": "Official marketplace for the Simple Muscle Claude plugin.",
+  "owner": {
+    "name": "Creafexlab",
+    "email": "hello@simplemuscle.ai",
+    "url": "https://simplemuscle.ai"
+  },
+  "plugins": [
+    {
+      "name": "simplemuscle",
+      "source": "./",
+      "description": "Design, review, and progress workout plans with exercise data and training history from Simple Muscle."
+    }
+  ]
+}

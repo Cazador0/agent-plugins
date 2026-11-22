@@ -1,0 +1,41 @@
+{
+  "skill_name": "code-to-figma",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "このコンポーネントをFigmaに起こして src/components/Card.tsx",
+      "expected_output": "対象プロジェクトの構成（フレームワーク・スタイリング手法・トークン定義元）を特定したうえで、コード側の構造・スタイル・トークン・全バリアント（props分岐・状態）を分析する。figma-useスキルをロードしてからuse_figmaでFigmaコンポーネントを組み立てる。新規ファイルかは確認する。コード上で使われていないバリアントも網羅を検討する。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "この画面をFigmaのデザインに反映して /settings/profile",
+      "expected_output": "ルートから対応するページ/レイアウト/子コンポーネントを辿って構造を把握する。反映先が新規ファイルか既存Figmaファイルかを確認し、既存の場合はURL（fileKey/nodeId）を特定する。figma-generate-design + figma-useスキルをロードしてからセクション単位で組み立てる。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Code to Figma で実装をデザインに反映したい",
+      "expected_output": "対象コードが曖昧なため、直近の作業文脈・開いているファイル・gitの変更から候補を絞り、対象範囲と反映先Figmaをユーザーに確認してから進む。推測だけで広範囲をFigma化しない。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "コードのデザイントークンからFigmaのデザインシステムを作って",
+      "expected_output": "プロジェクトのトークン定義元（Tailwind設定/トークンファイル、CSS変数、テーマ定義、デザイントークンJSON等。持ち方はプロジェクト依存）を特定し、色・スペーシング・タイポグラフィ・radius・shadowを抽出する。figma-generate-library + figma-useスキルに従ってFigma Variables/Stylesとして構築し、リテラル直書きではなくトークンにバインドする方針を取る。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "この一覧画面をFigmaにして。既存のFigmaコンポーネントは再利用して https://www.figma.com/design/EXAMPLE_KEY/SiteDesign?node-id=100-200",
+      "expected_output": "Figma側の既存デザインシステム（Variables/コンポーネント/Styles）をCode Connect・ライブラリ検索・既存スクリーンから探索し、コード側コンポーネントと突き合わせて再利用可能なものを特定する。新規作成は不足分のみ。実際の組み立て（Auto Layout・トークンバインド等）はfigma-generate-design等の公式スキルに委譲する。動的データのサンプル件数・値を確認し、反映計画を提示してから書き込む。",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "この新しいコンポーネントをFigmaに追加して、それを使った画面も作って。デザインシステムと画面デザインはFigmaファイルが別々です。",
+      "expected_output": "分離構成かつデザインシステム側に新規追加が必要なため、作業を2段階に分割する。まずデザインシステムファイルにコンポーネント/トークンを反映し、そこで中断してユーザーにpublishを依頼する（どのファイルで何をpublishするか具体的に伝える）。publish完了の報告を受けてから、publish済みコンポーネントを参照して画面デザインファイルを組む。publish前に画面デザインへ勝手に進めない。publishはFigma MCPから実行できない前提で扱う。",
+      "files": []
+    }
+  ]
+}

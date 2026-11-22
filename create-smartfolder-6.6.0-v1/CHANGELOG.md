@@ -1,0 +1,198 @@
+# Changelog — SmartFolder Skill
+
+All notable changes to the SmartFolder Skill, one story per version, newest first.
+The skill turns a folder of files into a SmartFolder — a self-describing,
+self-maintaining knowledge layer over your real files. Install and docs:
+[README](README.md) · [Latest release](https://github.com/idea2go2go/smartfolder-skill/releases/latest)
+
+## v6.6.0 — 2026-09-05
+
+Six improvements, led by guidance for shared cloud folders:
+
+- **Advice for shared cloud folders.** Everyone sharing a SmartFolder through
+  Dropbox, Google Drive, or a similar service makes it fully available offline
+  on their own machine — otherwise the files on that machine are placeholders,
+  and an assistant reading them stalls or comes up empty. The skill now says so
+  wherever it matters: in the design questions, at first exploration, in the
+  owner guide, and in the growth menu for folders that begin being shared after
+  they are built.
+- **Simpler version record-keeping.** A folder always records which release
+  built it, when, and where the skill lives on the web; the skill package itself
+  is kept only when one is already at hand. The machinery that tried to download
+  or rebuild a missing package is gone — it assumed abilities most assistant
+  setups don't have — and the deposited update offer now says what to do when a
+  download comes back empty: it hands you the link.
+- **An opt-in way to help the developer.** At the end of a build, then a month,
+  three months, and a year in, and yearly after that, Claude may ask whether
+  you'd like to send an anonymized snapshot of your folder's shape — counts and
+  patterns only, never contents or names. Nothing is composed unless you say
+  yes, it takes a few minutes only if you agree, you review and send it
+  yourself, and the offer works even when the folder can't reach the internet.
+  New kit exemplar: `Example_Feedback_Email.md`.
+- **Every folder keeps its own example library.** A complete, byte-for-byte copy
+  of the kit — the worked examples every future capability is built from — is now
+  retained as a readable `Kit/` subtree in each finished folder's maintenance
+  area. The growth menu and the feedback procedure above resolve to it directly,
+  so a SmartFolder can go on growing years from now with no package, no installed
+  skill, and no network. It is never counted as your content and the folder's
+  drift machinery ignores it. Folders built by earlier versions are offered the
+  same copy the next time the skill works in them.
+- **Maintenance procedures, not a mandated file.** A folder's maintenance
+  procedures are consolidated in a runbook by default, but a folder whose
+  machinery owns its own procedures may keep them there, with the arrangement
+  recorded — the procedures are what matter, not the container.
+- **A consistency check on the kit itself.** The release procedure now compares
+  the kit against its own naming conventions — canonical and retired names,
+  near-variants, bare guide names — closing the gap that let a mismatched
+  folder name ship twice. Workspace tooling; nothing new in the package.
+
+Under the hood: the build instructions for what gets deposited into a folder
+moved into a reference file the skill reads only when depositing, so sessions
+load less at once; and a folder's own version-upgrade review now compares the
+reference files too, not only the main instructions and the kit.
+
+## v6.5.0 — 2026-08-15
+
+Four improvements, led by a new home for threaded knowledge:
+
+- **Thread masters, for folders fed by ongoing conversations.** Saved email
+  files or connector sweeps of emails, chats, or apps now appear in one running
+  master file with a well-organized sidecar summary and status, rather than
+  lots of fragmented files with redundant chain information. Offered only to
+  folders with that intake pattern; every absorbed fragment is ledgered, so
+  nothing is lost.
+- **The skill offers itself where it would help.** Ask Claude to *"organize
+  this folder"* — without saying how — and the skill now wakes up, looks at
+  what's actually there, and offers a choice: build the full self-describing
+  folder, or just do the tidying you asked for. Nothing extra is built without
+  your say-so. A request that already supplies its own scheme ("rename these to
+  YYMMDD") is simply done, with no offer.
+- **Leaner instructions, same method.** The version history and the
+  existing-folder upgrade procedure moved out of the always-loaded instructions
+  into reference files the skill reads only when needed — about 20% lighter,
+  under a standing size budget so it stays that way. Deliberately paired with
+  the wider trigger above, so casual requests stay cheap.
+- **A worked example of the folder's version-baseline file.** The file every
+  SmartFolder keeps about which skill version built it now has a complete
+  canonical example in the kit — including the full monthly update check, which
+  now lives there — so folders built by different sessions come out consistent.
+
+## v6.4.0 — 2026-08-15
+
+Six improvements, in plain terms:
+
+- **Session flags work with any assistant.** The person-addressed flags register
+  no longer assumes the assistant knows who is at the keyboard. Where it can't
+  tell, it says once — without interrupting your work — that flags are waiting
+  and for whom (including anyone a due hand-off falls to); tell it who you are
+  and it delivers yours. Nothing is marked delivered without a recorded basis for
+  who was present, flags can be raised without naming yourself, and the register
+  says plainly what it is: targeted for coordination, readable by anyone in the
+  folder.
+- **Checking for version updates is more bulletproof.** "You're up to date" is
+  now concluded only from the repository's canonical latest-release link, fetched
+  during that session — never from memory or a cached answer — and two tripwires
+  catch stale pages. A folder that repeatedly can't check says so once instead of
+  staying silent indefinitely. Folders built by earlier versions are offered the
+  same repair when the skill next works in them.
+- **Better separation of policy rules from environment-conditional rules.**
+  Policy rules — how a SmartFolder should always behave, like never-delete — are
+  stated as plain instructions, no longer resting on claims about what the
+  environment can't do. Rules that genuinely depend on your environment name the
+  condition and say what happens either way. The build's final check sweeps for
+  rules that blur the two.
+- **The Growth Menu opens the worked example first.** A session building a
+  capability from the folder's Growth Menu must open the kit's worked example
+  before writing anything — the one-line menu description is an index, not a
+  specification — and then adapt it freely to your needs, saying where it
+  departed and why.
+- **A `SmartFolder` name suffix.** Added a suggestion, at close-out, to append
+  `SmartFolder` to the name of your converted folders — `Acme Consulting
+  SmartFolder` — so a built folder is recognizable from a file browser, a backup
+  job, or a folder list. The rename is the owner's, with both steps spelled out
+  (rename, then re-point the assistant's folder reference); an assistant that can
+  do it safely may offer to.
+- **Links to my recommended Markdown readers.** The owner guide and this
+  repository now point at [Marked](https://markedapp.com) on a Mac and
+  [MDHero](https://mdhero.app) on Windows; any equivalent works.
+
+## v6.3.0 — 2026-08-05
+
+Five improvements, in plain terms:
+
+- **Notes that wait for the right person.** Folders used by several people can now
+  keep *session flags*: a note addressed to one person, delivered the next time
+  they sit down with the folder — a question for a colleague, a heads-up for the
+  owner. One line up front, details on request, and it never nags. The kit gains a
+  full worked exemplar (`Example_SESSION_FLAGS.md`), and every folder is now asked
+  once where its session boundaries live, so both session-start delivery and
+  session-end tidy-up have a defined home.
+- **Folders check for their own updates — politely.** Each new SmartFolder is
+  built carrying the update check *inside it*, so the folder looks after itself
+  and this skill needn't be installed for that to work. About once a month, a
+  session working in the folder compares your installed skill and the folder's
+  own baseline against the latest published release. If something is newer, it
+  says what changed in plain language and offers to fetch the new package for
+  you; installing stays in your hands, in Claude. Nothing changes without your
+  say-so, an offline folder simply carries on and quietly tries again later, and
+  an already-built folder can be offered the same check the next time you use
+  the skill on it.
+- **A label on the discard pile.** Nothing is ever deleted; discards are staged in
+  a set-aside folder the owner empties by hand. That folder now keeps a one-line
+  note per item — what was staged, when, and why — so emptying it never means
+  deleting unlabeled files on trust.
+- **Housekeeping names that explain themselves.** The drop-off folder is now
+  simply `XX_INBOX`, and the set-aside folder is `XX_DELETE_MANUALLY` (existing
+  folders keep their old names unless you ask for the rename). Along the way this
+  fixed a bug where the guide generator could write guides into the very folder it
+  was supposed to leave alone.
+- **Pages that resist going stale.** The rules the skill deposits now keep dated
+  facts — counts, versions, statuses — on the dated status pages and out of the
+  permanent instruction files, and the finishing checklist reliably covers the
+  far-away pages (like "what's published where") that used to slip.
+
+## v6.2.0 — 2026-07-28
+
+The biggest update yet — seven improvements:
+
+- **Plays well with the other AI assistants that work in folders.** Every
+  SmartFolder's operating manual now also ships as an `AGENTS.md` twin — the open
+  instruction format read by ChatGPT Work, Codex, Cursor, GitHub Copilot, and a
+  growing ecosystem of tools — kept verifiably in step with Claude's copy.
+  Folders used only with Claude are unchanged.
+- **Asks first about other people's files.** If the folder holds an absent
+  owner's files, the skill suggests a warm one-page note before anything moves;
+  the kit adds a model owner letter and a "your records, made answerable" welcome
+  guide for non-technical owners.
+- **A growth menu.** Each finished folder carries a menu of what it could grow
+  next — trackers, dashboards, protections — offered only when a real pattern in
+  your files calls for it.
+- **Upgrades by comparison, not guesswork.** Each folder keeps the exact skill
+  package that built it, so a future upgrade is a precise, reviewable diff — and
+  the folder's own established conventions always win unless you say otherwise.
+- **Summaries that stay current.** Any session that lands new information
+  finishes by bringing every affected summary and status page up to date —
+  including the big-picture ones far from where the work happened.
+- **A playbook for shared folders.** Folders with strict filing rules get a
+  complete, friendly drift-disposition reference, with no-blame wording.
+- **A feedback path.** If your folder's assistant invents a genuinely useful new
+  kind of surface, it can — only with your OK, and with none of your data —
+  write the idea up for you to send the developer.
+
+Also: display name corrected to *SmartFolder Skill*; kit README script count
+corrected.
+
+## v6.1.1 — 2026-07-25
+
+First public release, at this repository. A hygiene patch over v6.1: the kit
+scripts' sample configuration and docstring examples use invented placeholder
+content throughout. No functional change.
+
+## Earlier
+
+v6.1 and its predecessors predate the public channel and shipped privately; their
+history is summarized in each release's `Readme.txt`.
+
+---
+
+Questions, problems, or ideas: paul@hess.club

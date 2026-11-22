@@ -1,0 +1,17 @@
+{
+  "name": "courtroom",
+  "owner": {
+    "name": "JustineDaveMagnaye"
+  },
+  "metadata": {
+    "description": "Cross-model deliberation plugin — Claude and Codex debate your implementation plan before execution",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "courtroom",
+      "source": "./",
+      "description": "1 slash command + 1 skill with 10 reference documents for cross-model plan deliberation"
+    }
+  ]
+}

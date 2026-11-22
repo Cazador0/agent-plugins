@@ -1,0 +1,46 @@
+{
+  "name": "cfdagent",
+  "version": "0.2.1",
+  "description": "A conversational CFD companion for solver choice, case setup, mesh review, computation, and result interpretation.",
+  "author": {
+    "name": "Zhaoyue Xu"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "CFDAgent",
+    "shortDescription": "CFD modeling and simulation",
+    "longDescription": "CFDAgent helps researchers and engineers work through computational fluid dynamics and fluid-mechanics problems in conversation. Discuss the physics, compare suitable solvers and their preparation and compute costs, set up cases, review mesh quality, plan runs, examine results, and prepare reproducible postprocessing and reports.\n\nThe plugin provides concise guidance and references that the host loads as needed. It follows the current task and evidence rather than a fixed sequence. Working notes help continue an existing project, and exported figures are inspected for readability.\n\nReferences cover OpenFOAM, SU2, FDS, MFiX, DualSPHysics, code_saturne, Basilisk, Nek5000/nekRS, Palabos, OpenLB, Nektar++, PyFR, and PyIB. Solver choice depends on the problem and available evidence.\n\nActual simulations require host tools that can access the project and execute commands, a suitable solver, and the necessary compute environment. The plugin does not bundle solvers, provide a hosted computation service, or require an MCP server. Available execution features depend on the host and the user's environment.\n\nDeveloped by Zhaoyue Xu, Experimental Zoology Group, Wageningen University & Research (WUR), Netherlands.",
+    "developerName": "Zhaoyue Xu",
+    "category": "Education & Research",
+    "capabilities": [
+      "Solver selection",
+      "Case setup",
+      "Mesh review",
+      "Compute planning",
+      "Result validation",
+      "Postprocessing"
+    ],
+    "defaultPrompt": [
+      "Help me choose a solver and set up three-dimensional flow around a sphere at Re = 200.",
+      "Inspect this CFD mesh and explain which quality issues matter for my calculation.",
+      "Read the working notes, check the current run status, and continue this CFD project."
+    ],
+    "brandColor": "#0B2236",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
+    "websiteURL": "https://github.com/XuZhaoyue1995/cfdagent",
+    "supportURL": "https://github.com/XuZhaoyue1995/cfdagent/issues",
+    "privacyPolicyURL": "https://github.com/XuZhaoyue1995/cfdagent/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/XuZhaoyue1995/cfdagent/blob/main/TERMS.md"
+  },
+  "keywords": [
+    "cfd",
+    "fluid-mechanics",
+    "simulation",
+    "mesh",
+    "postprocessing"
+  ],
+  "homepage": "https://github.com/XuZhaoyue1995/cfdagent",
+  "repository": "https://github.com/XuZhaoyue1995/cfdagent",
+  "license": "CC-BY-4.0"
+}

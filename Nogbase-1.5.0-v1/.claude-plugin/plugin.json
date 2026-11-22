@@ -1,0 +1,14 @@
+{
+  "name": "nogbase",
+  "displayName": "Nogbase",
+  "version": "1.5.0",
+  "description": "Real-estate sales workflows on Nogbase: the Nogbase connector with four skills for branded sales offers with every payment-plan installment, client shortlists from a buyer brief, project briefs in English or Arabic, and deal checks that present Nogbase's investment estimate for a unit. Read-only: it reads only the projects and units your Nogbase workspace may see and never changes your data.",
+  "author": {
+    "name": "Nogbase Development",
+    "email": "support@nogbase.ae",
+    "url": "https://nogbase.ae"
+  },
+  "homepage": "https://nogbase.ae/ai-connectors",
+  "repository": "https://github.com/nogbase/nogbase-ai-plugin",
+  "keywords": ["real-estate", "off-plan", "inventory", "sales-offer", "brokers", "developers"]
+}

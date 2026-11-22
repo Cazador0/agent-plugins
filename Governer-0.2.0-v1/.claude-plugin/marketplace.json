@@ -1,0 +1,14 @@
+{
+  "name": "claude-governor",
+  "description": "Governor: budget-aware agent loop for Claude Code — quota + context awareness injected into the model every turn, with durable checkpoints and clean resume.",
+  "owner": {
+    "name": "Prathamesh Kadam"
+  },
+  "plugins": [
+    {
+      "name": "governor",
+      "source": "./",
+      "description": "Budget-aware agent loop: per-turn context + 5h/7d quota awareness injected into the model, graded economy policy, durable checkpoints for subagent work, and clean resume after usage-limit interruptions."
+    }
+  ]
+}

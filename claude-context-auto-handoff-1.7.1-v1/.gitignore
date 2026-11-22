@@ -1,0 +1,13 @@
+node_modules/
+# Whole directory, not file by file: listing handoff.md alone let handoff.json
+# through the moment the tool started writing a second format.
+.handoff/
+.claude/handoff.md
+.claude/handoffs/
+CLAUDE.md
+/AGENTS.md
+# Local dev-only: this repo dogfooding itself as a Codex project (config.toml
+# pointing at its own build/index.js, and Codex's migrated-skill mirror).
+# Not part of the shipped package — templates/.codex is the real source.
+/.codex/
+/.agents/

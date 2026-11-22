@@ -1,0 +1,15 @@
+{
+  "name": "sweetprompt-marketplace",
+  "description": "Prompt-engineering tools for Claude Code, starting with SweetPrompt.",
+  "owner": {
+    "name": "Brett Olmstead",
+    "email": "olmsteadbrett@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "sweetprompt",
+      "source": ".",
+      "description": "Compile a rough prompt into a precise, codebase-grounded Claude Code prompt — without executing it."
+    }
+  ]
+}

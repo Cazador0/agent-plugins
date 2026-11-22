@@ -1,0 +1,13 @@
+{
+  "name": "sixth-sense",
+  "displayName": "Sixth Sense",
+  "version": "1.0.0",
+  "description": "Catches bugs before they ship, and blocked features before they're built: per-task model/effort routing, stack-aware TDD (Java, Angular, React/Next.js, Python), and a two-pass adversarial reviewer (Dylan Dog). A fork of obra/superpowers.",
+  "author": {
+    "name": "Dario Amato"
+  },
+  "homepage": "https://github.com/dariovr1/sixth-sense",
+  "repository": "https://github.com/dariovr1/sixth-sense",
+  "license": "MIT",
+  "keywords": ["skills", "tdd", "code-review", "debugging", "workflow", "subagents", "dylan-dog"]
+}

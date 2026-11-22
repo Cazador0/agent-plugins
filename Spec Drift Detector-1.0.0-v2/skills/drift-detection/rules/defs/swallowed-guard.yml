@@ -1,0 +1,77 @@
+# swallowed-guard
+#
+# OPTIONAL ast-grep accelerator. Surfaces CANDIDATE error-swallowing blocks
+# (empty catch / except: pass / no-op .catch). The SKILL.md
+# "Structural verification (Tier 1)" Grep+Read reasoning is the primary,
+# required path and finalizes the label; these rules are never required and
+# their absence changes no verdict.
+#
+# Maps to drift class: silent-fail
+#
+# A real, input-dependent check (role / expiry / revocation / auth) whose
+# protective return sits inside a try whose catch swallows the error runs only
+# on the happy path: on error the guard is bypassed silently. The LLM confirms
+# the swallowed block actually contains the input-dependent decision, per
+# grepFallback steps 1-4 in SKILL.md.
+
+id: swallowed-guard-js
+language: javascript
+severity: warning
+message: >-
+  A try/catch swallows its error. If an input-dependent guard return lives
+  inside the try, the check is skipped on the error path.
+note: >-
+  drift-class: silent-fail. CANDIDATE only. Confirm with targeted Read that an
+  input-dependent role/expiry/revocation/auth decision lives inside the try and
+  that the catch neither returns a safe deny default nor re-raises. Do not let
+  constant-stub-guard fire here when the return depends on input.
+rule:
+  any:
+    - pattern: try { $$$BODY } catch ($E) { }
+    - pattern: try { $$$BODY } catch { }
+    - pattern: $P.catch(() => {})
+    - pattern: $P.catch(() => null)
+    - pattern: $P.catch(() => undefined)
+
+---
+id: swallowed-guard-ts
+language: typescript
+severity: warning
+message: >-
+  A try/catch swallows its error. If an input-dependent guard return lives
+  inside the try, the check is skipped on the error path.
+note: >-
+  drift-class: silent-fail. CANDIDATE only. Same confirmation as
+  swallowed-guard-js applies.
+rule:
+  any:
+    - pattern: try { $$$BODY } catch ($E) { }
+    - pattern: try { $$$BODY } catch { }
+    - pattern: $P.catch(() => {})
+    - pattern: $P.catch(() => null)
+    - pattern: $P.catch(() => undefined)
+
+---
+id: swallowed-exception-py
+language: python
+severity: warning
+message: >-
+  An except block swallows its error with pass. If an input-dependent guard
+  return lives inside the try, the check is skipped on the error path.
+note: >-
+  drift-class: silent-fail. CANDIDATE only. Confirm with targeted Read that an
+  input-dependent decision lives inside the try and that the except neither
+  returns a safe deny default nor re-raises. A log-only except is equally a
+  swallow.
+rule:
+  any:
+    - pattern: |
+        try:
+            $$$B
+        except:
+            pass
+    - pattern: |
+        try:
+            $$$B
+        except $E:
+            pass

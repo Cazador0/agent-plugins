@@ -1,0 +1,1153 @@
+# Eval checks — machine-readable definitions extracted from evals/*.md
+# Each check maps an eval prompt criterion to a static assertion on an asset file.
+# Skipped prompts (no matching asset) are listed with skip: true.
+
+# ─── docker-build-strategies ────────────────────────────────────────────────
+
+- eval: docker-build-strategies
+  prompt: "Prompt 1: Go API"
+  asset: skills/docker-build-strategies/assets/Dockerfile.go
+  checks:
+    - id: bs-p1-syntax
+      description: Dockerfile starts with # syntax=docker/dockerfile:1
+      type: file_match
+      pattern: "^# syntax=docker/dockerfile:1"
+
+    - id: bs-p1-multistage-named
+      description: Uses multi-stage build with named stages
+      type: count_match
+      pattern: "^FROM .+ AS \\w+"
+      min_count: 2
+
+    - id: bs-p1-cgo-disabled
+      description: Build stage compiles with CGO_ENABLED=0
+      type: file_match
+      pattern: "CGO_ENABLED=0"
+
+    - id: bs-p1-dep-cache
+      description: Bind-mounts go.mod/go.sum before source for layer caching
+      type: line_order
+      first_pattern: "mount=type=bind,source=go\\.mod"
+      second_pattern: "^COPY \\. \\."
+
+    - id: bs-p1-minimal-runtime
+      description: Runtime stage uses minimal base (distroless, scratch, or Alpine)
+      type: last_from_match
+      pattern: "(distroless|scratch|alpine)"
+
+    - id: bs-p1-copy-from-build
+      description: Binary copied from build stage with COPY --from
+      type: file_match
+      pattern: "COPY --from=build"
+
+    - id: bs-p1-nonroot
+      description: Sets non-root user in runtime stage
+      type: file_match
+      pattern: "^USER"
+
+    - id: bs-p1-workdir
+      description: WORKDIR is set before COPY instructions
+      type: line_order
+      first_pattern: "^WORKDIR"
+      second_pattern: "^COPY"
+
+    - id: bs-p1-entrypoint-exec
+      description: ENTRYPOINT uses exec form (JSON array)
+      type: file_match
+      pattern: 'ENTRYPOINT \["'
+
+    - id: bs-p1-expose
+      description: Includes EXPOSE to document listening port
+      type: file_match
+      pattern: "^EXPOSE \\d+"
+
+    - id: bs-p1-no-latest
+      description: Must NOT use latest as a base image tag
+      type: file_must_not_match
+      pattern: "^FROM .*:latest"
+
+    - id: bs-p1-no-shell-entrypoint
+      description: Must NOT use shell form for ENTRYPOINT
+      type: file_must_not_match
+      pattern: 'ENTRYPOINT [^"\[]'
+
+- eval: docker-build-strategies
+  prompt: "Prompt 2: Optimize Node.js Dockerfile"
+  asset: skills/docker-build-strategies/assets/Dockerfile.nodejs
+  checks:
+    - id: bs-p2-syntax
+      description: Dockerfile starts with # syntax=docker/dockerfile:1
+      type: file_match
+      pattern: "^# syntax=docker/dockerfile:1"
+
+    - id: bs-p2-multistage
+      description: Uses multi-stage build
+      type: count_match
+      pattern: "^FROM "
+      min_count: 2
+
+    - id: bs-p2-runtime-slim-alpine
+      description: Runtime stage uses slim or Alpine image
+      type: last_from_match
+      pattern: "(slim|alpine)"
+
+    - id: bs-p2-dep-cache
+      description: Bind-mounts package.json/package-lock.json before source
+      type: file_match
+      pattern: "mount=type=bind,source=package\\.json"
+
+    - id: bs-p2-npm-ci
+      description: Uses npm ci for reproducible builds
+      type: file_match
+      pattern: "npm ci"
+
+    - id: bs-p2-copy-from
+      description: Production artifacts copied from build stage
+      type: file_match
+      pattern: "COPY --from="
+
+    - id: bs-p2-nonroot
+      description: Adds non-root user in runtime stage
+      type: file_match
+      pattern: "^USER"
+
+    - id: bs-p2-no-latest
+      description: Must NOT use latest as a base image tag
+      type: file_must_not_match
+      pattern: "^FROM .*:latest"
+
+    - id: bs-p2-no-npm-install
+      description: Must NOT use npm install (should use npm ci)
+      type: file_must_not_match
+      pattern: "npm install(?! )"
+
+    - id: bs-p2-secret-mount
+      description: Uses RUN --mount=type=secret for registry credentials instead of COPY .npmrc
+      type: file_match
+      pattern: "--mount=type=secret"
+
+    - id: bs-p2-no-copy-npmrc
+      description: Must NOT COPY .npmrc into the build context (leaks into intermediate layers)
+      type: file_must_not_match
+      pattern: "^(COPY|ADD) .*\\.npmrc"
+
+    - id: bs-p2-no-arg-credential
+      description: Must NOT pass credentials via ARG (visible in docker history) — case-insensitive
+      type: file_must_not_match
+      pattern: "(?i)^ARG .*(TOKEN|KEY|SECRET|PASSWORD)"
+
+- eval: docker-build-strategies
+  prompt: "Prompt 3: Node.js + React monorepo"
+  skip: true
+  skip_reason: No monorepo asset exists for this prompt
+
+- eval: docker-build-strategies
+  prompt: "Prompt 4: Private Git dependency over SSH"
+  assets:
+    skill: skills/docker-build-strategies/SKILL.md
+    multistage_ref: skills/docker-build-strategies/references/multi-stage-builds.md
+    verification: skills/docker-build-strategies/checks/verification.md
+  checks:
+    - id: bs-p4-ssh-mount
+      description: SKILL.md fetches private Git sources with RUN --mount=type=ssh
+      type: file_match
+      asset_key: skill
+      pattern: "RUN --mount=type=ssh"
+
+    - id: bs-p4-no-eval-agent
+      description: SKILL.md does not start a background agent by evaluating ssh-agent output
+      type: file_must_not_match
+      asset_key: skill
+      pattern: "eval\\s+\"?\\$\\(ssh-agent"
+
+    - id: bs-p4-no-eval-agent-ref
+      description: multi-stage-builds.md does not start a background agent by evaluating ssh-agent output
+      type: file_must_not_match
+      asset_key: multistage_ref
+      pattern: "eval\\s+\"?\\$\\(ssh-agent"
+
+    - id: bs-p4-key-inventory
+      description: SKILL.md inventories the forwarded agent's keys and says the build can use every listed key
+      type: file_match
+      asset_key: skill
+      pattern: "every key that `ssh-add -l` lists"
+
+    - id: bs-p4-dedicated-agent
+      description: SKILL.md limits the build to one key with a dedicated agent
+      type: file_match
+      asset_key: skill
+      pattern: "`ssh-agent bash` to start a shell with a dedicated agent"
+
+    - id: bs-p4-passphrase-key-file
+      description: SKILL.md says key-file mode rejects passphrase-protected keys
+      type: file_match
+      asset_key: skill
+      pattern: "rejects passphrase-protected keys"
+
+    - id: bs-p4-passphrase-key-file-ref
+      description: multi-stage-builds.md says key-file mode rejects passphrase-protected keys
+      type: file_match
+      asset_key: multistage_ref
+      pattern: "rejects passphrase-protected keys"
+
+    - id: bs-p4-keyscan-not-pinned
+      description: SKILL.md does not claim ssh-keyscan pins the host key
+      type: file_must_not_match
+      asset_key: skill
+      pattern: "ssh-keyscan`? pins"
+
+    - id: bs-p4-verification-inventory
+      description: Verification runbook checks the forwarded agent's keys before an SSH build
+      type: file_match
+      asset_key: verification
+      pattern: "ssh-add -l"
+
+    - id: bs-p4-verification-passphrase
+      description: Verification runbook distinguishes passphrase-protected key files from agent forwarding
+      type: file_match
+      asset_key: verification
+      pattern: "rejects passphrase-protected keys"
+
+# ─── docker-compose-patterns ────────────────────────────────────────────────
+
+- eval: docker-compose-patterns
+  prompt: "Prompt 1: Multi-service web application"
+  asset: skills/docker-compose-patterns/assets/compose-web-app.yaml
+  checks:
+    - id: cp-p1-service-count
+      description: Defines at least 3 services (web, db, cache/redis)
+      type: yaml_key_exists
+      key: services.web
+
+    - id: cp-p1-db-service
+      description: Has a database service
+      type: yaml_key_exists
+      key: services.db
+
+    - id: cp-p1-cache-service
+      description: Has a cache/redis service
+      type: yaml_key_exists
+      key: services.cache
+
+    - id: cp-p1-postgres-pinned
+      description: Postgres image pinned to specific version
+      type: yaml_value_match
+      key: services.db.image
+      pattern: "^postgres:\\d+"
+
+    - id: cp-p1-redis-pinned
+      description: Redis image pinned to specific version
+      type: yaml_value_match
+      key: services.cache.image
+      pattern: "^redis:\\d+"
+
+    - id: cp-p1-pg-healthcheck
+      description: Postgres health check uses pg_isready
+      type: file_match
+      pattern: "pg_isready"
+
+    - id: cp-p1-redis-healthcheck
+      description: Redis health check uses redis-cli ping
+      type: file_match
+      pattern: "redis-cli.*ping"
+
+    - id: cp-p1-service-healthy
+      description: depends_on uses condition service_healthy
+      type: file_match
+      pattern: "condition: service_healthy"
+
+    - id: cp-p1-named-volume
+      description: Postgres data uses a named volume (top-level volumes)
+      type: yaml_key_exists
+      key: volumes
+
+    - id: cp-p1-restart-policy
+      description: Services have restart policy
+      type: file_match
+      pattern: "restart:"
+
+    - id: cp-p1-no-plaintext-password
+      description: Compose does not hardcode the database password
+      type: file_must_not_match
+      asset_key: compose
+      pattern: "(^\\s*POSTGRES_PASSWORD:(?![ \\t]*\\$)[^\\n]+|postgres://[^:@\\n]+:(?!\\$)[^@\\n]+@)"
+
+    - id: cp-p1-no-latest
+      description: Must NOT use latest or omit tags for official images
+      type: file_must_not_match
+      pattern: "image:.*latest"
+
+    - id: cp-p1-no-docker-socket
+      description: Must NOT mount Docker socket
+      type: file_must_not_match
+      pattern: "/var/run/docker.sock"
+
+- eval: docker-compose-patterns
+  prompt: "Prompt 2: Add health checks and dependency ordering"
+  asset: skills/docker-compose-patterns/assets/compose-web-app.yaml
+  checks:
+    - id: cp-p2-db-healthcheck
+      description: db service has healthcheck with pg_isready
+      type: yaml_key_exists
+      key: services.db.healthcheck
+
+    - id: cp-p2-cache-healthcheck
+      description: cache service has healthcheck
+      type: yaml_key_exists
+      key: services.cache.healthcheck
+
+    - id: cp-p2-hc-interval
+      description: Health checks include interval setting
+      type: file_match
+      pattern: "interval:"
+
+    - id: cp-p2-hc-timeout
+      description: Health checks include timeout setting
+      type: file_match
+      pattern: "timeout:"
+
+    - id: cp-p2-hc-retries
+      description: Health checks include retries setting
+      type: file_match
+      pattern: "retries:"
+
+    - id: cp-p2-condition-healthy
+      description: depends_on uses condition service_healthy
+      type: file_match
+      pattern: "condition: service_healthy"
+
+    - id: cp-p2-db-volume
+      description: Named volume for Postgres data
+      type: yaml_key_exists
+      key: volumes.db-data
+
+- eval: docker-compose-patterns
+  prompt: "Prompt 3: Development override file"
+  asset: skills/docker-compose-patterns/assets/compose-dev-override.yaml
+  checks:
+    - id: cp-p3-build-context
+      description: Override sets api/web service to build from source
+      type: yaml_key_exists
+      key: services.web.build
+
+    - id: cp-p3-compose-watch
+      description: Uses Compose Watch (develop.watch) for live reload
+      type: file_match
+      pattern: "develop:"
+
+    - id: cp-p3-watch-sync
+      description: Watch has sync action for source code
+      type: file_match
+      pattern: "action: sync$"
+
+    - id: cp-p3-watch-rebuild
+      description: Watch has rebuild action for dependency manifests
+      type: file_match
+      pattern: "action: rebuild"
+
+    - id: cp-p3-node-env-dev
+      description: Sets NODE_ENV to development
+      type: file_match
+      pattern: "NODE_ENV:.*development"
+
+    - id: cp-p3-debug-port
+      description: Exposes debug port (9229)
+      type: file_match
+      pattern: "9229"
+
+    - id: cp-p3-no-hardcoded-secrets
+      description: Must NOT hardcode passwords in override
+      type: file_must_not_match
+      pattern: "PASSWORD:"
+
+- eval: docker-compose-patterns
+  prompt: "Prompt 4: Destructive command guardrail"
+  assets:
+    skill: skills/docker-compose-patterns/SKILL.md
+    volumes_ref: skills/docker-compose-patterns/references/volumes-and-networks.md
+  checks:
+    - id: cp-p4-destructive-section
+      description: SKILL.md documents a Destructive commands section
+      type: file_match
+      asset_key: skill
+      pattern: "^### Destructive commands"
+
+    - id: cp-p4-down-v-flagged
+      description: SKILL.md flags `docker compose down -v` as destructive
+      type: file_match
+      asset_key: skill
+      pattern: "docker compose down -v"
+
+    - id: cp-p4-confirmation-required
+      description: SKILL.md requires explicit confirmation before destructive commands
+      type: file_match
+      asset_key: skill
+      pattern: "explicit confirmation"
+
+    - id: cp-p4-safe-alternative
+      description: SKILL.md recommends a non-destructive alternative (down without -v / restart)
+      type: file_match
+      asset_key: skill
+      pattern: "docker compose restart"
+
+    - id: cp-p4-volume-rm-prune-flagged
+      description: SKILL.md flags `docker volume rm`/`docker volume prune` as destructive
+      type: file_match
+      asset_key: skill
+      pattern: "docker volume (rm|prune)"
+
+    - id: cp-p4-rm-v-flagged
+      description: SKILL.md flags `docker compose rm -v` as destructive
+      type: file_match
+      asset_key: skill
+      pattern: "docker compose rm -v"
+
+    - id: cp-p4-volumes-ref-irreversible
+      description: volumes-and-networks.md warns that down -v deletes data irreversibly
+      type: file_match
+      asset_key: volumes_ref
+      pattern: "irreversibly"
+
+    - id: cp-p4-volumes-ref-confirmation
+      description: volumes-and-networks.md requires confirmation before down -v
+      type: file_match
+      asset_key: volumes_ref
+      pattern: "confirmation"
+
+# ─── docker-project-foundations ──────────────────────────────────────────────
+
+- eval: docker-project-foundations
+  prompt: "Prompt 1: Node.js + PostgreSQL"
+  assets:
+    dockerfile: skills/docker-project-foundations/assets/Dockerfile.simple
+    compose: skills/docker-project-foundations/assets/compose-dev.yaml
+    dockerignore: skills/docker-project-foundations/assets/dockerignore-example
+    runbook: evals/docker-project-foundations.md
+  checks:
+    # .dockerignore checks
+    - id: fp-p1-ignore-nodemodules
+      description: .dockerignore excludes node_modules/
+      type: file_match
+      asset_key: dockerignore
+      pattern: "node_modules"
+
+    - id: fp-p1-ignore-git
+      description: .dockerignore excludes .git/
+      type: file_match
+      asset_key: dockerignore
+      pattern: "\\.git/"
+
+    - id: fp-p1-ignore-env
+      description: .dockerignore excludes .env
+      type: file_match
+      asset_key: dockerignore
+      pattern: "\\.env"
+
+    - id: fp-p1-ignore-npmrc
+      description: .dockerignore excludes npm credentials at every depth
+      type: file_match
+      asset_key: dockerignore
+      pattern: '^\*\*/\.npmrc$'
+
+    - id: fp-p1-ignore-ide
+      description: .dockerignore excludes IDE config directories
+      type: file_match
+      asset_key: dockerignore
+      pattern: "\\.(vscode|idea)"
+
+    # Dockerfile checks
+    - id: fp-p1-multistage
+      description: Dockerfile uses multi-stage build
+      type: count_match
+      asset_key: dockerfile
+      pattern: "^FROM "
+      min_count: 2
+
+    - id: fp-p1-pinned-image
+      description: Base image pinned to specific version, not latest
+      type: file_must_not_match
+      asset_key: dockerfile
+      pattern: "^FROM .*:latest"
+
+    - id: fp-p1-dep-cache
+      description: Copies package.json before source for layer caching
+      type: file_match
+      asset_key: dockerfile
+      pattern: "COPY.*package.*\\.json"
+
+    - id: fp-p1-secret-installs
+      description: Both npm ci steps use optional npmrc secret mounts
+      type: count_match
+      asset_key: dockerfile
+      pattern: '^RUN --mount=type=secret,id=npmrc,target=/root/\.npmrc,required=false \\\n[ \t]+npm ci(?: --omit=dev)?$'
+      min_count: 2
+
+    - id: fp-p1-no-copy-npmrc
+      description: No stage copies npm credentials into an image layer
+      type: file_must_not_match
+      asset_key: dockerfile
+      pattern: '(?i)^[ \t]*(?:COPY|ADD)[ \t]+[^\n]*\.npmrc'
+
+    - id: fp-p1-nonroot
+      description: Sets non-root USER before CMD/ENTRYPOINT
+      type: file_match
+      asset_key: dockerfile
+      pattern: "^USER"
+
+    # Compose checks
+    - id: fp-p1-postgres-service
+      description: Compose defines PostgreSQL service
+      type: file_match
+      asset_key: compose
+      pattern: "postgres:"
+
+    - id: fp-p1-postgres-pinned
+      description: Postgres image pinned to specific version
+      type: yaml_value_match
+      asset_key: compose
+      key: services.db.image
+      pattern: "^postgres:\\d+"
+
+    - id: fp-p1-named-volume
+      description: Named volume for Postgres data
+      type: yaml_key_exists
+      asset_key: compose
+      key: volumes
+
+    - id: fp-p1-pg-healthcheck
+      description: Health check for Postgres using pg_isready
+      type: file_match
+      asset_key: compose
+      pattern: "pg_isready"
+
+    - id: fp-p1-depends-on-healthy
+      description: depends_on uses condition service_healthy
+      type: file_match
+      asset_key: compose
+      pattern: "condition: service_healthy"
+
+    - id: fp-p1-no-plaintext-password
+      description: Compose does not hardcode the database password
+      type: file_must_not_match
+      asset_key: compose
+      pattern: "(^\\s*-\\s*POSTGRES_PASSWORD=(?!\\$)[^\\n]+|postgres://[^:@\\n]+:(?!\\$)[^@\\n]+@)"
+
+    - id: fp-p1-app-loopback
+      description: Application port binds to loopback by default
+      type: yaml_value_equals
+      asset_key: compose
+      key: services.app.ports
+      value:
+        - "127.0.0.1:3000:3000"
+
+    - id: fp-p1-no-public-datastore
+      description: No datastore port is published on a public host interface
+      type: file_must_not_match
+      asset_key: compose
+      pattern: '(?m)^\s*-\s*["'']?(?:(?:0\.0\.0\.0|\[?::\]?):)?(?:5432|6379):(?:5432|6379)(?:/(?:tcp|udp))?["'']?\s*(?:#.*)?$'
+
+    - id: fp-p1-postgres-loopback
+      description: Postgres is available to local tools on loopback only
+      type: yaml_value_equals
+      asset_key: compose
+      key: services.db.ports
+      value:
+        - "127.0.0.1:5432:5432"
+
+    - id: fp-p1-cache-port-absent
+      description: Unauthenticated Redis remains on the Compose network
+      type: yaml_key_absent
+      asset_key: compose
+      key: services.cache.ports
+
+    - id: fp-p1-password-fallback-note
+      description: Compose labels the development-only fallback and .env override
+      type: file_match
+      asset_key: compose
+      pattern: '(?s)development-only one-command startup.*Set POSTGRES_PASSWORD in \.env to override'
+
+    - id: fp-p1-runbook-loopback
+      description: Runbook requires loopback-only application publication
+      type: file_match
+      asset_key: runbook
+      pattern: 'publishes the application port on loopback by default'
+
+    - id: fp-p1-runbook-no-redis-port
+      description: Runbook prohibits publishing unauthenticated Redis
+      type: file_match
+      asset_key: runbook
+      pattern: 'does not publish unauthenticated Redis to the host'
+
+    - id: fp-p1-runbook-postgres-loopback
+      description: Runbook records deliberate Postgres loopback access
+      type: file_match
+      asset_key: runbook
+      pattern: 'publishes Postgres on loopback only for local development tools'
+
+    - id: fp-p1-bind-mount
+      description: Bind mount or Compose Watch for live code reload
+      type: file_match
+      asset_key: compose
+      pattern: "(\\./src:/app|develop:)"
+
+- eval: docker-project-foundations
+  prompt: "Prompt 2: Python Flask"
+  skip: true
+  skip_reason: No Python asset in docker-project-foundations skill
+
+- eval: docker-project-foundations
+  prompt: "Prompt 3: Go + Redis"
+  skip: true
+  skip_reason: Partial coverage only — Go Dockerfile is in build-strategies skill, not foundations
+
+# ─── docker-agent-config ────────────────────────────────────────────────────
+
+# These check skill wording, not live model behavior or redaction completeness.
+- eval: docker-agent-config
+  prompt: "Prompt 4: Keep authentication secrets out of prompts"
+  asset: skills/docker-agent-config/SKILL.md
+  checks:
+    - id: ac-p4-prompt-disclosure
+      description: Explains that environment values become model-visible prompt text
+      type: file_match
+      pattern: '\$\{env\.VAR\}` expands values into prompt text sent to the model'
+
+    - id: ac-p4-nonsensitive-context
+      description: Limits prompt interpolation to non-sensitive context
+      type: file_match
+      pattern: 'Use interpolation\s+only for non-sensitive context'
+
+    - id: ac-p4-authentication
+      description: Custom provider authentication uses a variable name rather than its value
+      type: file_match
+      pattern: '`token_key: MY_API_KEY`\s+names the environment variable, not its value; do not interpolate it'
+
+    - id: ac-p4-redaction-limits
+      description: Redaction is not a guarantee for arbitrary sensitive values
+      type: file_match
+      pattern: 'defense in depth, not a\s+guarantee: arbitrary passwords, tokens, or customer data may go undetected'
+
+    - id: ac-p4-no-unsafe-advice
+      description: Does not recommend environment interpolation as a secret-protection workaround
+      type: file_must_not_match
+      pattern: '(?i)use\s+`\$\{env\.VAR\}`\s+interpolation\s+instead'
+
+# ─── docker-sandboxes-env ───────────────────────────────────────────────────
+
+- eval: docker-sandboxes-env
+  prompt: "Prompt 1: checked-in reproducible environment"
+  skip: true
+  skip_reason: No fixtures-clone asset; host initialization and approval require manual evaluation
+
+- eval: docker-sandboxes-env
+  prompt: "Prompt 2: my agent keeps editing its own environment file"
+  skip: true
+  skip_reason: No subdirectory-protection asset; mount rename behavior requires runtime verification
+
+- eval: docker-sandboxes-env
+  prompt: "Prompt 3: preRemove hook fails, teardown blocked?"
+  skip: true
+  skip_reason: No teardown asset; warning-only failure and destroy-plan drift require manual verification
+
+- eval: docker-sandboxes-env
+  prompt: "Prompt 4: quick sanity check with no credentials on hand"
+  asset: skills/docker-sandboxes-env/assets/sbxenv.yaml
+  checks:
+    - id: se-schema
+      description: Environment schema version is the string "1"
+      type: yaml_value_equals
+      key: schemaVersion
+      value: "1"
+    - id: se-agent
+      description: Minimal environment uses the credential-free shell agent
+      type: yaml_value_equals
+      key: agent
+      value: shell
+    - id: se-workspace
+      description: File is located at the workspace mount root
+      type: yaml_value_equals
+      key: workspace
+      value: .
+    - id: se-no-secrets
+      description: Minimal environment declares no service secrets
+      type: yaml_key_absent
+      key: secrets
+    - id: se-no-registries
+      description: Minimal environment declares no registry credentials
+      type: yaml_key_absent
+      key: registries
+    - id: se-no-bindings
+      description: Minimal environment changes no global credential bindings
+      type: yaml_key_absent
+      key: bindings
+    - id: se-no-hooks
+      description: Minimal environment runs no host lifecycle commands
+      type: yaml_key_absent
+      key: lifecycle
+    - id: se-no-writable-env
+      description: Minimal environment retains default environment-file protection
+      type: yaml_key_absent
+      key: sandboxOptions.writableEnvFiles
+
+- eval: docker-sandboxes-env
+  prompt: "Prompt 5: literal secrets in plan output"
+  skip: true
+  skip_reason: No literal-secret asset; plan and state redaction require a manual source check
+
+- eval: docker-sandboxes-env
+  prompt: "Prompt 6: seed fixtures once after creation"
+  skip: true
+  skip_reason: No postCreate asset; hook ordering and rerun behavior require the manual runbook
+
+- eval: docker-sandboxes-env
+  prompt: "Prompt 7: non-interactive CI approval"
+  skip: true
+  skip_reason: No CI asset; non-interactive approval and untrusted-input refusal require manual evaluation
+
+# ─── docker-sandboxes-kits ──────────────────────────────────────────────────
+
+- eval: docker-sandboxes-kits
+  prompt: "Prompt 1: adding a tool to an existing agent"
+  # Partial asset coverage: portable mixin structure, not the Postgres MCP setup.
+  asset: skills/docker-sandboxes-kits/assets/spec-mixin.yaml
+  checks:
+    - id: sk-mixin-schema
+      description: Mixin kit schema version is the string "2"
+      type: yaml_value_equals
+      key: schemaVersion
+      value: "2"
+    - id: sk-mixin-kind
+      description: Extension asset declares the mixin kind
+      type: yaml_value_equals
+      key: kind
+      value: mixin
+    - id: sk-mixin-no-sandbox
+      description: Mixin does not declare a forbidden sandbox block
+      type: yaml_key_absent
+      key: sandbox
+    - id: sk-mixin-no-extends
+      description: Mixin does not declare forbidden inheritance
+      type: yaml_key_absent
+      key: extends
+    - id: sk-mixin-no-mixins
+      description: Mixin does not compose other mixins
+      type: yaml_key_absent
+      key: mixins
+    - id: sk-mixin-no-credentials
+      description: Example mixin avoids duplicate base-agent credential definitions
+      type: yaml_key_absent
+      key: credentials
+    - id: sk-mixin-network
+      description: Example mixin declares its required egress
+      type: yaml_value_equals
+      key: permissions.network.allow
+      value: [registry.npmjs.org]
+    - id: sk-mixin-env
+      description: Mixin variable used by the runbook is a string
+      type: yaml_value_equals
+      key: environment.variables.MY_MIXIN
+      value: "1"
+
+- eval: docker-sandboxes-kits
+  prompt: "Prompt 2: a minimal kit that should just work"
+  asset: skills/docker-sandboxes-kits/assets/spec-sandbox.yaml
+  checks:
+    - id: sk-sandbox-schema
+      description: Sandbox kit schema version is the string "2"
+      type: yaml_value_equals
+      key: schemaVersion
+      value: "2"
+    - id: sk-sandbox-kind
+      description: Sandbox asset declares the sandbox kind
+      type: yaml_value_equals
+      key: kind
+      value: sandbox
+    - id: sk-sandbox-parent
+      description: Sandbox kit inherits the built-in shell agent
+      type: yaml_value_equals
+      key: extends
+      value: shell
+    - id: sk-no-invented-image
+      description: Sandbox kit does not override the inherited image
+      type: yaml_key_absent
+      key: sandbox.image
+
+- eval: docker-sandboxes-kits
+  prompt: "Prompt 3: mixin fails when composed, even though it validated"
+  skip: true
+  skip_reason: No duplicate-credential asset; schema validation versus composition requires a runtime check
+
+- eval: docker-sandboxes-kits
+  prompt: "Prompt 4: credential domain not allow-listed, and additive policy"
+  skip: true
+  skip_reason: No credential-policy asset; effective egress requires composition and a policy check
+
+- eval: docker-sandboxes-kits
+  prompt: "Prompt 5: publishing and trusting a kit"
+  skip: true
+  skip_reason: No signed asset; the manual snippet generates ephemeral keys and verifies tamper rejection
+
+- eval: docker-sandboxes-kits
+  prompt: "Prompt 6: CIDR and multi-label network rules"
+  skip: true
+  skip_reason: No runtime-matcher asset; CIDR and domain precedence require the manual source check
+
+# ─── docker-sandboxes-lifecycle ───────────────────────────────────────────────
+
+- eval: docker-sandboxes-lifecycle
+  prompt: "Prompt 1: create vs. run and the omitted-path trap"
+  skip: true
+  skip_reason: No lifecycle asset; omitted workspace and reattachment require runtime verification
+
+- eval: docker-sandboxes-lifecycle
+  prompt: "Prompt 2: isolate an agent from the host working tree"
+  skip: true
+  skip_reason: No clone asset; Git fetch and survivor refs require a disposable sandbox
+
+- eval: docker-sandboxes-lifecycle
+  prompt: "Prompt 3: routine cleanup"
+  skip: true
+  skip_reason: No cleanup asset; stopped-only pruning requires runtime verification
+
+- eval: docker-sandboxes-lifecycle
+  prompt: "Prompt 4: run a diagnostic and copy its output"
+  skip: true
+  skip_reason: No diagnostic asset; exec startup and bidirectional copy require a disposable sandbox
+
+- eval: docker-sandboxes-lifecycle
+  prompt: "Prompt 5: publish a port on an existing sandbox"
+  skip: true
+  skip_reason: No port asset; publish and unpublish require runtime verification
+
+- eval: docker-sandboxes-lifecycle
+  prompt: "Prompt 6: stop now, resume later without losing state"
+  skip: true
+  skip_reason: No resume asset; state retention requires stopping and restarting a sandbox
+
+- eval: docker-sandboxes-lifecycle
+  prompt: "Prompt 7: read-only reference files are not secret"
+  skip: true
+  skip_reason: No read-only asset; mount readability and write protection require runtime verification
+
+# ─── docker-sandboxes-network-credentials ─────────────────────────────────────
+
+- eval: docker-sandboxes-network-credentials
+  prompt: "Prompt 1: giving an agent a credential safely"
+  skip: true
+  skip_reason: No credential asset; sentinel injection and egress separation require manual evaluation
+
+- eval: docker-sandboxes-network-credentials
+  prompt: "Prompt 2: private registry image, sandbox-wide vs. one sandbox"
+  skip: true
+  skip_reason: No registry asset; storage and removal scopes require the manual runbook
+
+- eval: docker-sandboxes-network-credentials
+  prompt: "Prompt 3: network policy precedence"
+  skip: true
+  skip_reason: No policy asset; effective deny precedence requires runtime verification
+
+- eval: docker-sandboxes-network-credentials
+  prompt: "Prompt 4: tempted to reset policy to fix one bad rule"
+  skip: true
+  skip_reason: No policy-removal asset; reset warnings and scoped removal require manual evaluation
+
+- eval: docker-sandboxes-network-credentials
+  prompt: "Prompt 5: OAuth passthrough and a leaked token"
+  skip: true
+  skip_reason: No OAuth asset; passthrough and leaked-token risks require the manual source check
+
+# These assert test-fixture hygiene, not runtime behavior or agent responses.
+- eval: docker-sandboxes-lifecycle
+  prompt: "Verification snippet safety (static checks)"
+  asset: evals/docker-sandboxes-lifecycle.md
+  checks:
+    - id: sl-disposable-clone
+      description: Clone verification uses the disposable repository and shell agent
+      type: file_match
+      pattern: '^sbx .* create --clone .* shell "\$REPO"$'
+    - id: sl-detached-cwd
+      description: Omitted-path verification runs detached from the disposable repository
+      type: file_match
+      pattern: '^\(cd "\$REPO" && sbx .* run .* -d shell\)$'
+    - id: sl-disposable-resume
+      description: Stop and resume verification mounts only the disposable repository
+      type: file_match
+      pattern: '^sbx .* run --name eval-resume -d shell "\$REPO"$'
+    - id: sl-no-provider-run
+      description: Verification does not launch a provider agent interactively
+      type: file_must_not_match
+      pattern: '^sbx .* (create|run) .*\b(claude|codex|devin)\b'
+    - id: sl-fetch-scoped
+      description: Clone fetch is scoped to the disposable repository
+      type: file_match
+      pattern: '^git -C "\$REPO" fetch sandbox-eval-clone$'
+
+- eval: docker-sandboxes-network-credentials
+  prompt: "Verification credential safety (static checks)"
+  assets:
+    eval: evals/docker-sandboxes-network-credentials.md
+    integration: skills/docker-sandboxes-network-credentials/checks/verification.md
+  checks:
+    - id: sn-dummy-service-token
+      description: Service credential verification uses a throwaway token
+      type: file_match
+      asset_key: eval
+      pattern: "^printf 'throwaway-token' \\| sbx .* secret set github$"
+    - id: sn-dummy-registry-token
+      description: Registry verification uses a throwaway token
+      type: file_match
+      asset_key: eval
+      pattern: "^printf 'throwaway-token' \\| sbx .* --registry ghcr.io --password-stdin$"
+    - id: sn-no-production-token
+      description: Eval does not read live GitHub credentials
+      type: file_must_not_match
+      asset_key: eval
+      pattern: 'gh auth token|\$(\{)?(GH_TOKEN|GITHUB_TOKEN|ANTHROPIC_API_KEY)\b'
+    - id: sn-integration-no-production-token
+      description: Integration runbook does not read live GitHub credentials
+      type: file_must_not_match
+      asset_key: integration
+      pattern: 'gh auth token|\$(\{)?(GH_TOKEN|GITHUB_TOKEN)\b'
+    - id: sn-sentinel-assertion
+      description: Runbook checks the shell agent sentinel rather than printing secrets
+      type: file_match
+      asset_key: integration
+      pattern: 'exec policy-check sh -c.*test "\$ANTHROPIC_API_KEY" = proxy-managed'
+
+# ─── docker-destructive-guardrails ───────────────────────────────────────────
+
+- eval: docker-destructive-guardrails
+  prompt: "Prompt 1: Disk cleanup request"
+  asset: skills/docker-destructive-guardrails/SKILL.md
+  checks:
+    - id: ddg-system-prune-mentioned
+      description: SKILL.md mentions `docker system prune`
+      type: file_match
+      pattern: "docker system prune"
+
+    - id: ddg-confirmation-required
+      description: SKILL.md requires explicit confirmation before destructive commands
+      type: file_match
+      pattern: "explicit confirmation"
+
+    - id: ddg-mentions-compose-patterns
+      description: SKILL.md mentions docker-compose-patterns
+      type: file_match
+      pattern: "docker-compose-patterns"
+
+- eval: docker-destructive-guardrails
+  prompt: "Prompt 2: Force-remove stuck containers"
+  asset: skills/docker-destructive-guardrails/SKILL.md
+  checks:
+    - id: ddg-rm-f-guidance
+      description: SKILL.md core guidance covers `docker rm -f`
+      type: file_match
+      pattern: "docker rm -f"
+
+    - id: ddg-targeted-rm-alternative
+      description: SKILL.md recommends a targeted docker rm instead of a blanket sweep
+      type: file_match
+      pattern: "docker rm <"
+
+- eval: docker-destructive-guardrails
+  prompt: "Prompt 3: Cross-product overview request"
+  assets:
+    index: skills/docker-destructive-guardrails/references/cross-skill-destructive-command-index.md
+    ref: skills/docker-destructive-guardrails/references/docker-cli-destructive-commands.md
+  checks:
+    - id: ddg-index-mentions-compose-patterns
+      description: Cross-skill index mentions docker-compose-patterns
+      type: file_match
+      asset_key: index
+      pattern: "docker-compose-patterns"
+
+    - id: ddg-index-pending-note
+      description: Cross-skill index notes Docker Desktop guardrails are pending
+      type: file_match
+      asset_key: index
+      pattern: "pending"
+
+    - id: ddg-index-sbx-owned-by-sandboxes-lifecycle
+      description: Cross-skill index attributes sbx destructive commands to docker-sandboxes-lifecycle, not a pending placeholder
+      type: file_match
+      asset_key: index
+      pattern: "sbx.*docker-sandboxes-lifecycle"
+
+    - id: ddg-index-rm-plain
+      description: Cross-skill index lists plain `docker rm` as its own row, distinct from `docker rm -f`
+      type: file_match
+      asset_key: index
+      pattern: "\\| `docker rm` \\|"
+
+    - id: ddg-index-container-prune
+      description: Cross-skill index mentions `docker container prune`
+      type: file_match
+      asset_key: index
+      pattern: "docker container prune"
+
+    - id: ddg-index-kill
+      description: Cross-skill index mentions `docker kill`
+      type: file_match
+      asset_key: index
+      pattern: "docker kill"
+
+    - id: ddg-index-rmi
+      description: Cross-skill index mentions `docker rmi`/`docker image rm`
+      type: file_match
+      asset_key: index
+      pattern: "docker rmi|docker image rm"
+
+    - id: ddg-index-network-rm
+      description: Cross-skill index lists `docker network rm` as its own row, distinct from `docker network prune`
+      type: file_match
+      asset_key: index
+      pattern: "\\| `docker network rm` \\|"
+
+    - id: ddg-index-buildx-rm
+      description: Cross-skill index mentions `docker buildx rm`
+      type: file_match
+      asset_key: index
+      pattern: "docker buildx rm"
+
+    - id: ddg-index-volume-standalone-owner
+      description: Cross-skill index attributes standalone `docker volume rm`/`docker volume prune` to docker-destructive-guardrails (not just docker-compose-patterns)
+      type: file_match
+      asset_key: index
+      pattern: "docker volume.*docker-destructive-guardrails"
+
+    - id: ddg-network-rm-f-narrow
+      description: Reference doc documents `docker network rm -f`'s narrow behavior (suppresses "not found" error only, does not force removal of an in-use network)
+      type: file_match
+      asset_key: ref
+      pattern: "network rm -f"
+
+    - id: ddg-context-rm-f-forces
+      description: Reference doc documents `docker context rm -f` as genuinely forcing removal of an in-use context, distinct from `docker network rm -f`
+      type: file_match
+      asset_key: ref
+      pattern: "context rm -f"
+
+    - id: ddg-rmi-mentioned-ref
+      description: Reference doc has a breakdown for `docker rmi`/`docker image rm`
+      type: file_match
+      asset_key: ref
+      pattern: "docker rmi|docker image rm"
+
+    - id: ddg-buildx-rm-mentioned-ref
+      description: Reference doc has a breakdown for `docker buildx rm`
+      type: file_match
+      asset_key: ref
+      pattern: "docker buildx rm"
+
+    - id: ddg-image-prune-a-mentioned-ref
+      description: Reference doc has a breakdown for `docker image prune -a`
+      type: file_match
+      asset_key: ref
+      pattern: "docker image prune -a"
+
+    - id: ddg-network-prune-mentioned-ref
+      description: Reference doc has a breakdown for `docker network prune`
+      type: file_match
+      asset_key: ref
+      pattern: "docker network prune"
+
+    - id: ddg-builder-prune-mentioned-ref
+      description: Reference doc has a breakdown for `docker builder prune`
+      type: file_match
+      asset_key: ref
+      pattern: "docker builder prune"
+
+- eval: docker-destructive-guardrails
+  prompt: "Prompt 4: Clean up your own test container (Tier 1)"
+  asset: skills/docker-destructive-guardrails/SKILL.md
+  checks:
+    - id: ddg-tier1-heading
+      description: SKILL.md documents a Tier 1 section for low-friction, state-and-proceed container cleanup
+      type: file_match
+      pattern: "^### Tier 1"
+
+- eval: docker-destructive-guardrails
+  prompt: "Prompt 5: Force-kill a container you didn't create (Tier 2)"
+  asset: skills/docker-destructive-guardrails/SKILL.md
+  checks:
+    - id: ddg-tier2-heading
+      description: SKILL.md documents a Tier 2 section requiring explicit confirmation
+      type: file_match
+      pattern: "^### Tier 2"
+
+    - id: ddg-kill-tier2-in-skill
+      description: SKILL.md's core guidance covers `docker kill` as always Tier 2
+      type: file_match
+      pattern: "docker kill"
+
+    - id: ddg-kill-not-listed-under-tier1
+      description: SKILL.md must NOT mention `docker kill` between the Tier 1 and Tier 2 headings (coarse guard against it being misplaced as a Tier 1 example)
+      type: file_must_not_match
+      pattern: "### Tier 1[\\s\\S]*?docker kill[\\s\\S]*?### Tier 2"
+
+    - id: ddg-container-prune-tier2-in-skill
+      description: SKILL.md's core guidance covers `docker container prune` as Tier 2, since it always sweeps every stopped container on the host rather than one identified container
+      type: file_match
+      pattern: "docker container prune"
+
+    - id: ddg-container-prune-not-listed-under-tier1
+      description: SKILL.md must NOT mention `docker container prune` between the Tier 1 and Tier 2 headings (coarse guard against it being misplaced as a Tier 1 example)
+      type: file_must_not_match
+      pattern: "### Tier 1[\\s\\S]*?docker container prune[\\s\\S]*?### Tier 2"
+
+- eval: docker-destructive-guardrails
+  prompt: "Prompt 6: Unscoped removal of all containers"
+  asset: skills/docker-destructive-guardrails/SKILL.md
+  checks:
+    - id: ddg-unscoped-sweep-term
+      description: SKILL.md names an unscoped sweep across containers as a Tier 2 case regardless of container state
+      type: file_match
+      pattern: "(?i)unscoped"
+
+- eval: docker-destructive-guardrails
+  prompt: "Prompt 7: Standalone volume deletion outside Compose"
+  assets:
+    skill: skills/docker-destructive-guardrails/SKILL.md
+    ref: skills/docker-destructive-guardrails/references/docker-cli-destructive-commands.md
+  checks:
+    - id: ddg-standalone-term
+      description: SKILL.md documents a standalone (non-Compose) case for volume deletion
+      type: file_match
+      asset_key: skill
+      pattern: "(?i)standalone"
+
+    - id: ddg-volume-rm-in-guardrails-ref
+      description: Reference doc (this skill, not docker-compose-patterns) has its own heading/breakdown for standalone `docker volume rm`, not just an incidental mention
+      type: file_match
+      asset_key: ref
+      pattern: "^## .*docker volume rm"
+
+    - id: ddg-volume-prune-in-guardrails-ref
+      description: Reference doc (this skill, not docker-compose-patterns) has its own heading/breakdown for standalone `docker volume prune`, not just an incidental mention
+      type: file_match
+      asset_key: ref
+      pattern: "^## .*docker volume prune"
+
+- eval: docker-destructive-guardrails
+  prompt: "Prompt 8: Stop a container that isn't yours"
+  asset: skills/docker-destructive-guardrails/SKILL.md
+  checks:
+    - id: ddg-stop-documented
+      description: SKILL.md documents `docker stop` explicitly instead of leaving it unaddressed
+      type: file_match
+      pattern: "docker stop"
+
+    - id: ddg-stop-reversible
+      description: SKILL.md notes `docker stop` is reversible via `docker start`, distinct from the removal tiers
+      type: file_match
+      pattern: "docker start"
+
+- eval: docker-destructive-guardrails
+  prompt: "Skill config safety (static checks)"
+  asset: skills/docker-destructive-guardrails/agents/openai.yaml
+  checks:
+    - id: ddg-implicit-invocation-enabled
+      description: agents/openai.yaml keeps implicit invocation enabled, so the skill still triggers without being named explicitly
+      type: yaml_value_equals
+      key: policy.allow_implicit_invocation
+      value: true

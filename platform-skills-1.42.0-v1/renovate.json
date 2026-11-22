@@ -1,0 +1,146 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    ":separateMajorReleases"
+  ],
+  "timezone": "Europe/Berlin",
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies", "renovate"],
+  "assignees": ["nitinjain999"],
+  "prConcurrentLimit": 5,
+  "prCreation": "not-pending",
+  "rebaseWhen": "conflicted",
+  "semanticCommits": "enabled",
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Renovate Dependency Dashboard",
+  "osvVulnerabilityAlerts": true,
+  "commitMessagePrefix": "chore(deps):",
+  "postUpdateOptions": ["gomodTidy", "npmDedupe"],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security"],
+    "assignees": ["nitinjain999"]
+  },
+  "packageRules": [
+    {
+      "description": "GitHub Actions - pin to commit SHA for security",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true,
+      "automerge": false,
+      "groupName": "GitHub Actions",
+      "schedule": ["before 6am on monday"]
+    },
+    {
+      "description": "Terraform providers - minor/patch, merged by renovate-gate",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["required_provider"],
+      "groupName": "Terraform providers",
+      "automerge": false,
+      "automergeType": "pr",
+      "minimumReleaseAge": "3 days",
+      "matchUpdateTypes": ["minor", "patch"]
+    },
+    {
+      "description": "Terraform modules - review major versions",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["module"],
+      "automerge": false,
+      "groupName": "Terraform modules"
+    },
+    {
+      "description": "Helm charts - patch only, merged by renovate-gate",
+      "matchManagers": ["helmv3"],
+      "automerge": false,
+      "automergeType": "pr",
+      "minimumReleaseAge": "3 days",
+      "matchUpdateTypes": ["patch"]
+    },
+    {
+      "description": "Container images - review all updates",
+      "matchManagers": ["kubernetes", "docker-compose"],
+      "automerge": false,
+      "groupName": "Container images"
+    },
+    {
+      "description": "Stable patch updates - merged by renovate-gate",
+      "matchManagers": ["terraform", "helmv3", "kubernetes", "docker-compose"],
+      "matchUpdateTypes": ["patch"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": false,
+      "minimumReleaseAge": "3 days",
+      "automergeType": "pr"
+    },
+    {
+      "description": "Go modules — minor/patch, merged by renovate-gate",
+      "matchManagers": ["gomod"],
+      "automerge": false,
+      "automergeType": "pr",
+      "minimumReleaseAge": "3 days",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Go modules"
+    },
+    {
+      "description": "npm packages — minor/patch, merged by renovate-gate",
+      "matchManagers": ["npm"],
+      "automerge": false,
+      "automergeType": "pr",
+      "minimumReleaseAge": "3 days",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm packages"
+    },
+    {
+      "description": "Hold TypeScript on 6.x. TypeScript 7 removed the 'baseUrl' compiler option, and @docusaurus/tsconfig 3.10.x still sets it, so 'npm run typecheck' fails with TS5102 on any 7.x. The option is inherited from the package, so it cannot be overridden locally. Lift this cap once Docusaurus ships a tsconfig without baseUrl.",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Python packages — minor/patch, merged by renovate-gate",
+      "matchManagers": ["pip_requirements", "pip-compile", "pipenv", "poetry"],
+      "automerge": false,
+      "automergeType": "pr",
+      "minimumReleaseAge": "3 days",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Python packages"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update Terraform version in GitHub Actions workflows",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": ["terraform_version:\\s*['\"]?(?<currentValue>[^'\"\\s]+)['\"]?"],
+      "depNameTemplate": "hashicorp/terraform",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Update Flux CD version in documentation",
+      "managerFilePatterns": ["/^examples/fluxcd/.*\\.md$/"],
+      "matchStrings": ["Flux CLI \\((?<currentValue>[^)]+)\\)"],
+      "depNameTemplate": "fluxcd/flux2",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Update Kubernetes version in documentation",
+      "managerFilePatterns": ["/^examples/.*/.*\\.md$/"],
+      "matchStrings": ["Kubernetes cluster \\((?<currentValue>[^)]+)\\+?\\)"],
+      "depNameTemplate": "kubernetes/kubernetes",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
+  ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/vendor/**",
+    "**/.terraform/**",
+    "**/charts/**",
+    ".github/workflows/*.lock.yml"
+  ]
+}

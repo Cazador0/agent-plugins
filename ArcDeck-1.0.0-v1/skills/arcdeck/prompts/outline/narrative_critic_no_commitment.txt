@@ -1,0 +1,69 @@
+You are reviewing an academic paper presentation slide plan.
+
+INPUTS:
+1) Paper metadata:
+- Audience: {audience}
+- Total talk length: {presentation_length} minutes
+
+2) Current merged slide plan (JSON):
+{merged_slides_json}
+
+3) Section inventory (in current order):
+{section_inventory}
+
+4) Paragraph text snippets (for grounding). Each paragraph id maps to text:
+{paragraph_snippets}
+
+TASK:
+Critique the structure and coherence of this slide plan relative to:
+- A good research talk flow, AND
+
+Focus areas:
+A) GLOBAL FLOW:
+- Is the overall order appropriate for a paper talk?
+  Intro → Related Work → Method → Experiments → Results → Discussion/Limitations → Conclusion
+  (If commitment proposes a different order, evaluate against that.)
+- Are any canonical parts missing or misplaced?
+
+B) SECTION BALANCE:
+- Are some sections overweight/underweight relative to talk length and commitment slide budget?
+
+C) SLIDE COHERENCE:
+- Identify slides that are too broad (mixed topics) or too narrow (should be merged).
+- Identify slides where paragraphs likely belong elsewhere.
+- Identify weak transitions where a slide does not motivate the next.
+
+D) REDUNDANCY / GAPS:
+- Any repeated ideas across slides?
+- Any logical jumps / missing transitions, especially around key takeaways?
+
+OUTPUT REQUIREMENTS (JSON ONLY, no markdown):
+Return an object with this schema:
+{{
+  "overall_assessment": "1-2 paragraphs of critique",
+  "priority_fixes": [
+    {{
+      "priority": 1,
+      "issue": "short issue title",
+      "details": "why it matters",
+      "suggested_fix": "actionable fix (reorder/merge/split/regroup/title changes)",
+      "affected": {{
+        "slides": [1, 2],
+        "sections": ["introduction", "method"],
+        "paragraphs": ["introduction_0", "method_3"]
+      }},
+      "commitment_refs": {{
+        "violated_or_targeted": ["must-include", "narrative spine", "slide budget", "key takeaway", "scope boundary"],
+        "notes": "1-2 short bullets referencing the relevant commitment items"
+      }}
+    }}
+  ],
+  "section_order_suggestion": ["introduction", "related_work", "method", "experiments", "results", "conclusion"],
+  "notes": ["optional extra notes"]
+}}
+
+Rules:
+- Do NOT invent paragraph ids. Only reference those present in the merged slide plan.
+- If you are unsure, mention uncertainty rather than guessing.
+
+Now produce the JSON critique.

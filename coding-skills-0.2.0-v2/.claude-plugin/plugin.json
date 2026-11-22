@@ -1,0 +1,19 @@
+{
+  "name": "coding-skills",
+  "version": "0.2.0",
+  "description": "Engineering skills for the bugs that pass code review and fail in production: write skew, coordinated omission, retry storms, index locality.",
+  "author": {
+    "name": "auralshin",
+    "email": "anshulspartan141@gmail.com"
+  },
+  "keywords": [
+    "engineering",
+    "performance",
+    "databases",
+    "postgres",
+    "reliability",
+    "code-quality",
+    "testing",
+    "architecture"
+  ]
+}

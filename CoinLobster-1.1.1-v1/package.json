@@ -1,0 +1,16 @@
+{
+  "name": "coinlobster-agent-skills",
+  "version": "1.1.1",
+  "private": true,
+  "description": "CI tooling for the CoinLobster agent skills pack. The skills themselves are plain markdown and need no build.",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-skills.mjs && node scripts/check-endpoints.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
+    "check:endpoints": "node scripts/check-endpoints.mjs"
+  },
+  "devDependencies": {
+    "yaml": "^2.5.0"
+  },
+  "license": "MIT"
+}

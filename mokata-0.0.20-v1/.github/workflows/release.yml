@@ -1,0 +1,499 @@
+name: release
+
+# Continuous delivery: triggered by pushing a version tag (e.g. v1.0.0).
+# Gates on the full test matrix, enforces version/manifest consistency, then publishes a
+# GitHub Release. The Claude Code marketplace itself is PULL/SYNC-based — there is no API
+# to "push" a plugin to it: the custom marketplace serves .claude-plugin/marketplace.json
+# straight from this repo, and the community marketplace (once listed via
+# clau.de/plugin-directory-submission) auto-syncs from this repo on each push. So keeping
+# the repo + tags correct IS the publish; this pipeline guarantees they're correct.
+
+on:
+  push:
+    tags: ["v*"]
+
+# Least-privilege default: read-only for every job. Jobs elevate ONLY what they need —
+# `build` adds the scoped id-token/attestations for Sigstore provenance; `github-release`
+# adds contents:write to publish. Nothing is granted workspace-wide.
+permissions:
+  contents: read
+
+jobs:
+  # ============================================================================================
+  # THE INVERSE GUARD — `TAG-ON-THE-DEV-REPO-IS-A-SILENT-NO-OP` (doc 84 §9, 0.0.18 stage 7).
+  #
+  # Every publishing job below carries `if: github.repository == 'JasGujral/mokata-oss'`. Those
+  # guards are CORRECT and must not be removed. What they could not do is SPEAK: tag `v0.0.17` on
+  # the private `JasGujral/mokata` and this workflow triggers, all five jobs skip, and the run
+  # concludes GREEN — no build, no Release, no PyPI upload, and no signal anywhere that a release
+  # was attempted and did not happen. "This repository does not publish" and "publishing
+  # succeeded" shared one representation, and the representation was a green check (doc 85 §7g).
+  #
+  # It nearly shipped: the 0.0.17 cut was instructed to "tag v0.0.17 and let release.yml publish"
+  # against the DEV repo. What caught it was a human choosing to re-derive the publish path. This
+  # job is that habit becoming a mechanism.
+  #
+  # ⚠ NO `needs:` AND NO `always()`, DELIBERATELY, AND THE OMISSION IS THE POINT.
+  #   * `needs:` on any job below would make THIS job inherit their skip on the dev repo — the
+  #     refusal would itself be silently skipped, which is this row again one job over.
+  #   * `always()` is what you reach for to survive an upstream status. There is no upstream: a
+  #     job with no `needs:` has no status function to override, and a custom `if:` already
+  #     replaces the implicit `success()`. Adding it would suggest a dependency that is absent.
+  # ⚠ IT CANNOT REGRESS THE PUBLISH PATH: on `JasGujral/mokata-oss` the condition is false and
+  #   this job never runs. Graded both ways by `tests/test_tag_is_not_a_publish.py`, which
+  #   evaluates the condition against two synthetic repository names and EXECUTES the step below.
+  # ============================================================================================
+  refuse-to-publish-from-a-non-publishing-repository:
+    if: github.repository != 'JasGujral/mokata-oss'
+    runs-on: ubuntu-latest
+    permissions: {}          # it reads nothing and writes nothing; it exists to fail
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). ⚠ THIS JOB HAS NO COMPLETION HISTORY AT ALL,
+    # and that is structural rather than an oversight: it runs only where the repository is NOT
+    # JasGujral/mokata-oss, and mokata-oss is the only repository this workflow has ever run in.
+    # So there is nothing to derive from and the ceiling is defensible against a REFERENCE CLASS
+    # instead: this job checks nothing out, installs nothing and runs one `echo`/`exit` step,
+    # while `github-release` below downloads an artifact and calls the GitHub API and has never
+    # exceeded 14s (n=27). 1.5 x 14s = 21s -> **1**. If a job doing strictly less than that
+    # takes more than a minute, the runner itself is wedged — which is what the ceiling is for.
+    timeout-minutes: 1
+    steps:
+      # `$GITHUB_REPOSITORY`, not `${{ github.repository }}`, so this step is runnable OFFLINE:
+      # the pin executes this exact text under bash with the variable set, rather than asserting
+      # that its source reads correctly (doc 85 §7i).
+      - name: This repository does not publish — refuse the tag, loudly
+        run: |
+          echo "::error title=Wrong repository for a release tag::${GITHUB_REPOSITORY} does not publish."
+          echo ""
+          echo "A version tag was pushed to ${GITHUB_REPOSITORY}."
+          echo "mokata publishes ONLY from JasGujral/mokata-oss. Every job in this workflow is"
+          echo "guarded to JasGujral/mokata-oss, so this run would otherwise have skipped all of"
+          echo "them and concluded GREEN: no build, no signatures, no GitHub Release, no PyPI"
+          echo "upload — and no release."
+          echo ""
+          echo "THE CORRECT SEQUENCE (scripts/release.sh runs it for you, confirm-gated):"
+          echo "  1. bump every version field, commit, push master here"
+          echo "  2. scripts/sync-public.sh -> release/<ver> branch -> PR -> squash-merge to main"
+          echo "     ON JasGujral/mokata-oss"
+          echo "  3. wait for JasGujral/mokata-oss CI to conclude GREEN on the merged commit"
+          echo "  4. tag JasGujral/mokata-oss LAST — that tag is what publishes"
+          echo ""
+          echo "Delete the tag pushed here (git push --delete origin <tag>) and start at step 1."
+          exit 1
+
+  test:
+    if: github.repository == 'JasGujral/mokata-oss'   # releases only from the public repo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read        # checkout only (explicit least-privilege, not the inherited default)
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest leg that has ever COMPLETED x 1.5:
+    # 865s (`test (3.10, absent)`, run 32210447005; n=248 completed leg-runs) -> 1297.5s -> **22**.
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        jsonschema: ["absent", "present"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (jsonschema per matrix leg)
+        # `pip install -e .` (the editable install of mokata itself) is deliberately NOT
+        # hash-pinned — hash-pinning covers the CI/test *dependency* installs, not the local
+        # package under test. The tooling installs ARE hash-pinned (SC.S1 / Scorecard
+        # Pinned-Dependencies); files regenerated from requirements/*.in — see requirements/README.md.
+        run: |
+          python -m pip install -e .
+          python -m pip install --require-hashes -r requirements/ci.txt   # PyYAML for the workflow-lint tests (not a mokata dep)
+          if [ "${{ matrix.jsonschema }}" = "present" ]; then python -m pip install --require-hashes -r requirements/jsonschema.txt; fi
+      - name: Unit test suite (must pass with jsonschema absent AND present)
+        run: python -m unittest discover -s tests -t tests
+      - name: Integration suite — REQUIRED release gate (jsonschema absent AND present)
+        run: python -m unittest discover -s tests/integration -t tests/integration
+
+  validate:
+    if: github.repository == 'JasGujral/mokata-oss'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read        # checkout only (explicit least-privilege)
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest ever COMPLETED x 1.5: 40s (run
+    # 30759930562, n=31) -> 60s -> **1**. ⚠ The tightest ceiling in the tree in ABSOLUTE terms
+    # (20s of headroom over the worst ever seen) — but that 40s is itself a 5x outlier over this
+    # job's median 8s, so the ceiling sits ~7x above a typical run.
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Version consistency (tag == pyproject == plugin == marketplace) + manifest validation
+        run: |
+          python - <<'PY'
+          import json, re, os, sys
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          pv = re.search(r'version\s*=\s*"([^"]+)"', open("pyproject.toml").read()).group(1)
+          plugin = json.load(open(".claude-plugin/plugin.json"))
+          mkt = json.load(open(".claude-plugin/marketplace.json"))
+          checks = {
+              "pyproject": pv,
+              "plugin.json": plugin["version"],
+              "marketplace.metadata": mkt["metadata"]["version"],
+              "marketplace.plugin": mkt["plugins"][0]["version"],
+          }
+          errs = [f"{k} version {v} != tag {tag}" for k, v in checks.items() if v != tag]
+          sys.path.insert(0, "src")
+          from mokata.packaging import validate_plugin, validate_marketplace
+          errs += [f"plugin.json: {e}" for e in validate_plugin(plugin)]
+          errs += [f"marketplace.json: {e}" for e in validate_marketplace(mkt)]
+          if errs:
+              print("\n".join(errs)); sys.exit(1)
+          print(f"OK — version {tag} consistent across all manifests; plugin + marketplace valid")
+          PY
+      # DG-7 (0.0.16) — the release-notes disclosure gate, at TAG TIME and on the exact content
+      # being published. `release.sh` already runs this fail-closed twice (dev checkout before the
+      # first push, mirror after the merge), but release.sh is dev-only and a tag can be pushed
+      # without it; this is the backstop that cannot be bypassed by not running the script. It
+      # fails the release when RELEASE_NOTES.md announces a different version than the tag, or
+      # drops a fact CHANGELOG.md declares under `### Known limitations` for it. The 0.0.16 audit
+      # found nothing anywhere in tests/, scripts/ or .github/ binding those two files.
+      #
+      # BE PRECISE ABOUT WHAT THIS BLOCKS (DB.S10 re-verification, doc 98 RV2). This workflow
+      # triggers ON `push: tags: ["v*"]`, so the tag ALREADY EXISTS when the gate runs — it does
+      # not and cannot prevent a tag being pushed. What it blocks, completely, is PUBLICATION:
+      # `build` needs [test, validate], and `github-release` + `pypi` both need `build`. A failed
+      # validate skips build, which skips both publish jobs => no GitHub Release, no sdist/wheel,
+      # no PyPI artifact, no Sigstore attestation. A bare dangling tag would remain and can be
+      # deleted. That is the control that matters, because RELEASE_NOTES.md is exactly the text
+      # the GitHub Release and the mirror PR body are built from.
+      #
+      # B5 (0.0.19) — THIS LEG RUNS ON THE MIRROR, AND THE MIRROR IS WHERE THE THIRD STATE IS REAL.
+      # `release-notes-check` now also grades whether every published schedule still RESOLVES: the
+      # plan owning the release a promise names must actually assign it the item named. Resolving
+      # that means reading the maintainers' planning tree, which is dropped by both mirror controls
+      # — a shipped reader of it is SHIPPED-TEST-READS-INTERNAL-FILE, filed four times — so from
+      # HERE the answer is genuinely NOT CHECKABLE, and the command says so with exit 2.
+      #
+      #     0  the notes are right and every schedule resolved      -> proceed
+      #     1  the notes are wrong, or a schedule no longer resolves -> BLOCK PUBLICATION
+      #     2  a schedule could not be resolved from this artefact   -> proceed, having SAID SO
+      #
+      # ⛔ 2 IS ACCEPTED HERE AND IT IS NOT RENAMED TO A PASS. The step prints the inventory it
+      # could not resolve, so the run's log carries the claims rather than a green tick standing in
+      # for them, and it names the gate that DID decide: `release.sh` refuses to tag until
+      # `check-tracker-tables.py --disclosure-only` resolves every one of them against the plans.
+      # Failing on 2 instead would red every cut of a repo that structurally cannot answer;
+      # swallowing it into 0 would make the whole check vacuous on precisely the tree that ships.
+      - name: Release-notes disclosure (notes == tag, limitations disclosed, schedules resolve)
+        run: |
+          set +e
+          PYTHONPATH=src python -m mokata release-notes-check "${GITHUB_REF_NAME}" --root .
+          rc=$?
+          set -e
+          case "$rc" in
+            0) echo "::notice::every published schedule resolved" ;;
+            2) echo "::notice::NOT CHECKABLE HERE — the schedules listed above could not be" \
+                    "resolved from the mirror, which carries no planning documents. This is not a" \
+                    "pass: release.sh refused to tag until check-tracker-tables.py --disclosure-only" \
+                    "resolved every one of them against the plans." ;;
+            *) exit "$rc" ;;
+          esac
+
+  # Supply-chain trust (Stage 68): build a REPRODUCIBLE sdist+wheel, emit a CycloneDX SBOM,
+  # and produce a Sigstore-backed BUILD-PROVENANCE attestation. All of this runs at TAG TIME
+  # in CI (when the user cuts the release) — the repo itself ships no pre-signed artifacts.
+  build:
+    needs: [test, validate]
+    if: github.repository == 'JasGujral/mokata-oss'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read         # checkout only
+      id-token: write        # Sigstore OIDC for the provenance attestation (scoped to THIS job)
+      attestations: write    # store the build-provenance attestation
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest ever COMPLETED x 1.5: 63s (run
+    # 32210447005, n=15) -> 94.5s -> **2**.
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Install cosign (keyless artifact signing)
+        # Sigstore keyless signing of the release artifacts. Scorecard's Signed-Releases check
+        # looks for signature ASSETS on the GitHub Release (suffixes .sig/.sigstore.json/…) — the
+        # existing attest-build-provenance lands in GitHub's attestation store, which Scorecard
+        # can't see, so releases scored 0. Cosign emits a real signature bundle we attach below.
+        #
+        # ⚠ NO `cosign-release:` INPUT, so this installs the action's OWN DEFAULT, which is
+        # cosign v3.0.6 at the pinned v4.1.2. That is not a detail: cosign v3 writes the NEW
+        # BUNDLE FORMAT by default, and the signing step below depends on what that version does.
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Install build + SBOM tooling (hash-pinned)
+        # `build` (PyPA) for sdist/wheel; `cyclonedx-bom` (the CycloneDX Python project, ships
+        # the `cyclonedx-py` CLI) for the SBOM. HASH-pinned (SC.S1 / Scorecard Pinned-Dependencies)
+        # so the release toolchain is reproducible AND integrity-verified; regenerated from
+        # requirements/release-build.in — see requirements/README.md.
+        run: python -m pip install --require-hashes -r requirements/release-build.txt
+      - name: Reproducible-build check (build twice → byte-identical)
+        # SOURCE_DATE_EPOCH from the tag commit makes the build deterministic; the script builds
+        # twice and fails closed on any sha256 mismatch.
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --pretty=%ct)"
+          bash scripts/check-reproducible.sh
+      - name: Build the release artifacts (deterministic)
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --pretty=%ct)"
+          python -m build --outdir dist .
+          # Normalize the sdist so the RELEASED artifact matches the reproducible-build check
+          # (metadata-only; contents untouched). The wheel is already reproducible.
+          python scripts/normalize_sdist.py dist/*.tar.gz
+          ls -l dist
+      - name: Verify the wheel contains the packaged data (Stage 3)
+        # A packaging regression that drops templates/, hooks/ or skills/ from the wheel would
+        # ship a `pip install mokata` that can't run `mokata setup` — proven complete here, not
+        # trusted blind. Fail the release at build time if any of the three data trees is absent.
+        run: |
+          whl=$(ls dist/*.whl | head -1)
+          echo "Inspecting $whl"
+          listing=$(python -m zipfile -l "$whl")
+          for tree in mokata/templates/ mokata/hooks/ mokata/skills/; do
+            if ! grep -q "$tree" <<<"$listing"; then
+              echo "ABORT: wheel is missing packaged data tree '$tree' — mokata setup would fail on a clean pip install."
+              exit 1
+            fi
+            echo "ok: $tree present"
+          done
+      - name: Generate the CycloneDX SBOM
+        # Scope the SBOM to a clean venv that has ONLY the built wheel installed, so it describes
+        # the published package, its REQUIRED dependency closure, and the install baseline.
+        #
+        # ⚠ THIS COMMENT USED TO ASSERT THAT MOKATA REQUIRED NOTHING AT RUNTIME, AND THAT HAS BEEN
+        # FALSE SINCE THE MCP SDK BECAME UNCONDITIONAL: `pyproject.toml` declares `mcp>=1.2,<2`, whose
+        # resolved closure is THIRTY packages (measured 2026-08-13 off an installed 3.12 venv:
+        # mcp + anyio, httpx, httpcore, h11, certifi, idna, jsonschema, attrs, referencing,
+        # jsonschema-specifications, rpds-py, pydantic, pydantic-core, pydantic-settings,
+        # annotated-types, typing-inspection, python-dotenv, httpx-sse, sse-starlette, starlette,
+        # uvicorn, click, colorama, pyjwt, python-multipart, pywin32, exceptiongroup,
+        # typing_extensions, typing-extensions). The SBOM is describing a real closure, not an
+        # empty one — which is exactly why it is worth generating.
+        #
+        # ⚠⚠ THERE WAS AN UNPINNED `pip install --upgrade pip` HERE AND IT IS GONE (0.0.18 stage 8,
+        # `PINNED-DEPS-PIP-EDITABLE`). It was the ONE `pip install` anywhere in `.github/workflows/`
+        # that fetched a package BY NAME FROM AN INDEX with no hash — every other install is either
+        # `--require-hashes -r requirements/*.txt` or an install of THIS package from the checkout
+        # (`-e .`) or from `dist/`. Deleting it is strictly stronger than hash-pinning it: there is
+        # no fetch left to pin, and the venv's pip is now the one `ensurepip` bundles with the
+        # setup-python interpreter above, so the SBOM's own `pip` entry stops varying with whatever
+        # PyPI served that morning. The property — NOT the Scorecard number — is asserted by
+        # `tests/test_pinned_dependency_property.py`; reversing this means editing that test.
+        run: |
+          python -m venv /tmp/sbomenv
+          /tmp/sbomenv/bin/python -m pip install dist/*.whl >/dev/null
+          cyclonedx-py environment /tmp/sbomenv/bin/python \
+            --output-format JSON --outfile dist/sbom.cdx.json
+          echo "SBOM written:"; head -c 400 dist/sbom.cdx.json; echo
+      - name: Attest build provenance (Sigstore) for the artifacts + SBOM
+        # ⚠ THIS STEP IS NOT NEW AND WAS NEVER MISSING. `SIGNED-RELEASES-PROVENANCE (ii)` reads as
+        # though the attestation had to be added; it has been here since stage 68. What was missing
+        # is the step BELOW: the attestation lands in GitHub's attestation store, and Scorecard's
+        # Signed-Releases check reads RELEASE ASSETS, not that store. A workflow that attests and a
+        # Release that carries the attestation are two different claims (P22), and only the second
+        # is the one a stranger can verify — which is stage 6's finding one attestation over.
+        id: provenance
+        uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
+        with:
+          # SBOM now lives in dist/ alongside the wheel+sdist, so dist/* covers all three.
+          # ⚠ THE ORDER OF THE NEXT TWO STEPS IS LOAD-BEARING. This subject-path must expand to the
+          # three distributables ONLY, so the provenance bundle is copied in AFTERWARDS — an
+          # attestation cannot be a subject of itself.
+          subject-path: dist/*
+      - name: Attach the provenance bundle to the Release as an .intoto.jsonl asset
+        # ⭐ THE WHOLE OF `SIGNED-RELEASES-PROVENANCE (ii)`, and it is a copy.
+        #
+        # `actions/attest-build-provenance` v4.1.1 delegates to `actions/attest` v4.1.1, which
+        # writes the signed Sigstore bundle to `$RUNNER_TEMP/<mkdtemp>/attestation.json` and
+        # publishes that path as its `bundle-path` OUTPUT (`actions/attest` src/main.ts:
+        # `ATTESTATION_FILE_NAME = 'attestation.json'`; `core.setOutput('bundle-path', outputPath)`;
+        # the write is `JSON.stringify(att.bundle) + os.EOL` with flag 'a', i.e. JSON LINES). The
+        # file already exists on every release run — it just never left the runner.
+        #
+        # ⚠ THE `.intoto.jsonl` SUFFIX IS THE POINT, not decoration. Scorecard's Signed-Releases
+        # check scores a release by the SUFFIXES OF ITS ASSET NAMES: a signature asset scores 8, a
+        # provenance asset (`.intoto.jsonl`) scores 10, averaged over the last five releases. Ours
+        # reads 6 = 4 signed releases × 8 ÷ 5, which is the arithmetic the live 2026-08-04 reason
+        # string states in words ("4 out of the last 5 releases have a total of 4 signed
+        # artifacts"). ⚠ That model is an EXTERNAL rule read off Scorecard's documented behaviour
+        # plus our own observed 6 — it is not derivable from this repo, and it is not re-verified
+        # until a live Scorecard read after the next cut. See the stage-8 report's obligations.
+        #
+        # ⚠ DO NOT FOLD THIS INTO THE COSIGN STEP. Signing attests WHO signed the artifact;
+        # provenance attests WHAT BUILT it. Conflating them is how the original row came to mean
+        # two incompatible things.
+        #
+        # `$BUNDLE_PATH`, not the `${{ }}` expression inline, so this step's `run:` is runnable
+        # OFFLINE with the variable set — the pin EXECUTES this text rather than asserting that its
+        # source reads correctly (doc 85 §7i), exactly as the refusal job above does.
+        env:
+          BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          if [ -z "$BUNDLE_PATH" ] || [ ! -f "$BUNDLE_PATH" ]; then
+            echo "ABORT: attest-build-provenance produced no bundle-path (got '${BUNDLE_PATH}')."
+            echo "The attestation is still in GitHub's store, but the Release would carry no"
+            echo "provenance asset and Scorecard cannot see the store. Failing the cut instead of"
+            echo "publishing a Release that silently lost its provenance."
+            exit 1
+          fi
+          cp "$BUNDLE_PATH" dist/provenance.intoto.jsonl
+          echo "Provenance bundle attached as dist/provenance.intoto.jsonl:"
+          wc -c dist/provenance.intoto.jsonl
+      - name: Sign artifacts with cosign (keyless) → attach signatures to the Release
+        # Runs AFTER attest so the attestation subject-path (dist/*) covers only the three
+        # distributables, not their signatures. For each of wheel/sdist/SBOM we emit exactly ONE
+        # artefact:
+        #   <file>.sigstore.json  Sigstore bundle — carries the signature AND the certificate
+        #                         (Scorecard-recognized)
+        # Verify later with:  cosign verify-blob --bundle <file>.sigstore.json \
+        #   --certificate-identity-regexp 'https://github.com/JasGujral/mokata-oss/.+' \
+        #   --certificate-oidc-issuer https://token.actions.githubusercontent.com <file>
+        #
+        # ⚠⚠ THIS STEP USED TO ALSO PASS `--output-signature "$f.sig"` AND
+        # `--output-certificate "$f.pem"`, AND THEY WROTE NOTHING. cosign v3 (v3.0.6 here) defaults
+        # `--new-bundle-format=true` and then ACCEPTS, WARNS ABOUT AND IGNORES both flags —
+        # `WARNING: --output-signature is deprecated when using --new-bundle-format and will be
+        # ignored`, printed twelve times in run 31271824251 and read by nobody. The bundle already
+        # contains both; do not re-add the flags. Measured on cosign v3.0.6, 2026-08-13; the
+        # transcript is `tests/_release_assets.py`.
+        #
+        # ⚠ AND THE OLD `ls -l dist/*.sig dist/*.pem dist/*.sigstore.json` COULD NOT FAIL. It sat
+        # under a `shopt -s nullglob`, where an unmatched glob expands to NOTHING rather than to
+        # itself, so `ls` saw only the three bundles and exited 0 — and doc 84 read that exit 0
+        # back as proof the missing files existed. The set is now asserted on EXACT PATHS by
+        # scripts/check-release-assets.sh, which also OWNS the pattern list, so the loop that signs
+        # and the check that follows cannot range over different files.
+        env:
+          COSIGN_YES: "true"   # non-interactive: accept the transparency-log entry
+        run: |
+          inputs="$(bash scripts/check-release-assets.sh dist --inputs)"
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            echo "Signing $f"
+            cosign sign-blob --bundle "$f.sigstore.json" "$f"
+          done <<< "$inputs"
+          echo "Release asset set:"
+          bash scripts/check-release-assets.sh dist
+      - name: Upload artifacts for the release job
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          # Archive rooted at dist/ (flat) → download-artifact restores dist/*.whl, dist/*.tar.gz,
+          # dist/sbom.cdx.json exactly where the github-release job's globs expect them.
+          name: mokata-dist
+          path: dist/*
+
+  github-release:
+    needs: [build]
+    if: github.repository == 'JasGujral/mokata-oss'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # publish the GitHub Release (scoped to THIS job)
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest ever COMPLETED x 1.5: 14s (run
+    # 32210447005, n=27) -> 21s -> **1**. ⚠ A job-level ceiling CANCELS mid-step: this one
+    # creates a GitHub Release, so a cut here can leave a release half-made. It is still the
+    # right control — a wedge here blocks the whole run's logs — but it is not a safe abort
+    # point, and a red on this job means CHECK THE RELEASE, not RE-RUN BLINDLY.
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the built artifacts + SBOM
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mokata-dist
+          path: dist
+      - name: Extract this version's CHANGELOG section
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v ver="$v" '
+            $0 ~ "^## \\[" ver "\\]" {f=1; next}
+            /^## \[/ {f=0}
+            f {print}
+          ' CHANGELOG.md > RELEASE_NOTES.md
+          [ -s RELEASE_NOTES.md ] || echo "See CHANGELOG.md for details." > RELEASE_NOTES.md
+      - name: Verify the DOWNLOADED asset set before anything is published
+        # The build job asserted the set it PRODUCED; this asserts the set that ARRIVED. They are
+        # two different claims (P22) and only the second one decides what users get — so the same
+        # derivation runs on both sides rather than the build job's exit 0 being taken on trust.
+        run: bash scripts/check-release-assets.sh dist
+      - name: Create GitHub Release (attach signed artifacts + SBOM)
+        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
+        with:
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: true
+          # ⚠⚠ THE SECOND CHECK THAT COULD NOT FAIL, and it is the one nearest the user.
+          # `fail_on_unmatched_files` DEFAULTS TO FALSE; the action then only `console.warn`s and
+          # publishes the short set anyway (v3.0.2, src/run.ts:15-21). That is exactly what
+          # happened at v0.0.17: the log carries `🤔 Pattern 'dist/*.sig' does not match any
+          # files.` and `dist/*.pem` (run 31271824251, lines 24593-24594), and a Release with two
+          # missing asset classes went out green. TRUE means a short list fails the cut.
+          fail_on_unmatched_files: true
+          # Derived from scripts/check-release-assets.sh, which owns the pattern list;
+          # tests/test_release_asset_set.py fails the build if these two ever part. The removed
+          # `dist/*.sig` / `dist/*.pem` entries were never satisfiable — see the signing step.
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/sbom.cdx.json
+            dist/provenance.intoto.jsonl
+            dist/*.sigstore.json
+
+  # ---------------------------------------------------------------------------------------
+  # Publish the `mokata` CLI to PyPI on a version-tag release (so `pip install mokata` works).
+  # This publishes the EXACT reproducible wheel+sdist the `build` job produced and
+  # Sigstore-attested — NOT a fresh rebuild — via OIDC Trusted Publishing (no API-token secret).
+  # A PEP 440 pre-release tag (e.g. v0.0.9rc1) needs no special handling: PyPI marks it a
+  # pre-release automatically from the version string.
+  #
+  # ONE-TIME maintainer setup on PyPI (code can't do this): create the `mokata` project and
+  # add a Trusted Publisher pointing at —
+  #     Owner / repository:  JasGujral/mokata-oss
+  #     Workflow name:       release.yml
+  #     Environment name:    pypi        (must match `environment: pypi` below)
+  # ---------------------------------------------------------------------------------------
+  pypi:
+    needs: [build]        # publish ONLY after the full matrix + validate + reproducible build pass
+    if: github.repository == 'JasGujral/mokata-oss'
+    runs-on: ubuntu-latest
+    # TODO(maintainer): must match the Trusted Publisher's "environment" configured on PyPI.
+    # If you set up the publisher WITHOUT an environment, delete this line.
+    environment: pypi
+    permissions:
+      id-token: write     # OIDC trusted publishing (no token secret); scoped to THIS job only
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest ever COMPLETED x 1.5: 26s (run
+    # 28920002025, n=11) -> 39s -> **1**. ⚠ Same caveat as `github-release`, one notch worse:
+    # this job UPLOADS TO PyPI, and a cancellation mid-upload is not a no-op. The ceiling bounds
+    # the clock; it does not make the abort clean.
+    timeout-minutes: 1
+    steps:
+      - name: Download the built distributions (the SAME artifact the release attached)
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: mokata-dist
+          path: dist
+      - name: Keep only the wheel + sdist (PyPI takes distributions, not the SBOM/signatures)
+        # The mokata-dist bundle also carries dist/sbom.cdx.json, dist/provenance.intoto.jsonl and
+        # one cosign bundle per artifact (.sigstore.json); drop them so twine uploads ONLY
+        # dist/*.whl + dist/*.tar.gz. The SBOM, provenance and signatures stay on the GitHub
+        # Release. (`dist/*.sig` and `dist/*.pem` used to be listed here too and never existed —
+        # cosign v3 does not write them.)
+        #
+        # ⚠ THIS LINE IS A THIRD COPY OF THE ASSET SET AND NOTHING GRADED IT UNTIL 0.0.18 STAGE 8.
+        # `check-release-assets.sh` owns the declaration; the release job's `files:` was already
+        # derived from it (stage 6) and this was not — so adding a fifth asset class and forgetting
+        # this line hands twine a file it will not accept, at the last job of a cut. It is now
+        # derived too, by `tests/test_release_provenance.py`: every published asset that is not a
+        # DISTRIBUTION must be named here.
+        run: rm -f dist/sbom.cdx.json dist/provenance.intoto.jsonl dist/*.sigstore.json
+      - name: Publish to PyPI (Trusted Publishing) — the reproducible, attested artifact
+        # No `python -m build` here BY DESIGN: a rebuild would yield a DIFFERENT, unsigned wheel
+        # than the one attached to the GitHub Release. We upload the downloaded dist verbatim.
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+        with:
+          packages-dir: dist

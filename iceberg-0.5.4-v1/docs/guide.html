@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iceberg guide — install, score reports, and the 14 rules</title>
+<meta name="description" content="Full guide to iceberg, the Claude Code plugin that scores and edits technical documents against 14 Hemingway rules.">
+<link rel="canonical" href="https://gagoar.github.io/iceberg/guide.html">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/libre-caslon-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<meta property="og:title" content="iceberg guide">
+<meta property="og:description" content="Install, read the score report, and learn the 14 rules.">
+<meta property="og:image" content="https://gagoar.github.io/iceberg/assets/og.png">
+<style>
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<div class="ib-air ib-guide-air">
+  <div class="ib-wrap">
+    <nav class="ib-nav" aria-label="Main">
+      <a class="ib-brand" href="./"><img src="assets/favicon.svg" alt="">iceberg</a>
+      <div class="ib-links"><a href="./">Home</a><a href="https://github.com/gagoar/iceberg">GitHub</a></div>
+    </nav>
+    <div class="ib-back"><a href="./">&larr; iceberg</a> &middot; Guide</div>
+    <h1>iceberg</h1>
+    <p class="ib-sub">Named after Hemingway's iceberg theory: the strength of a document comes from what you cut, not what you add.</p>
+    <div class="ib-summary">A Claude Code plugin that scores and edits technical documentation using 14 Hemingway rules.</div>
+  </div>
+</div>
+<div class="ib-waterline"></div>
+<div class="ib-gbody">
+  <div class="ib-wrap">
+    <div class="ib-layout">
+      <nav class="ib-toc" id="toc" aria-label="Contents">
+        <div class="ib-toc-label">Contents</div>
+        <a href="#install">Install</a>
+        <a href="#automatic">Automatic mode</a>
+        <a href="#score-report">Score report</a>
+        <a href="#grade-scale">Grade scale</a>
+        <a href="#intent-profiles">Intent profiles</a>
+        <a href="#before-after">Before / after</a>
+        <a href="#14-rules">The 14 rules</a>
+        <a href="#developers">For developers</a>
+      </nav>
+      <div class="ib-paper">
+
+      <section class="ib-sec" id="install">
+        <div class="ib-eyebrow">Getting started</div>
+        <h2>Install</h2>
+        <div class="ib-panel" style="margin-bottom:16px">
+          <pre><span class="d"># install from the gago-plugins marketplace</span>
+<span class="c">/plugin marketplace add</span> <span class="g">gagoar/gago-plugins</span>
+<span class="c">/plugin install</span> <span class="g">iceberg@gago-plugins</span>
+<span class="c">/reload-plugins</span>
+
+<span class="d"># update</span>
+<span class="c">/plugin update</span> <span class="g">iceberg@gago-plugins</span>
+<span class="c">/reload-plugins</span></pre>
+        </div>
+        <p class="ib-small">After install, iceberg scores every plan Claude produces automatically. gago-plugins is the one marketplace for all gagoar plugins. Auto-update is off by default — enable it in <code>/plugin</code> → Marketplaces → gago-plugins.</p>
+        <div class="ib-pills">
+          <span class="ib-pill">/iceberg:score — read-only analysis</span>
+          <span class="ib-pill">/iceberg:edit — rewrites inline</span>
+        </div>
+      </section>
+
+      <section class="ib-sec" id="automatic">
+        <div class="ib-eyebrow">How it works</div>
+        <h2>What happens automatically</h2>
+        <div class="ib-badge-auto">Runs on every plan</div>
+        <p>After install, <code>/iceberg:score</code> runs on every plan Claude produces before returning it. The score report appears at the top of the response — no user action needed.</p>
+        <p>Two grades appear side by side: an <strong>objective score</strong> (all 14 rules at default severity) and an <strong>intent-adjusted score</strong> (severity tuned to the document's inferred audience). A guide for new users grades differently than a formal API spec, even if they contain the same violations.</p>
+        <p>To rewrite a scored document: run <code>/iceberg:edit path/to/doc.md</code>. The edit skill applies all 14 rules in order and returns the clean document. No annotations. No changelog.</p>
+      </section>
+
+      <section class="ib-sec" id="score-report">
+        <div class="ib-eyebrow">Output</div>
+        <h2>Reading the score report</h2>
+        <div class="ib-panel">
+          <pre><span class="k">ICEBERG SCORE</span> <span class="d">—</span> <span class="g">deployment-guide.md</span>
+<span class="c">Assumed intent:</span> conversational onboarding guide
+  <span class="d">(signals: tutorial-style steps, "you'll learn" phrasing, casual headers)</span>
+
+                  <span class="k">Objective</span>   <span class="g">Intent-adjusted</span>
+<span class="c">Grade:</span>               C             <span class="g">A</span>
+<span class="c">Density:</span>         6.2/100w      <span class="g">1.4/100w</span>   <span class="d">(target: ≤4.0)</span>
+<span class="c">Violations:</span>         18             <span class="g">4</span>     <span class="d">(14 deprioritized for conversational)</span>
+<span class="c">Word count:</span>      290w
+
+<span class="k">VIOLATIONS</span>
+
+<span class="c">Rule 1</span> <span class="d">— Short sentences  [HIGH / HIGH]  2 violations</span>
+  · <span class="g">"The system fetches the config and validates it, which can take up to 500ms
+    depending on network conditions and cache state."</span> <span class="d">(34w)</span>
+
+<span class="c">Rule 9</span> <span class="d">— Second person  [LOW / </span><span class="g">skip</span><span class="d">]  2 violations  ← deprioritized for conversational</span>
+  · <span class="g">"we recommend configuring…"</span>
+  · <span class="g">"our team suggests…"</span>
+
+<span class="c">Rule 13</span> <span class="d">— Jargon  [MEDIUM / </span><span class="g">HIGH</span><span class="d">]  3 violations  ← stricter for conversational readers</span>
+  · <span class="g">"idempotent"</span> used without definition
+
+<span class="k">TOP 3 TO FIX (intent-adjusted):</span> jargon (Rule 13), long sentences (Rule 1), passive voice (Rule 2)
+<span class="d">Run /iceberg:edit to apply all fixes.</span></pre>
+        </div>
+        <ul class="ib-callouts">
+          <li><span class="ib-key">Assumed intent</span><span>Inferred from document signals — structure, tone, vocabulary. Override by passing an explicit string: <code>/iceberg:score doc.md "executive summary"</code></span></li>
+          <li><span class="ib-key">Objective / Adjusted</span><span>Objective applies default severities to all 14 rules. Adjusted uses the inferred profile — some rules are deprioritized (skip) or escalated (HIGH) based on audience.</span></li>
+          <li><span class="ib-key">Density</span><span>Weighted violations per 100 words. Makes grades comparable across document lengths — a clean 2,000-word spec and a clean 100-word summary both grade A.</span></li>
+          <li><span class="ib-key">TOP 3 TO FIX</span><span>Prioritized by intent-adjusted severity. Start here when running <code>/iceberg:edit</code>.</span></li>
+        </ul>
+      </section>
+
+      <section class="ib-sec" id="grade-scale">
+        <div class="ib-eyebrow">Scoring</div>
+        <h2>Grade scale</h2>
+        <p>Grades use violation density — weighted violations per 100 words — so document length doesn't inflate or deflate the score.</p>
+        <div class="ib-table-wrap"><table>
+          <thead><tr><th>Grade</th><th>Density (per 100 words)</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ib-gb ib-ga">A</span></td><td><span class="ib-density">≤ 1.0</span></td><td>Publish-ready</td></tr>
+            <tr><td><span class="ib-gb ib-gb2">B</span></td><td><span class="ib-density">≤ 4.0</span></td><td>Minor cleanup needed</td></tr>
+            <tr><td><span class="ib-gb ib-gc">C</span></td><td><span class="ib-density">≤ 8.0</span></td><td>Needs work before sharing</td></tr>
+            <tr><td><span class="ib-gb ib-gd">D</span></td><td><span class="ib-density">≤ 15.0</span></td><td>Significant rewrite required</td></tr>
+            <tr><td><span class="ib-gb">F</span></td><td><span class="ib-density">&gt; 15.0</span></td><td>Start over</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="ib-sec" id="intent-profiles">
+        <div class="ib-eyebrow">Audience</div>
+        <h2>Intent profiles</h2>
+        <p>The scorer infers intent automatically from structure, tone, and vocabulary. Pass an explicit string to override.</p>
+        <div class="ib-profiles">
+          <div class="ib-profile">
+            <div class="ib-pn">Technical</div>
+            <div class="ib-pt">specs · READMEs · API docs · plans</div>
+            <div class="ib-pd">Default severity on all 14 rules. Component names as subjects, code blocks present, formal headers.</div>
+          </div>
+          <div class="ib-profile">
+            <div class="ib-pn">Conversational</div>
+            <div class="ib-pt">guides · tutorials · onboarding</div>
+            <div class="ib-pd">"We built this" is expected. Jargon is penalized harder — readers need definitions. Rules 9, 11, 12 are skipped.</div>
+          </div>
+          <div class="ib-profile">
+            <div class="ib-pn">Executive</div>
+            <div class="ib-pt">summaries · proposals · decks</div>
+            <div class="ib-pd">Buried answers and long paragraphs penalized hard. Jargon and abstract nouns escalated to HIGH.</div>
+          </div>
+        </div>
+        <div class="ib-table-wrap"><table>
+          <thead><tr><th>Rule</th><th>Technical</th><th>Conversational</th><th>Executive</th></tr></thead>
+          <tbody>
+            <tr><td>5 — Concrete nouns</td><td><span class="ib-sev ib-med">MEDIUM</span></td><td><span class="ib-sev ib-med">MEDIUM</span></td><td><span class="ib-sev ib-high">HIGH</span></td></tr>
+            <tr><td>8 — Lead with answer</td><td><span class="ib-sev ib-med">MEDIUM</span></td><td><span class="ib-sev ib-med">MEDIUM</span></td><td><span class="ib-sev ib-high">HIGH</span></td></tr>
+            <tr><td>9 — Second person</td><td><span class="ib-sev ">LOW</span></td><td><span class="ib-sev ib-skip">skip</span></td><td><span class="ib-sev ">LOW</span></td></tr>
+            <tr><td>11 — Negative framing</td><td><span class="ib-sev ">LOW</span></td><td><span class="ib-sev ib-skip">skip</span></td><td><span class="ib-sev ">LOW</span></td></tr>
+            <tr><td>12 — Short paragraphs</td><td><span class="ib-sev ">LOW</span></td><td><span class="ib-sev ib-skip">skip</span></td><td><span class="ib-sev ib-high">HIGH</span></td></tr>
+            <tr><td>13 — Jargon</td><td><span class="ib-sev ib-med">MEDIUM</span></td><td><span class="ib-sev ib-high">HIGH</span></td><td><span class="ib-sev ib-high">HIGH</span></td></tr>
+          </tbody>
+        </table></div>
+        <p class="ib-small">"skip" = violation found and reported but excluded from the weighted count.</p>
+      </section>
+
+      <section class="ib-sec" id="before-after">
+        <div class="ib-eyebrow">Example</div>
+        <h2>Before / after</h2>
+        <p>The same paragraph, before and after <code>/iceberg:edit</code>.</p>
+        <div class="ib-ba">
+          <div class="ib-ba-card">
+            <div class="ib-ba-label"><span class="ib-gb">F</span>Before &middot; Grade F</div>
+            <p class="ib-ba-text">The configuration system was designed in order to facilitate the seamless management of environment-specific settings, and it essentially leverages a hierarchical override mechanism that is quite flexible and arguably one of the most comprehensive solutions available for handling the somewhat complex requirements of modern cloud deployments.</p>
+          </div>
+          <div class="ib-ba-card ib-after">
+            <div class="ib-ba-label"><span class="ib-gb ib-ga">A</span>After &middot; Grade A</div>
+            <p class="ib-ba-text">The configuration system manages environment-specific settings through a hierarchical override mechanism. Teams define values at the base level, then override them per environment. The mechanism handles hundreds of parameters across staging, production, and preview environments.</p>
+          </div>
+        </div>
+        <div class="ib-changes">
+          <div class="ib-ba-label">What changed</div>
+          <ul>
+            <li>1 sentence (46w) split into 3 sentences — 11w, 12w, 12w</li>
+            <li>Passive "was designed" → active "manages"</li>
+            <li>Qualifiers deleted: essentially, quite, arguably, somewhat</li>
+            <li>Complex words removed: "in order to", "leverages", "facilitate"</li>
+            <li>Abstract nouns made concrete: "comprehensive solutions" → mechanism described; "complex requirements" → "hundreds of parameters"</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="ib-sec" id="14-rules">
+        <div class="ib-eyebrow">Reference</div>
+        <h2>The 14 rules</h2>
+        <p>Applied in order. Code blocks, inline code, command names, variable names, URLs, and proper nouns are never modified.</p>
+        <div class="ib-table-wrap"><table>
+          <thead><tr><th>#</th><th>Rule</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ib-rn">1</span></td><td>Short sentences</td><td>Target 15–20 words. Split at 30.</td></tr>
+            <tr><td><span class="ib-rn">2</span></td><td>Active voice</td><td>"The server loads the config" — not "The config is loaded"</td></tr>
+            <tr><td><span class="ib-rn">3</span></td><td>Strong verbs, no adverbs</td><td>"stalls" — not "runs slowly"</td></tr>
+            <tr><td><span class="ib-rn">4</span></td><td>No qualifiers or hedges</td><td>Delete: <em>very, quite, arguably, tends to, could potentially</em></td></tr>
+            <tr><td><span class="ib-rn">5</span></td><td>Concrete nouns</td><td>"add a retry loop" — not "implement a comprehensive solution"</td></tr>
+            <tr><td><span class="ib-rn">6</span></td><td>One idea per sentence</td><td>Break at "and," "which," or "but" when each side stands alone</td></tr>
+            <tr><td><span class="ib-rn">7</span></td><td>Conditions before instructions</td><td>"If the cache is cold, run the script" — not the reverse</td></tr>
+            <tr><td><span class="ib-rn">8</span></td><td>Lead with the answer</td><td>Conclusion first. Context follows.</td></tr>
+            <tr><td><span class="ib-rn">9</span></td><td>Second person</td><td>"You configure the server" — not "We recommend"</td></tr>
+            <tr><td><span class="ib-rn">10</span></td><td>Simple words</td><td>use, help, start, stop — not utilize, facilitate, initiate, terminate</td></tr>
+            <tr><td><span class="ib-rn">11</span></td><td>No negative framing</td><td>"Use HTTPS" — not "Don't use HTTP"</td></tr>
+            <tr><td><span class="ib-rn">12</span></td><td>Short paragraphs</td><td>2–4 sentences. One topic.</td></tr>
+            <tr><td><span class="ib-rn">13</span></td><td>Define or cut jargon</td><td>First use gets an inline definition. Plain equivalent beats jargon.</td></tr>
+            <tr><td><span class="ib-rn">14</span></td><td>Measure, don't describe</td><td>"under 100ms" — not "fast"</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="ib-sec" id="developers">
+        <div class="ib-eyebrow">Plugin development</div>
+        <h2>For developers</h2>
+        <div class="ib-dev">
+          <h3>Testing &amp; calibration</h3>
+          <p>The repo ships with a manual test checklist at <code>TESTING.md</code> and calibration fixtures in <code>examples/eval/</code>. Run <code>/iceberg:score examples/eval/violations.md</code> — expect Grade F, all 14 rules flagged. Run <code>/iceberg:score examples/eval/clean.md</code> — expect Grade A, no false positives. Model comparison results (Haiku vs Sonnet accuracy) are in <code>examples/eval/results.md</code>.</p>
+        </div>
+      </section>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ib-flat-abyss">
+  <div class="ib-wrap">
+    <footer class="ib-foot">
+      <div><a href="https://github.com/gagoar/iceberg">github.com/gagoar/iceberg</a><a href="https://github.com/gagoar">gagoar</a><a href="https://gagoar.github.io/gago-plugins">gago-plugins hub</a><a href="./">Home</a></div>
+      <div class="ib-last">MIT license &middot; iceberg v0.2.0</div>
+      <div class="ib-credit">Type: Libre Caslon Text, &copy; The Libre Caslon Text Project Authors, SIL Open Font License 1.1.</div>
+    </footer>
+  </div>
+</div>
+</main>
+<script>
+const sections = document.querySelectorAll('section[id]');
+const tocLinks = document.querySelectorAll('.ib-toc a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocLinks.forEach(a => a.classList.remove('ib-active'));
+      const active = document.querySelector('.ib-toc a[href="#' + entry.target.id + '"]');
+      if (active) active.classList.add('ib-active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

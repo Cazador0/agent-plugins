@@ -1,0 +1,8 @@
+.DS_Store
+*.log
+
+# Ignore all local dot-directories (editor/tool state); allow only what the plugin ships
+.*/
+!.claude-plugin/
+!.github/
+.gstack/

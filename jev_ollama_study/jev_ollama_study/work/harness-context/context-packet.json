@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "8deefc82bb1e62b5e7e84321bc12cd7618c5a1fc7163f6c83ab9a93faa051417",
+  "manifest": "/workspace/scratch/12b2b4e49e9e/work/harness-context/snapshot/manifest.json",
+  "phase": "plan",
+  "objective": "Identify evidence boundaries for measured multi-turn Jev and Ollama research",
+  "budget_chars": 16000,
+  "used_chars_estimate": 15964,
+  "evidence": [
+    {
+      "ref": {
+        "id": "df430045d0bda1d577eaa5f7",
+        "path": "HARNESS2_ASSESSMENT.md",
+        "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+        "start_line": 8,
+        "end_line": 24,
+        "heading": "## 1. Executive summary",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "## 1. Executive summary\n\nHarness² is a research framework that **makes an AI agent better at a task without retraining the model**. It does this by rewriting the agent's *harness*: the prompts, guardrails, memory, tool guidance, subagents, skills, scripts and plugins around a fixed model. It does the rewriting automatically and per task, and it carries what it learns forward to later tasks in the same domain.\n\nTwo ideas set it apart:\n\n1. **Improvement without answers.** The refinement loop never sees ground truth, rubrics or grader output. It runs several harness variants on the same task and compares how they behaved. That makes it usable on new, real-world work where no answer key exists (\"open world\").\n2. **Learning across tasks.** Each adopted harness and the lesson behind it go into a per-domain library, so task N+1 in \"antitrust law\" starts from what worked on tasks 1..N.\n\n**Reported results (from the README/paper, not reproduced here):** one refinement step improved GLM-5 and Gemini 3.5 Flash over their base harnesses by up to **+11.5 points on WorkBuddy-Bench, +4.5 on JobBench, and +11.8 pp partial-pass on LAB (legal)**. A bigger recursion budget brought further gains.\n\n**Bottom line:**\n- *Technical value:* high. The code is small (~12.7k lines of Python), has no runtime dependencies in the core, is well partitioned, and has strong integrity guards around answer leakage and budget accounting.\n- *Business value:* the method moves agent-quality spend from model training to cheaper, auditable configuration (text and script files). Its weak points are compute cost per task, research-grade operations (Linux only, Vertex AI by default, no hosted service) and dependence on public benchmarks for evidence.\n\n---\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "b2928137806419ded60ad23d",
+        "path": "HARNESS2_ASSESSMENT.md",
+        "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+        "start_line": 61,
+        "end_line": 69,
+        "heading": "### 3.3 Task-level recursion: Propose → Probe → Compose",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "### 3.3 Task-level recursion: Propose → Probe → Compose\n\n`harness2/core/recursion.py` implements two modes with **the same budget**:\n\n- **Parallel (\"width\"):** propose *k* general (INV) and *k* domain-specific (DOM) candidate harnesses, run them all, then build *k* independent compositions from the shared evidence.\n- **Sequential (\"depth\"):** *k* successive propose/probe/compose rounds, each building on the last refined harness and the evidence gathered so far.\n\n`harness2/core/ledger.py` enforces a **budget identity**: every mode uses exactly **R = 4k rollouts** (k base + 2k candidates + k finals) and **P = 3k improvement sessions**. A run that drifts from this raises `BudgetError`. This makes comparisons fair and costs predictable, which matters for both research and procurement.\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "7303b39a74871097253cb2c4",
+        "path": "experiment/README.md",
+        "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+        "start_line": 44,
+        "end_line": 62,
+        "heading": "## Module map (Python → OCaml)",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "## Module map (Python → OCaml)\n\n| Python (`harness2/`) | OCaml (`experiment/src/`) | What changed in the port |\n|---|---|---|\n| `core/tree.py` | `tree.ml` | Paths are classified into a `component` variant (c1–c8). An off-surface path has no constructor, and every `match` over components is checked for exhaustiveness. `validate` returns `result` instead of raising. |\n| `core/ledger.py` | `budget.ml/.mli` | A `plan` is derived from `k` first: the exact 4k rollout and 3k session labels. The ledger refuses an unplanned or duplicate label **when it is recorded**; `close` refuses a missing one. Python checks only at the end. `plan` is `private`, so no code can build a plan with other labels. |\n| `core/context.py` | `context.ml/.mli` | `Context.t` is **abstract**: only `build` and `seal` create one, and both run the answer-key and grader-verdict scans first. A proposer accepts only `Context.t`, so handing a model unscanned evidence does not compile. |\n| `core/spec.py` | `spec.ml` | Mode, channel kind and deliverables policy are variants rather than strings checked at runtime. The adapter is a record of functions. |\n| `core/recursion.py` | `recursion.ml` | Same control flow: retry once, then fall back; INV/DOM probes; parallel compositions or sequential rounds. Threads (width 2) as in Python. |\n| `core/selection.py` | `selection.ml` | Same blind selection, trivial k=1 path, fallback and reflection parsing. |\n| `random.Random` + `hashlib.sha1` | `py_random.ml`, `sha1.ml` | Re-implemented bit for bit, so the anonymous IDs match Python, and with them which candidate is adopted. |\n| `core/library.py` | `library.ml` | Same layout and same INDEX/EXPERIENCE text. |\n| `core/schedule.py` | `schedule.ml` | Shared bases, every mode, selection, reflection, summary, domain loop. |\n| `core/runmark.py` | `runmark.ml` | Fingerprints only (resume marks not ported). |\n| `core/proposer.py` | `proposer.ml` | `claude_cli` and `opencode` channels, transport retries, harvest. Untested against live services. |\n| `core/prompts.py` | `prompts.ml` + `scripts/export_prompt.py` | Prompt text is data, so it isn't re-typed; it is either built in (short) or exported from Python. |\n| `demo.py` | `demo.ml` | One-to-one port. |\n| — | `jev.ml` | New: the Jev channel seam (below). |\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "e20ca98534dc429ea80dd641",
+        "path": "HARNESS2_ASSESSMENT.md",
+        "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+        "start_line": 127,
+        "end_line": 136,
+        "heading": "### 4.2 Fitting use cases",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "### 4.2 Fitting use cases\n\n| Segment | Example | Why it fits |\n|---|---|---|\n| Legal / professional services | Contract review, regulatory memos by practice area | Domain-grouped tasks, rubric-like quality, need for auditable guardrails |\n| Enterprise back office | Spreadsheets, decks, reporting (WorkBuddy office subset) | High-volume repeated task families; the library compounds |\n| Software / web automation | Code and web subsets | Executor-native skills and scripts are directly editable |\n| AI platform teams | Internal \"agent quality\" function | A repeatable method to tune harnesses per business unit |\n| Researchers / evaluators | Harness-engineering studies | Fixed-budget comparisons, leak guards, pinned benchmarks |\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "20fd06f77a31138fac818797",
+        "path": "HARNESS2_ASSESSMENT.md",
+        "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+        "start_line": 146,
+        "end_line": 158,
+        "heading": "### 4.4 Risks and limitations",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "### 4.4 Risks and limitations\n\n| Risk | Severity | Mitigation |\n|---|---|---|\n| Per-task compute multiplier (~4k rollouts) | Medium–High | Use k=1; get value from reuse via the library; route only high-value tasks |\n| Benchmark gains may not transfer to private workloads | Medium | Pilot on your own task families with your own evaluation |\n| Results depend on the judge model (\"changing the judge changes the measurement\") | Medium | Fix the judge; report the configuration |\n| Network leakage of public rubrics during evaluation | Medium (for credibility) | Egress firewall / DNS blocks, as documented |\n| Research-grade release: v0.1.0, \"not an officially supported Google product\", Linux, Vertex-first defaults | Medium | Treat as reference implementation; wrap in your own ops |\n| Codex executor runs unsandboxed | Medium–High in production | Run in isolated containers/VMs only |\n| Third-party benchmark licenses (e.g. a territorial limit in the Tencent WorkBuddy license) | Legal review needed | Check `third_party/licenses/` before commercial use |\n| Contributions require a Google CLA | Low | Standard for Google OSS |\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "96ca961eb2ad73db03519b3d",
+        "path": "README.md",
+        "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+        "start_line": 1,
+        "end_line": 49,
+        "heading": "preamble",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "<h3 align=\"center\">\n  <img src=\"assets/Harness2-wordmark.png\" alt=\"Harness²\" width=\"360\"><br>\n  Recursive Agent Harnessing for an Open World\n</h3>\n\n<p align=\"center\">\n  <a href=\"https://arxiv.org/pdf/2610.14224\"><img src=\"https://img.shields.io/badge/Paper-arXiv-EA4335?logo=arxiv&logoColor=white\" alt=\"Paper\"></a>\n  <a href=\"https://harness2.github.io\"><img src=\"https://img.shields.io/badge/Website-harness2.github.io-4285F4?logo=googlechrome&logoColor=white\" alt=\"Website\"></a>\n  <a href=\"docs/BENCHMARKS.md\"><img src=\"https://img.shields.io/badge/Docs-Benchmark%20guides-FBBC04\" alt=\"Benchmark guides\"></a>\n  <a href=\"LICENSE\"><img src=\"https://img.shields.io/badge/License-Apache%202.0-34A853\" alt=\"License\"></a>\n</p>\n\n<p align=\"center\">\n  <a href=\"docs/BENCHMARKS.md#jobbench\">\n    <img src=\"assets/harness2-setup.gif\" alt=\"Install, set up, and run JobBench: uv pip install -e '.[render]', harness2-setup jb, then harness2 --bench jb --k 1 --mode parallel. Click for prerequisites and commands.\" width=\"640\">\n  </a>\n</p>\n\nA **harness** is the system around a model that enables it to act as an agent:\nprompts, tools, memory, skills, orchestration, and more. **Harnessing** is the\nprocess of optimizing that system.\n\nHarness² is a plug-and-play framework for **recursive agent harnessing** in an\nopen world, where agents encounter tasks unseen during harness design. It\nconnects two levels of recursion while keeping model weights fixed:\n\n* **Task-level recursion** refines the execution harness for the current task\n  through a contrastive **Propose–Probe–Compose** step: propose edits, probe\n  their effects on the same task, and compose a refined harness from behavioral\n  contrasts between executions, without ground-truth feedback.\n* **Harnessing-level recursion** updates a persistent *improvement harness*\n  with adopted harnesses and evidence-supported lessons from each task to guide\n  future refinement.\n\n<p align=\"center\">\n  <a href=\"assets/harness2_pipeline.png\">\n    <img src=\"assets/harness2_pipeline.png\" alt=\"Harness² pipeline. Task-level recursion: an agent executor runs the initial harness, a harness editor proposes invariant and domain edits, candidate probes execute them, and a harness composer combines them into the final harness. Harnessing-level recursion: an experience reflector reflects on the step and updates the improvement harness used for the next task.\" width=\"100%\">\n  </a>\n</p>\n\nAcross three professional benchmarks and four model–harness configurations, a\nsingle Harness² step improves GLM-5 and Gemini 3.5 Flash over their base\nharnesses, with gains of up to 11.5 points on WorkBuddy-Bench, 4.5 points on\nJobBench, and 11.8 percentage points on LAB's partial pass rate. Increasing the\ntask-level recursion budget brings further gains.\n\nThe release supports **parallel and sequential recursion**, **OpenCode and\nCodex executors**, and **JobBench, LAB, and WorkBuddy-Bench**.\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "1671b34af9bd7862571a593e",
+        "path": "README.md",
+        "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+        "start_line": 140,
+        "end_line": 165,
+        "heading": "## Experiments",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "## Experiments\n\nScale task-level recursion in two ways: **parallel recursion** explores multiple\ncandidate harnesses and composes refinements from their execution evidence;\n**sequential recursion** carries the refined harness and accumulated evidence\nthrough successive Propose–Probe–Compose steps.\n\n<p align=\"center\">\n  <a href=\"assets/harness2_recursion_modes.png\">\n    <img src=\"assets/harness2_recursion_modes.png\" alt=\"Two ways to scale task-level recursion. Parallel: probe k general and k domain-specific candidate harnesses, then produce k compositions from the shared evidence. Sequential: carry the refined harness and accumulated evidence through k Propose–Probe–Compose steps.\" width=\"100%\">\n  </a>\n</p>\n<p align=\"center\"><em>Parallel recursion explores wider; sequential recursion refines deeper.</em></p>\n\n| Option | Behavior |\n|---|---|\n| `--k 1` | One Propose–Probe–Compose step |\n| `--k K --mode parallel` | Probe `K` general and `K` domain-specific candidates, then produce `K` compositions |\n| `--k K --mode sequential` | Refine the harness through `K` successive steps |\n| `--substrate cx` | Use Codex instead of the default OpenCode executor |\n\nAfter each task, harnessing-level recursion retains the adopted harness and\nevidence-supported lessons to guide future refinement. See the\n[experiment guide](docs/EXPERIMENTS.md) for task selection, concurrency,\nreproducibility, and baseline comparisons.\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "416e5ff37a46644860f9ca6d",
+        "path": "docs/EXPERIMENTS.md",
+        "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+        "start_line": 6,
+        "end_line": 43,
+        "heading": "## Recursion modes",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "## Recursion modes\n\nBoth modes start with `k` reference executions of the same base harness.\n\n- **Parallel recursion** proposes and probes `k` general (invariant) candidates\n  and `k` domain-specific candidates. Each of `k` independent compositions uses\n  the full candidate pool and execution evidence to produce a refined harness.\n- **Sequential recursion** runs `k` Propose–Probe–Compose steps, carrying the\n  refined harness and accumulated execution evidence into the next step.\n\nAfter adoption, reflection stores the adopted harness and evidence-supported\nlessons in a per-domain library. Tasks within a domain run in order and read\nonly earlier entries; different domains can run concurrently. Libraries are\nseparated by benchmark, executor, mode, budget, and seed.\n\n| Option | Behavior |\n|---|---|\n| `--k 1` | One Propose–Probe–Compose step, followed by reflection after adoption |\n| `--k K --mode parallel` | Explore `K` candidates per scope and produce `K` compositions |\n| `--k K --mode sequential` | Refine the harness through `K` successive steps |\n| `--workers N` | Run `N` domains concurrently; tasks within each domain stay ordered |\n| `--substrate cx` | Use Codex instead of the default OpenCode executor |\n| `--seed N` | Shuffle the task stream reproducibly; does not control model sampling |\n\nUse the same benchmark, executor, subset, `k`, mode, and seed for refinement,\njudging, and reporting. For example:\n\n```bash\nexport HARNESS2_RUNS_DIR=runs/lab-sequential-k3\nharness2 --bench lab --k 3 --mode sequential \\\n  --only-domains antitrust-competition --max-tasks 1\nharness2-judge --bench lab --k 3 --mode sequential\nharness2-report --bench lab --k 3 --mode sequential\n```\n\nUse a separate output root when changing the budget or mode to keep experiments\neasy to distinguish.\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "59f4ad4833a29ec52f9e28a2",
+        "path": "experiment/README.md",
+        "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+        "start_line": 1,
+        "end_line": 7,
+        "heading": "# experiment/: Harness² method core in OCaml (prototype)",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "# experiment/: Harness² method core in OCaml (prototype)\n\n**Status: temporary prototype.** It re-implements the Harness² *method core* (recursion,\nbudget, harness tree, leak guards, blind selection, reflection, experience library,\nscheduling) in OCaml, and leaves a seam for Jev. Nothing outside this folder was changed;\nthe Python release is untouched and remains the reference.\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "a5eed94a304c6d5256ec8f9f",
+        "path": "experiment/README.md",
+        "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+        "start_line": 63,
+        "end_line": 78,
+        "heading": "## Jev",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "## Jev\n\nThe Jev announcement (typesafe.ai) could not be fetched from the session that built this\n(the host is outside its network allow-list), so **nothing here assumes Jev's API**.\n`jev.ml` defines where Jev plugs in: a fourth channel kind, `Spec.Jev`, alongside\n`opencode` and `claude_cli`. It serves any of the three model roles (improver, selector,\nreflector) through one contract:\n\n- **in:** the mission on stdin; working directory = a scratch copy of the sealed context\n- **out:** the reply text on stdout, with the same tags the other channels use\n- **effect:** harness edits made in place under `context/harness/`, harvested after\n\nSet `HARNESS2_JEV_CMD` to the Jev command. Until then every Jev call fails cleanly. The\ntest `an unwired Jev channel degrades to fallbacks, not a crash` shows the recursion keeps\nits budget and falls back, as it would for any failing channel.\n\n",
+      "superseding_decision_ids": []
+    },
+    {
+      "ref": {
+        "id": "0f0bc08c288c45c0a2830b2a",
+        "path": "HARNESS2_ASSESSMENT.md",
+        "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+        "start_line": 36,
+        "end_line": 37,
+        "heading": "## 3. Technical architecture",
+        "class": "documentation",
+        "continuation": false
+      },
+      "text": "## 3. Technical architecture\n\n",
+      "superseding_decision_ids": []
+    }
+  ],
+  "omitted_chunk_ids": [
+    "b3e13e185e9633949a216a74",
+    "9c8fec1dd59ef2ae246433cf",
+    "a6a61ad84515a73ec3d28c1e",
+    "3246208e6e8c715f097a9ce0",
+    "263a9ac9885e7c1cef6be2db",
+    "b5019ce825852cadd502cbdc",
+    "0a9794a50e62fdae99c2d7b5",
+    "d1babeb33441785b46c73d9a",
+    "ed71b409963b516d7eaf20d3",
+    "8a326f1a582f9d137d359322",
+    "efc3ff2aba60cff4d9fed677",
+    "1f3c133f270a0ae2703ac3e6",
+    "4e0196fafe6d5495c8ab39de",
+    "9aa13a858f098f7562825a2e",
+    "684f4c377f03ef178cb3a138",
+    "7d38b2171edf4cf761c245b8",
+    "c83964b6b79d18f232da11f6",
+    "22bbc84b2b8130642821b82c",
+    "1037095a1165a0bbb203193b",
+    "582c1ff9118789028cb4023a",
+    "ac41470f6ddddea8334ebd74",
+    "ccb018930a4c41da2b7de125",
+    "bbe5d2e2cc1d7c5e2d47dbc0",
+    "01ea03151f71a78e6f55751a",
+    "17071231f30c79f189fdf73d",
+    "2b97482b22389c1c99e38e97",
+    "d5834b6a648b461275c8da65",
+    "ec3147fb2889bac439d50c86",
+    "da5f749b59cf685d5fdf5faf",
+    "d42ef472fb8457bd085712ca",
+    "7e0e07ac74aebfdda5197112",
+    "b5f71556d1f52dd0f2de9e12",
+    "77f86b218fd35c9835cc8d07",
+    "23dc256a591a01fbfb7b1134",
+    "c75108bdb3cc7cbb2c63c87b",
+    "a687287aa8d2c36994d073b1"
+  ],
+  "omissions": [
+    {
+      "id": "b3e13e185e9633949a216a74",
+      "reason": "budget"
+    },
+    {
+      "id": "9c8fec1dd59ef2ae246433cf",
+      "reason": "budget"
+    },
+    {
+      "id": "a6a61ad84515a73ec3d28c1e",
+      "reason": "budget"
+    },
+    {
+      "id": "3246208e6e8c715f097a9ce0",
+      "reason": "budget"
+    },
+    {
+      "id": "263a9ac9885e7c1cef6be2db",
+      "reason": "budget"
+    },
+    {
+      "id": "b5019ce825852cadd502cbdc",
+      "reason": "budget"
+    },
+    {
+      "id": "0a9794a50e62fdae99c2d7b5",
+      "reason": "budget"
+    },
+    {
+      "id": "d1babeb33441785b46c73d9a",
+      "reason": "budget"
+    },
+    {
+      "id": "ed71b409963b516d7eaf20d3",
+      "reason": "budget"
+    },
+    {
+      "id": "8a326f1a582f9d137d359322",
+      "reason": "budget"
+    },
+    {
+      "id": "efc3ff2aba60cff4d9fed677",
+      "reason": "budget"
+    },
+    {
+      "id": "1f3c133f270a0ae2703ac3e6",
+      "reason": "budget"
+    },
+    {
+      "id": "4e0196fafe6d5495c8ab39de",
+      "reason": "budget"
+    },
+    {
+      "id": "9aa13a858f098f7562825a2e",
+      "reason": "budget"
+    },
+    {
+      "id": "684f4c377f03ef178cb3a138",
+      "reason": "budget"
+    },
+    {
+      "id": "7d38b2171edf4cf761c245b8",
+      "reason": "budget"
+    },
+    {
+      "id": "c83964b6b79d18f232da11f6",
+      "reason": "budget"
+    },
+    {
+      "id": "22bbc84b2b8130642821b82c",
+      "reason": "budget"
+    },
+    {
+      "id": "1037095a1165a0bbb203193b",
+      "reason": "budget"
+    },
+    {
+      "id": "582c1ff9118789028cb4023a",
+      "reason": "budget"
+    },
+    {
+      "id": "ac41470f6ddddea8334ebd74",
+      "reason": "budget"
+    },
+    {
+      "id": "ccb018930a4c41da2b7de125",
+      "reason": "budget"
+    },
+    {
+      "id": "bbe5d2e2cc1d7c5e2d47dbc0",
+      "reason": "budget"
+    },
+    {
+      "id": "01ea03151f71a78e6f55751a",
+      "reason": "budget"
+    },
+    {
+      "id": "17071231f30c79f189fdf73d",
+      "reason": "budget"
+    },
+    {
+      "id": "2b97482b22389c1c99e38e97",
+      "reason": "budget"
+    },
+    {
+      "id": "d5834b6a648b461275c8da65",
+      "reason": "budget"
+    },
+    {
+      "id": "ec3147fb2889bac439d50c86",
+      "reason": "budget"
+    },
+    {
+      "id": "da5f749b59cf685d5fdf5faf",
+      "reason": "budget"
+    },
+    {
+      "id": "d42ef472fb8457bd085712ca",
+      "reason": "budget"
+    },
+    {
+      "id": "7e0e07ac74aebfdda5197112",
+      "reason": "budget"
+    },
+    {
+      "id": "b5f71556d1f52dd0f2de9e12",
+      "reason": "budget"
+    },
+    {
+      "id": "77f86b218fd35c9835cc8d07",
+      "reason": "budget"
+    },
+    {
+      "id": "23dc256a591a01fbfb7b1134",
+      "reason": "budget"
+    },
+    {
+      "id": "c75108bdb3cc7cbb2c63c87b",
+      "reason": "budget"
+    },
+    {
+      "id": "a687287aa8d2c36994d073b1",
+      "reason": "budget"
+    }
+  ],
+  "decision_overlays": [],
+  "pending_question_ids": [
+    "Q-0a4d8ebb31bc7af3ba30",
+    "Q-0dac5857a44aa973af75",
+    "Q-365f0f38b820cfff8b7d",
+    "Q-432f338abec9d2a1432c",
+    "Q-4983a13383842a1e0a52",
+    "Q-8d3528e2d477f694e5b5",
+    "Q-a35262a7b355b9186b2f",
+    "Q-b8c1a12bcc907f4d1f89",
+    "Q-c1337ae9e2491eb559c4",
+    "Q-c2bc16f2849585098ed8",
+    "Q-cabb7ebf3eaf8b0e2500",
+    "Q-faef73d8829c195f5c36"
+  ],
+  "coverage": {
+    "total_chunks": 47,
+    "selected_chunks": 11,
+    "understood_chunks": 0,
+    "source_status": {
+      "indexed": 4
+    }
+  },
+  "limits": [
+    "Markdown evidence only; retrieve code, callers, tests, and runtime evidence separately.",
+    "Retirement omits whole overlapping chunks; inspect their original sources for unaffected statements.",
+    "For updated ranges, use the recorded correction as intent; original text remains historical evidence.",
+    "File retention is lossless within declared scope; summaries do not guarantee semantic recall."
+  ]
+}

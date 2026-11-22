@@ -1,0 +1,25 @@
+id: CAP-STORE-001
+domain: capacitor
+severity: error
+tags: [app-store, google-play, review, rejection, privacy, native-feature, guidelines]
+triggers: [app store, google play, submit, publish, review, rejection, privacy, guidelines]
+when: Preparing a Capacitor app for App Store or Google Play submission.
+rule: >
+  Apple rejects pure web wrapper apps — integrate at least one meaningful
+  native feature (push notifications, camera, biometrics). Fill out iOS
+  Privacy Nutrition Labels for every API used. For Google Play, target
+  the current required minimum SDK. Provide a privacy policy URL. Handle
+  App Tracking Transparency on iOS if any tracking occurs.
+violation: "Submitting a Capacitor app with zero native features — App Store rejects it"
+correct: "Integrate push notifications + camera, declare privacy labels, target current SDK"
+
+# Reviewed against the Capacitor 8.5 docs, August 2026.
+# 8 raises the Android floor to minSdk 24 / targetSdk 36 and iOS deployment
+# target to 15.0. The rule deliberately says "the current required minimum SDK"
+# rather than a number, since the store requirements move independently of
+# Capacitor; the stamp exists to force a re-read on the next major.
+applies_to: {"Capacitor": "7-8"}
+verified: "2026-08"
+sources:
+  - https://capacitorjs.com/docs/updating/7-0
+  - https://capacitorjs.com/docs/updating/8-0

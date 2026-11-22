@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "repo-standard-toolkit",
+  "displayName": "Repo Standard Toolkit",
+  "description": "Bootstraps and enforces enterprise repo hygiene in any codebase: scaffolds README / CHANGELOG / CONVENTIONS / CONTRIBUTING / CODE_OF_CONDUCT / SECURITY / LICENSE from published standards (Keep a Changelog, standard-readme, Contributor Covenant, SemVer), then installs a committed, dependency-free lint plus the CI gate that runs it, so the standard polices itself on every push, with or without Claude. Three further opt-in journeys extend the same lint: a generated banner and pill identity that re-renders byte-identical from one manifest with every claim traced to a real file, an enterprise writing profile (no em dashes, no AI-writing tells) swept with your approval and then locked, and a per-directory atlas that gives every governed directory a complete glossary of itself, one row per file, written from the file rather than from a listing, behind a fan-out the operator prices before it runs.",
+  "version": "0.8.0",
+  "author": {
+    "name": "Aiden Seeley",
+    "url": "https://github.com/runverdict"
+  },
+  "repository": "https://github.com/runverdict/repo-standard-toolkit",
+  "homepage": "https://github.com/runverdict/repo-standard-toolkit#readme",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "keywords": [
+    "repo-hygiene",
+    "scaffolding",
+    "keep-a-changelog",
+    "standard-readme",
+    "contributor-covenant",
+    "conventional-commits",
+    "ci-gate",
+    "lint",
+    "readme-banner",
+    "svg-generator",
+    "writing-style",
+    "documentation-linter"
+  ]
+}

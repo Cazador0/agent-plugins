@@ -1,0 +1,28 @@
+{
+  "name": "mind-plus-plus",
+  "version": "1.2.5",
+  "description": "Your second brain powered by Claude — captures meetings, tracks commitments, delivers daily briefs, and maintains a living knowledge base for your professional and personal life.",
+  "author": {
+    "name": "Felipe Venturini",
+    "url": "https://github.com/felipe-venturini"
+  },
+  "skills": [
+    "./skills/setup-mind-plus-plus/",
+    "./skills/user-profile/",
+    "./skills/new-meeting/",
+    "./skills/meeting-prep/",
+    "./skills/capture-idea/",
+    "./skills/new-decision/",
+    "./skills/knowledge-search/",
+    "./skills/stakeholder-update/",
+    "./skills/daily-brief/",
+    "./skills/weekly-review/",
+    "./skills/process-inbox/",
+    "./skills/process-meeting-emails/",
+    "./skills/specialist/"
+  ],
+  "homepage": "https://github.com/felipe-venturini/mind-plus-plus",
+  "repository": "https://github.com/felipe-venturini/mind-plus-plus",
+  "keywords": ["obsidian", "pkm", "second-brain", "knowledge-management", "productivity", "meetings", "tasks", "zettelkasten"],
+  "license": "MIT"
+}

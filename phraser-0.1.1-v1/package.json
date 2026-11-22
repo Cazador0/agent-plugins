@@ -1,0 +1,17 @@
+{
+  "name": "phraser",
+  "version": "0.1.1",
+  "description": "Sharpens vague Claude Code prompts before Claude acts.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/gate.test.js tests/gate.unit.test.js",
+    "test:skill": "node --test tests/skill.headless.js"
+  },
+  "author": {
+    "name": "Satyam Chourey"
+  },
+  "license": "MIT"
+}

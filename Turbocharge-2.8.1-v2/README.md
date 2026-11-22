@@ -1,0 +1,193 @@
+<p align="center">
+  <img src="images/hero-banner-v2.svg" alt="turbocharge — one plugin, one pipeline, no conflicts" width="100%">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square&color=58a6ff&labelColor=0d1117" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/claude_code-plugin-7c3aed.svg?style=flat-square&labelColor=0d1117" alt="Claude Code Plugin">
+  <img src="https://img.shields.io/badge/skills-10-3b82f6.svg?style=flat-square&labelColor=0d1117" alt="10 Skills">
+  <img src="https://img.shields.io/badge/agents-5-8b5cf6.svg?style=flat-square&labelColor=0d1117" alt="5 Agents">
+</p>
+
+---
+
+You have 6 agents in `~/.claude/agents/`, 4 custom commands, 3 rule files that contradict each other, and a `planner-actually-good.md` you wrote at 2 AM. Claude picks whichever it finds first. You can't remember which is current. Neither can Claude.
+
+**Turbocharge replaces all of it** with a single opinionated pipeline: 10 skills, 5 agents, 1 hook. One system to install, nothing to maintain.
+
+<p align="center">
+  <img src="images/before-after.svg" alt="Before: scattered, contradictory config. After: one ordered pipeline." width="100%">
+</p>
+
+## Install
+
+```bash
+claude plugin marketplace add nicodiansk/turbocharge
+claude plugin install turbocharge@turbocharge
+```
+
+Restart Claude Code, then start building:
+
+```bash
+/turbocharge:brainstorm I want to build a CLI tool that manages git worktrees
+```
+
+Every skill announces itself, does one job well, and hands you the next step:
+
+<p align="center">
+  <img src="images/brainstorm-session.svg" alt="A brainstorm session: Socratic dialogue, a captured design doc, and a chain-forward to /turbocharge:story" width="92%">
+</p>
+
+<details>
+<summary>Other install methods</summary>
+
+**Local development (per-session):**
+```bash
+claude --plugin-dir ./turbocharge
+```
+
+**Update:**
+```bash
+claude plugin update turbocharge@turbocharge
+```
+</details>
+
+## The Pipeline
+
+```
+brainstorm → story → plan → build → review → ship
+                                ↑
+                              debug
+```
+
+Enter at any step. Each skill gates the next. `debug` loops under `build` when bugs surface.
+
+**`wrap`** stands alone — run it any time to capture session state, decisions, and a resume prompt for your next session.
+
+**`atlas`** stands alone — generates `ATLAS.md` domain map from the actual codebase. Pre-loaded every session for zero-tool-call navigation.
+
+| Skill | Command | What it does |
+|:------|:--------|:-------------|
+| **setup** | `/turbocharge:setup` | Audits config for conflicting agents/skills/rules. Bootstraps `CLAUDE.md`. |
+| **atlas** | `/turbocharge:atlas` | Generates `ATLAS.md` domain map. Pre-loaded every session. |
+| **brainstorm** | `/turbocharge:brainstorm` | Socratic requirements discovery before implementation |
+| **story** | `/turbocharge:story` | INVEST-compliant story breakdown with acceptance criteria |
+| **plan** | `/turbocharge:plan` | Bite-sized task decomposition — 2-5 min tasks, exact paths, complete code |
+| **build** | `/turbocharge:build` | Plan execution with Sonnet builder + self-review. Opt-in review chain (`--reviewed`) for high-risk tasks. |
+| **review** | `/turbocharge:review` | Holistic pre-merge code review against the original plan |
+| **debug** | `/turbocharge:debug` | Systematic 4-phase root-cause investigation — no fix until cause is proven |
+| **ship** | `/turbocharge:ship` | Test verification, then merge / PR / keep / discard |
+| **wrap** | `/turbocharge:wrap` | Session continuity — captures state, generates resume prompt |
+
+## Why a Pipeline
+
+- **One source of truth.** No competing `planner-v2.md` files, no rules that contradict each other. Install once, update once.
+- **Each step gates the next.** Requirements before stories, stories before plans, plans before code. The skill you skipped is usually the bug you ship.
+- **Right model for each role.** Builders, reviewers, and researchers run on Sonnet — fast and focused. Your orchestration session runs whatever model you've configured, so you can reach for a more capable one on the planning and judgment calls.
+- **Drop in anywhere.** Already have a plan? Start at `build`. Hit a bug? `debug`. Wrapping up? `wrap`. You're never forced through the whole chain.
+
+## How Build Works
+
+<p align="center">
+  <img src="images/build-review-chain.svg" alt="Build execution: default builder + self-review, or the opt-in --reviewed chain with a Sonnet task-reviewer loop" width="100%">
+</p>
+
+By default each task runs `builder (Sonnet) → self-review → commit` — one spawn per task. For security-sensitive or unfamiliar code, the opt-in `--reviewed` flag adds a single Sonnet `task-reviewer` that loads the diff once and returns Spec + Quality verdicts; on issues it loops back to the builder for up to two cycles (2–6 spawns per task).
+
+Every N tasks (default 3, set with `--checkpoint=N`; `--checkpoint=0` runs straight through), the pipeline checkpoints with you for feedback. After all tasks, chain to `/turbocharge:review` for the final holistic assessment.
+
+**Multi-track mode** — independent tasks can run in parallel with coordinated builders. Requires Agent Teams (experimental):
+
+```bash
+claude config set env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS 1
+```
+
+## Agents
+
+Dispatched by skills. You never invoke them directly.
+
+<p align="center">
+  <img src="images/model-tiering.svg" alt="Smart model routing — right model for each role" width="100%">
+</p>
+
+| Agent | Role | Model |
+|:------|:-----|:------|
+| **builder** | TDD implementation, self-review, commits | Sonnet |
+| **planner** | Task breakdown, verifies entity names against codebase | inherit |
+| **researcher** | Fast background codebase exploration | Sonnet |
+| **task-reviewer** | Spec + Quality verdicts on a task diff (opt-in) | Sonnet |
+| **code-reviewer** | Holistic pre-merge assessment | Sonnet |
+
+All agents have `memory: project` for persistent codebase knowledge across sessions.
+
+## Hooks
+
+| Hook | When | What |
+|:-----|:-----|:-----|
+| **SessionStart** | Start of session | Loads `ATLAS.md` Where to Look table, injects CodeMap stats when `.codemap/` present, restores session snapshot, flags missing files, checks ATLAS staleness |
+| **Stop** | End of session | Reminds you to run `/turbocharge:wrap` before closing |
+
+## Quick Start Examples
+
+```bash
+# Full pipeline from scratch
+/turbocharge:brainstorm I want to build a REST API for managing bookmarks
+
+# Jump to planning with existing requirements
+/turbocharge:plan docs/plans/my-feature-stories.md
+
+# Debug a specific issue
+/turbocharge:debug The auth middleware is rejecting valid tokens
+
+# Wrap up your session
+/turbocharge:wrap
+```
+
+See [`examples/`](examples/) for sample outputs from each stage.
+
+## What to Remove After Installing
+
+Turbocharge replaces scattered config. `/turbocharge:setup` handles this, but in short:
+
+- Agents in `~/.claude/agents/` (planner, code-reviewer, tdd-guide, session-wrappers)
+- Commands in `.claude/commands/` for story-authoring, task-breakdown, session-wrap
+- Rule files that reference competing agents
+
+## Project Structure
+
+```
+turbocharge/
+├── .claude-plugin/
+│   ├── plugin.json              # Plugin manifest
+│   └── marketplace.json         # Distribution config
+├── skills/                      # 10 skill definitions
+│   └── <skill-name>/SKILL.md
+├── agents/                      # 5 agent definitions
+│   └── <agent-name>.md
+├── hooks/
+│   ├── hooks.json               # Hook registration
+│   └── *.md                     # Hook content files
+├── scripts/
+│   ├── validate.sh              # Plugin health check
+│   └── tests/                   # Content-shape tests
+├── examples/                    # Sample pipeline outputs
+├── settings.json
+├── CHANGELOG.md
+└── README.md
+```
+
+## Validate
+
+```bash
+./scripts/validate.sh
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+<p align="center">
+  <sub>Built by <a href="https://github.com/nicodiansk">@nicodiansk</a> — one pipeline to replace them all.</sub>
+</p>

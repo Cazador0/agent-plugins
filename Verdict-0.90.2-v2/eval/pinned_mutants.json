@@ -1,0 +1,1421 @@
+[
+ {
+  "label": "M1 F-42: consume an argument after any token containing f",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "            elif _tar_takes_value(name):\n                yield \"opt\", name, next(it, None)\n",
+  "new": "            elif \"f\" in name:\n                yield \"opt\", name, next(it, None)\n"
+ },
+ {
+  "label": "M2 F-49: any option containing x is an extraction",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if _mode(\"x\", \"extract\", \"get\"):\n",
+  "new": "    if any(kind == \"opt\" and \"x\" in name for kind, name, _ in parsed):\n"
+ },
+ {
+  "label": "M3 F-22: stop masking quoted text and heredoc bodies",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    out = list(command)\n    i, n, heredocs, balanced = 0, len(command), [], True",
+  "new": "    return command, True\n    out = list(command)\n    i, n, heredocs, balanced = 0, len(command), [], True"
+ },
+ {
+  "label": "M4 F-22: ignore the cd beside a relative redirect",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if not toks or os.path.basename(toks[0]) != \"cd\":\n        return None",
+  "new": "    return None\n    if not toks or os.path.basename(toks[0]) != \"cd\":\n        return None"
+ },
+ {
+  "label": "M5 regression: nested shell stops scanning its own redirects",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "                for target in _redirect_targets(seg, seg_view):\n                    yield \"output redirection\", target\n                yield from _check_segment(_tokens(seg), cwd, depth + 1)",
+  "new": "                yield from _check_segment(_tokens(seg), cwd, depth + 1)"
+ },
+ {
+  "label": "M6 regression: >| loses to > in the operator alternation",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "r\"(?:^|[^<>])(?:>\\||&>{1,2}|\\d?>{1,2})\"",
+  "new": "r\"(?:^|[^<>])(?:\\d?>{1,2}|&>{1,2}|>\\|)\""
+ },
+ {
+  "label": "M7 regression: the | of >| splits the segment",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "r\"(?:&&|\\|\\||[;\\n]|(?<!>)\\|)\"",
+  "new": "r\"(?:&&|\\|\\||[;|\\n])\""
+ },
+ {
+  "label": "M8 regression: drop the fail-closed raw rescan",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    for scan in ([view] if balanced else [view, command]):",
+  "new": "    for scan in [view]:"
+ },
+ {
+  "label": "M9 over-correction: deny every tar create as if it removed files",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if not any(kind == \"opt\" and _tar_abbrev(name, \"remove-files\")\n               for kind, name, _ in parsed):\n        return",
+  "new": "    if False:\n        return"
+ },
+ {
+  "label": "M11 regression: eval stops being parsed as a shell",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    elif head == \"eval\" and depth < 3:\n        yield from _check_eval(args, cwd, depth)",
+  "new": "    elif head == \"eval\" and False:\n        yield from _check_eval(args, cwd, depth)"
+ },
+ {
+  "label": "M12 regression: nested command keeps its quotes (the Windows shape)",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if len(text) >= 2 and text[0] == text[-1] and text[0] in \"\\\"'\":\n        return text[1:-1]\n    return text",
+  "new": "    return text"
+ },
+ {
+  "label": "M13 regression: backslash is an escape everywhere (the Windows path shape)",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        if ch == \"\\\\\" and _POSIX and i + 1 < n:\n            out.append(text[i + 1])",
+  "new": "        if ch == \"\\\\\" and i + 1 < n:\n            out.append(text[i + 1])"
+ },
+ {
+  "label": "M10 over-correction: treat a heredoc body as masked everywhere, incl. real redirects",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        for target in _redirect_targets(segment, seg_view):",
+  "new": "        for target in []:"
+ },
+ {
+  "label": "H1 F-51: back to the maximum over the concatenated buckets",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    unrecorded = max((_unrecorded(store) for store in\n                      (cal.get(\"by_confidence\") or {}, cal.get(\"by_proof_method\") or {})\n                      if store), default=0)",
+  "new": "    unrecorded = max((v.get(\"confirmed\", 0) - v.get(\"confirmed_measured\", 0)\n                      - v.get(\"confirmed_claimed\", 0) for v in buckets), default=0)"
+ },
+ {
+  "label": "H2 F-51 over-correction: sum across BOTH stores, double-counting",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    unrecorded = max((_unrecorded(store) for store in\n                      (cal.get(\"by_confidence\") or {}, cal.get(\"by_proof_method\") or {})\n                      if store), default=0)",
+  "new": "    unrecorded = sum(_unrecorded(store) for store in\n                     (cal.get(\"by_confidence\") or {}, cal.get(\"by_proof_method\") or {}))"
+ },
+ {
+  "label": "H3 F-54: back to the machine's local calendar",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    today = today or run_date(facts)",
+  "new": "    today = today or date.today()"
+ },
+ {
+  "label": "H4 F-54 over-correction: ignore the run stamp, always use now",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    stamp = str(((facts or {}).get(\"last_run\") or {}).get(\"timestamp_utc\") or \"\")",
+  "new": "    stamp = \"\""
+ },
+ {
+  "label": "H5 F-53: back to the fixed 'minutes ago' phrase",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "                \"meaning\": f\"an earlier attempt at this same commit, {_ago(age_h)} \u2014 \"\n                           \"this run's own retry, not a lost run. Nothing is missing\",",
+  "new": "                \"meaning\": \"an earlier attempt at this same commit, minutes ago \u2014 \"\n                           \"this run's own retry, not a lost run. Nothing is missing\","
+ },
+ {
+  "label": "H6 F-53: _ago reports hours as minutes",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if minutes < 60:",
+  "new": "    if minutes < 600:"
+ },
+ {
+  "label": "H7 F-50: the scratch sweep becomes a no-op",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    for cache in Path(root).rglob(\"__pycache__\"):\n        shutil.rmtree(cache, ignore_errors=True)",
+  "new": "    return"
+ },
+ {
+  "label": "H8 F-50: verification subprocesses write bytecode again",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    env = dict(os.environ, PYTHONDONTWRITEBYTECODE=\"1\")\n    if pythonpath:",
+  "new": "    env = dict(os.environ)\n    if pythonpath:"
+ },
+ {
+  "label": "P1 the guard loses its lazy annotations (the 3.9 import death)",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "from __future__ import annotations\n",
+  "new": "\n"
+ },
+ {
+  "label": "P2 the harness loses them",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "from __future__ import annotations\n",
+  "new": "\n"
+ },
+ {
+  "label": "P3 state.py loses them (gate.py dies through the import chain)",
+  "path": "src/verdict_mcp/state.py",
+  "old": "from __future__ import annotations\n",
+  "new": "\n"
+ },
+ {
+  "label": "P4 the README stops naming the floor",
+  "path": "README.md",
+  "old": "**Python 3.9 or newer**",
+  "new": "**Some Python or newer**"
+ },
+ {
+  "label": "P5 over-correction: the union detector matches nothing",
+  "path": "tests/test_interpreter_floor.py",
+  "old": "    return any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.BitOr)\n               for n in ast.walk(node))",
+  "new": "    return False"
+ },
+ {
+  "label": "F-57: the bytecode sweep's only call site is deleted",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "                _drop_bytecode(scratch)\n",
+  "new": ""
+ },
+ {
+  "label": "F-57: the UTF-8 stderr pin is never called by the bash guard",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "def main() -> int:\n    utf8_stderr()\n",
+  "new": "def main() -> int:\n"
+ },
+ {
+  "label": "T01 old-style bundle: the leading dash is not supplied",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        args[0] = \"-\" + args[0]",
+  "new": "        pass"
+ },
+ {
+  "label": "T02 `--` stops ending the option list",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        if t == \"--\":\n            for rest in it:",
+  "new": "        if False:\n            for rest in it:"
+ },
+ {
+  "label": "T03 `--opt=V` inline value is discarded",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "                yield \"opt\", name, inline",
+  "new": "                yield \"opt\", name, None"
+ },
+ {
+  "label": "T04 a long option never takes a separate value",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "            elif _tar_takes_value(name):\n                yield \"opt\", name, next(it, None)\n",
+  "new": "            elif False:\n                yield \"opt\", name, next(it, None)\n"
+ },
+ {
+  "label": "T05 F-62: the attached value is ignored, the next token taken",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "                yield \"opt\", ch, (rest if rest else next(it, None))",
+  "new": "                yield \"opt\", ch, next(it, None)"
+ },
+ {
+  "label": "T06 the attached value is taken but the bundle keeps walking it",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "                yield \"opt\", ch, (rest if rest else next(it, None))\n                rest = \"\"",
+  "new": "                yield \"opt\", ch, (rest if rest else next(it, None))"
+ },
+ {
+  "label": "T07 every short letter is treated as taking an argument",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "                if ch not in _TAR_SHORT_WITH_ARG:",
+  "new": "                if False:"
+ },
+ {
+  "label": "T08 a bare `-` is parsed as an option bundle [EQUIVALENT: yields no operand vs an operand `_target_ok` waves through as a flag \u2014 same verdict either way]",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        elif t.startswith(\"-\") and len(t) > 1:\n            rest = t[1:]",
+  "new": "        elif t.startswith(\"-\"):\n            rest = t[1:]",
+  "equivalent": true
+ },
+ {
+  "label": "T09 F-56: -C stops moving the directory (last-wins by omission)",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        if kind == \"opt\" and (name == \"C\" or _tar_abbrev(name, \"directory\")) and value:\n            here = value if os.path.isabs(value) else os.path.join(here, value)",
+  "new": "        if False:\n            here = value"
+ },
+ {
+  "label": "T10 F-56: -C directories stop compounding",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "            here = value if os.path.isabs(value) else os.path.join(here, value)",
+  "new": "            here = value"
+ },
+ {
+  "label": "T11 operands stop being resolved against the directory in effect",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "            operands.append(name if os.path.isabs(name) else os.path.join(here, name))",
+  "new": "            operands.append(name)"
+ },
+ {
+  "label": "T12 an absolute operand is forced under -C anyway",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "            operands.append(name if os.path.isabs(name) else os.path.join(here, name))",
+  "new": "            operands.append(os.path.join(here, name.lstrip(\"/\")))"
+ },
+ {
+  "label": "T13 extraction reports the shell's cwd instead of the -C in effect",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        yield \"tar extract (overwrites in place)\", here\n        return",
+  "new": "        yield \"tar extract (overwrites in place)\", cwd\n        return"
+ },
+ {
+  "label": "T14 the long spelling --directory stops being recognised",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        if kind == \"opt\" and (name == \"C\" or _tar_abbrev(name, \"directory\")) and value:",
+  "new": "        if kind == \"opt\" and name == \"C\" and value:"
+ },
+ {
+  "label": "T15 an option abbreviation of any length is accepted",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    return len(name) >= 3 and canonical.startswith(name)",
+  "new": "    return len(name) >= 1 and canonical.startswith(name)"
+ },
+ {
+  "label": "T16 over-correction: every tar command reports its cwd as a target",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if not any(kind == \"opt\" and _tar_abbrev(name, \"remove-files\")\n               for kind, name, _ in parsed):\n        return",
+  "new": "    if False:\n        return"
+ },
+ {
+  "label": "T17 F-59: a -T deletion list is treated as having no targets",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if any(kind == \"opt\" and (name == \"T\" or _tar_abbrev(name, \"files-from\"))\n           for kind, name, _ in parsed):",
+  "new": "    if False:"
+ },
+ {
+  "label": "0.77.0 Q1 F-63: eval/score.py's future import becomes a comment",
+  "path": "eval/score.py",
+  "old": "from __future__ import annotations\n",
+  "new": "# from __future__ import annotations\n"
+ },
+ {
+  "label": "0.77.0 Q2 F-64: the bash guard's future import becomes a comment (the string survives)",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "from __future__ import annotations\n",
+  "new": "# from __future__ import annotations\n"
+ },
+ {
+  "label": "0.77.0 Q3 F-67: the dispatcher matches only the exact name tar",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    elif head in (\"tar\", \"gtar\", \"bsdtar\"):\n",
+  "new": "    elif head == \"tar\":\n"
+ },
+ {
+  "label": "0.77.0 Q4 F-68: pin_check reads any non-zero exit as a kill",
+  "path": "eval/pin_check.py",
+  "old": "    if returncode == 1 and (counts.get(\"failed\") or counts.get(\"error\")):\n        return \"killed\"\n    return \"error\"\n",
+  "new": "    return \"killed\"\n"
+ },
+ {
+  "label": "0.77.0 Q5 F-26: the unselectable branch is never taken (the first cited test runs)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        if how == \"first_cited\":\n",
+  "new": "        if False and how == \"first_cited\":\n"
+ },
+ {
+  "label": "0.77.0 Q6 F-26: the report stops counting what was not run",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "                   \"measured but not verifiable\"\n                   + (f\" \u00b7 {not_run} not run (tests cited in prose only, none declared \"\n                      \"as `verification_test`)\" if not_run else \"\")\n                   + (f\" \u00b7 {prose_only} measured on a prose citation only \u2014 recorded, not \"\n                      \"confirmed; declare `verification_test`\" if prose_only else \"\"))\n",
+  "new": "                   \"measured but not verifiable\"\n                   + (f\" \u00b7 {prose_only} measured on a prose citation only \u2014 recorded, not \"\n                      \"confirmed; declare `verification_test`\" if prose_only else \"\"))\n"
+ },
+ {
+  "label": "0.77.0 Q7 F-60: the bash guard's stderr pin is never called (the text survives)",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "def main() -> int:\n    utf8_stderr()\n",
+  "new": "def main() -> int:\n    pass  # utf8_stderr()\n"
+ },
+ {
+  "label": "0.78.0 R1 is_open stops closing on accepted",
+  "path": "src/verdict_mcp/state.py",
+  "old": "    return norm_status(finding.get(\"status\")) not in (\"resolved\", \"withdrawn\", \"accepted\")\n",
+  "new": "    return norm_status(finding.get(\"status\")) not in (\"resolved\", \"withdrawn\")\n"
+ },
+ {
+  "label": "0.78.0 R2 the fold is never applied to a re-reported finding",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        _fold_accepted(entry, accepted)\n        _apply_verification(entry, prior, facts.get(\"verification\") or {}, measured_at)\n",
+  "new": "        _apply_verification(entry, prior, facts.get(\"verification\") or {}, measured_at)\n"
+ },
+ {
+  "label": "0.78.0 R3 an accepted finding nobody re-reports is resolved by silence",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        maintainers = st == \"accepted\" or (\n            st == \"open\" and in_force((accepted or {}).get(str(prior.get(\"id\") or \"\"))))\n",
+  "new": "        maintainers = False\n"
+ },
+ {
+  "label": "0.78.0 R4 an acceptance settles nothing in the ledger",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if status == \"accepted\":\n        # The maintainer's word, recorded through `verdict-accept`",
+  "new": "    if False and status == \"accepted\":\n        # The maintainer's word, recorded through `verdict-accept`"
+ },
+ {
+  "label": "0.78.0 R5 a judgment may write the status",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "    if status == \"accepted\":\n        bad.append(f\"{where} ({fid}) status 'accepted' is the maintainer's word",
+  "new": "    if False and status == \"accepted\":\n        bad.append(f\"{where} ({fid}) status 'accepted' is the maintainer's word"
+ },
+ {
+  "label": "0.78.0 R6 an accepted finding needs no citation",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "        if not isinstance(acc, dict) or not all(\n",
+  "new": "        if isinstance(acc, dict) and not all(\n"
+ },
+ {
+  "label": "0.78.0 R7 the write guard hands the ledger to the tester",
+  "path": "hooks/enforce_write_scope.py",
+  "old": "    if _is_maintainer(target) and (strict or _caller_is_verdict(data)):\n",
+  "new": "    if False and _is_maintainer(target) and (strict or _caller_is_verdict(data)):\n"
+ },
+ {
+  "label": "0.78.0 R8 the bash guard hands the ledger to the tester",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if is_maintainer_file(resolved):\n        # In scope, and still refused",
+  "new": "    if False and is_maintainer_file(resolved):\n        # In scope, and still refused"
+ },
+ {
+  "label": "0.78.0 R9 the gate ignores the ledger",
+  "path": "src/verdict_mcp/gate.py",
+  "old": "    folded = fold_accepted(state.get(\"findings\", []), load_accepted(state.get(\"_qa_root\") or \".\"))\n",
+  "new": "    folded = list(state.get(\"findings\", []))\n"
+ },
+ {
+  "label": "0.78.0 R10 the banner ignores the ledger",
+  "path": "hooks/report_open_findings.py",
+  "old": "        findings = fold_accepted(state.get(\"findings\", []) or [], load_accepted(root))\n",
+  "new": "        findings = list(state.get(\"findings\", []) or [])\n"
+ },
+ {
+  "label": "0.78.0 R11 the MCP server ignores the ledger",
+  "path": "src/verdict_mcp/server.py",
+  "old": "    findings = fold_accepted(state.get(\"findings\", []), load_accepted(state[\"_qa_root\"]))\n    if status == \"all\":",
+  "new": "    findings = state.get(\"findings\", [])\n    if status == \"all\":"
+ },
+ {
+  "label": "0.78.0 R12 verdict-issues files accepted risks",
+  "path": "src/verdict_mcp/issues.py",
+  "old": "    state[\"findings\"] = fold_accepted(state.get(\"findings\", []), load_accepted(root))\n",
+  "new": ""
+ },
+ {
+  "label": "0.78.0 R13 the track record folds acceptances into the tester's word",
+  "path": "src/verdict_mcp/state.py",
+  "old": "            if outcome == \"confirmed\" and basis in (\"measured\", \"claimed\", \"accepted\"):\n",
+  "new": "            if outcome == \"confirmed\" and basis in (\"measured\", \"claimed\"):\n"
+ },
+ {
+  "label": "0.78.0 R14 the report drops the Accepted risks section",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if accepted_f:\n        # Apart from the open list",
+  "new": "    if False and accepted_f:\n        # Apart from the open list"
+ },
+ {
+  "label": "0.78.0 R15 fold_accepted never accepts between runs",
+  "path": "src/verdict_mcp/state.py",
+  "old": "        if status == \"open\" and in_force(entry):\n            g[\"status\"] = \"accepted\"\n",
+  "new": "        if False and status == \"open\" and in_force(entry):\n            g[\"status\"] = \"accepted\"\n"
+ },
+ {
+  "label": "0.79.0 S1 F-71: an abbreviated long option never takes a value",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    return name in _TAR_LONG_WITH_ARG or (\n        len(name) >= 3 and any(o.startswith(name) for o in _TAR_LONG_WITH_ARG))\n",
+  "new": "    return name in _TAR_LONG_WITH_ARG\n"
+ },
+ {
+  "label": "0.79.0 S2 F-70: the archive is never yielded as a target",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if archive and not _mode(\"t\", \"list\", \"d\", \"diff\", \"compare\"):\n",
+  "new": "    if False and archive and not _mode(\"t\", \"list\", \"d\", \"diff\", \"compare\"):\n"
+ },
+ {
+  "label": "0.79.0 S3 F-70: the archive is resolved against -C instead of the shell's cwd",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "            archive = None if value == \"-\" else (\n                value if os.path.isabs(value) else os.path.join(cwd, value))\n",
+  "new": "            archive = None if value == \"-\" else (\n                value if os.path.isabs(value) else os.path.join(here, value))\n"
+ },
+ {
+  "label": "0.79.0 S4 F-72: every pick counts as chosen",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    return isinstance(rec, dict) and rec.get(\"selected_by\") in (\"explicit\", \"added_this_run\")\n",
+  "new": "    return isinstance(rec, dict)\n"
+ },
+ {
+  "label": "0.79.0 S5 F-72: the ledger confirms on a prose-quoted test",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    shows_fix = (attempted and v.get(\"at_previous\") == \"fail\" and v.get(\"at_head\") == \"pass\"\n                 and _chosen(v))\n",
+  "new": "    shows_fix = (attempted and v.get(\"at_previous\") == \"fail\" and v.get(\"at_head\") == \"pass\"\n                 and True)\n"
+ },
+ {
+  "label": "0.79.0 S6 a tester-authored accepted block survives the fold",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    elif status == \"open\":\n        # A judgment may not carry the maintainer's block",
+  "new": "    elif False and status == \"open\":\n        # A judgment may not carry the maintainer's block"
+ },
+ {
+  "label": "0.79.0 S7 a judgment may carry an accepted block",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "    if \"accepted\" in f:\n        bad.append(f\"{where} ({fid}) carries an `accepted` block",
+  "new": "    if False and \"accepted\" in f:\n        bad.append(f\"{where} ({fid}) carries an `accepted` block"
+ },
+ {
+  "label": "0.79.0 S8 F-73: the publisher download goes back to releases/latest",
+  "path": ".github/workflows/release.yml",
+  "old": "releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz",
+  "new": "releases/latest/download/mcp-publisher_linux_amd64.tar.gz"
+ },
+ {
+  "label": "0.79.0 S9 F-73: the checksum is declared and never checked",
+  "path": ".github/workflows/release.yml",
+  "old": "          echo \"${MCP_PUBLISHER_SHA256}  mcp-publisher.tar.gz\" | sha256sum -c -\n",
+  "new": ""
+ },
+ {
+  "label": "0.80.0 C1 qa_paths: the stderr pin becomes a no-op (body, not call site)",
+  "path": "hooks/qa_paths.py",
+  "old": "    try:\n        sys.stderr.reconfigure(encoding=\"utf-8\", errors=\"replace\")\n    except (AttributeError, ValueError, OSError):\n        pass\n",
+  "new": "    pass\n"
+ },
+ {
+  "label": "0.80.0 C2 qa_paths: the stderr pin stops replacing unencodable characters",
+  "path": "hooks/qa_paths.py",
+  "old": "errors=\"replace\"",
+  "new": "errors=\"strict\"",
+  "equivalent": true,
+  "note": "Measured, not assumed: with encoding='utf-8' every character these guards emit is encodable \u2014 paths reach the message through !r, which escapes lone surrogates \u2014 so no input distinguishes the two. Scoring it would only pressure someone into a test that cannot fail."
+ },
+ {
+  "label": "0.80.0 C3 qa_paths: VERDICT_HOME loses its default",
+  "path": "hooks/qa_paths.py",
+  "old": "    root = os.environ.get(\"VERDICT_HOME\") or \"~/.claude/verdict\"\n",
+  "new": "    root = os.environ.get(\"VERDICT_HOME\", \"\")\n"
+ },
+ {
+  "label": "0.80.0 C4 qa_paths: the solo root stops being expanded",
+  "path": "hooks/qa_paths.py",
+  "old": "    return os.path.realpath(os.path.expanduser(root))\n",
+  "new": "    return os.path.realpath(root)\n"
+ },
+ {
+  "label": "0.80.0 C5 qa_paths: an empty path is judged instead of waved through",
+  "path": "hooks/qa_paths.py",
+  "old": "    if not path:\n        return True\n",
+  "new": "    if path:\n        return True\n"
+ },
+ {
+  "label": "0.80.0 C6 qa_paths: the symlink resolution goes back to abspath (F-1)",
+  "path": "hooks/qa_paths.py",
+  "old": "    p = os.path.realpath(os.path.expanduser(path))\n    root = solo_root()\n",
+  "new": "    p = os.path.abspath(os.path.expanduser(path))\n    root = solo_root()\n"
+ },
+ {
+  "label": "0.80.0 C7 qa_paths: the root prefix test drops its separator",
+  "path": "hooks/qa_paths.py",
+  "old": "    if p == root or p.startswith(root + os.sep):\n",
+  "new": "    if p == root or p.startswith(root):\n"
+ },
+ {
+  "label": "0.80.0 C8 qa_paths: a team .qa no longer has to sit beside a .git",
+  "path": "hooks/qa_paths.py",
+  "old": "        return os.path.exists(os.path.join(repo, \".git\"))\n",
+  "new": "        return True\n"
+ },
+ {
+  "label": "0.80.0 C9 qa_paths: the repo is taken to include the .qa component itself",
+  "path": "hooks/qa_paths.py",
+  "old": "        repo = os.sep.join(parts[:i]) or os.sep\n",
+  "new": "        repo = os.sep.join(parts[:i + 1]) or os.sep\n"
+ },
+ {
+  "label": "0.80.0 C10 qa_paths: the walk keeps scanning, so a deeper .qa can rescue the path",
+  "path": "hooks/qa_paths.py",
+  "old": "        return os.path.exists(os.path.join(repo, \".git\"))\n",
+  "new": "        if os.path.exists(os.path.join(repo, \".git\")):\n            return True\n"
+ },
+ {
+  "label": "0.80.0 C11 qa_paths: the maintainer's ledger is refused everywhere, in scope or not",
+  "path": "hooks/qa_paths.py",
+  "old": "    return os.path.basename(p) in MAINTAINER_FILES and is_allowed_path(p)\n",
+  "new": "    return os.path.basename(p) in MAINTAINER_FILES\n"
+ },
+ {
+  "label": "0.80.0 C12 qa_paths: any file in the QA root is the maintainer's",
+  "path": "hooks/qa_paths.py",
+  "old": "    return os.path.basename(p) in MAINTAINER_FILES and is_allowed_path(p)\n",
+  "new": "    return is_allowed_path(p)\n"
+ },
+ {
+  "label": "0.80.0 C13 run_date: the Z suffix is translated to the wrong offset",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "stamp.replace(\"Z\", \"+00:00\")",
+  "new": "stamp.replace(\"Z\", \"+01:00\")"
+ },
+ {
+  "label": "0.80.0 C14 run_date: an offset in the stamp is read off the wall clock, not converted",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if when.tzinfo is not None:\n        when = when.astimezone(timezone.utc)\n",
+  "new": "    if False:\n        when = when.astimezone(timezone.utc)\n"
+ },
+ {
+  "label": "0.80.0 C15 _ago: sixty minutes is reported as minutes",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if minutes < 60:\n",
+  "new": "    if minutes <= 60:\n"
+ },
+ {
+  "label": "0.80.0 C16 _ago: the decimal-hours boundary moves off 1.05",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "return f\"{age_h:.1f} hours ago\" if age_h >= 1.05 else \"1 hour ago\"",
+  "new": "return f\"{age_h:.1f} hours ago\" if age_h > 1.05 else \"1 hour ago\""
+ },
+ {
+  "label": "0.80.0 C17 _ago: under a minute is reported as a minute",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if minutes < 1:\n",
+  "new": "    if minutes < 0:\n"
+ },
+ {
+  "label": "0.80.0 C18 F-66: the post-finalize artifact check is never called (its body stays correct)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    disagreements = check_artifacts(qa_root, state)\n",
+  "new": "    disagreements = []\n"
+ },
+ {
+  "label": "0.80.0 D1 F-75: --dry-run is matched in any role again",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    if \"--dry-run\" in flags or (\"--check\" in flags and verb in (\"apply\", \"am\")):\n",
+  "new": "    if any(t in (\"--dry-run\", \"--check\") for t in args):\n"
+ },
+ {
+  "label": "0.80.0 D2 F-75: a value-taking option stops eating its value",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "            if not sep and name in _GIT_VALUE_OPTS:\n                next(it, None)\n",
+  "new": "            if False:\n                next(it, None)\n"
+ },
+ {
+  "label": "0.80.0 D3 F-75: a bundled short option stops eating its value (-am wip)",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "                if ch in _GIT_VALUE_SHORTS:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "label": "0.80.0 D4 F-75: a read-only sub-verb is honoured anywhere, not just first",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        if operands and operands[0] in _GIT_READONLY_SUBVERBS.get(verb, set()):\n",
+  "new": "        if any(o in _GIT_READONLY_SUBVERBS.get(verb, set()) for o in operands):\n"
+ },
+ {
+  "label": "0.80.0 D5 F-75: a mutating flag no longer overrides a read-only one",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "    mutating = _GIT_MUTATING_FLAGS.get(verb, set())\n    if not any(f in mutating for f in flags):\n",
+  "new": "    mutating = _GIT_MUTATING_FLAGS.get(verb, set())\n    if True:\n"
+ },
+ {
+  "label": "0.80.0 D6 F-76: the read-only flag tables go away",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        readonly = _GIT_READONLY_FLAGS.get(verb, set())\n",
+  "new": "        readonly = set()\n"
+ },
+ {
+  "label": "0.80.0 D7 F-76: git config with one operand is read as a write",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        if verb == \"config\" and len(operands) <= 1:\n",
+  "new": "        if verb == \"config\" and len(operands) <= 0:\n"
+ },
+ {
+  "label": "0.80.0 D8 F-77: the mode operand is a path again",
+  "path": "hooks/enforce_bash_scope.py",
+  "old": "        if head in _MODE_FIRST and operands:\n            operands = operands[1:]\n",
+  "new": ""
+ },
+ {
+  "label": "0.80.0 D9 F-79: the import census reads prose again",
+  "path": "src/verdict_mcp/census.py",
+  "old": "    r\"^[ \\t]{0,8}(?:from|import)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)\"\n    r\"(?=[ \\t]*(?:$|[.,;]|\\bimport\\b|\\bas\\b|#))\"",
+  "new": "r\"^\\s*(?:from|import)\\s+([A-Za-z_][A-Za-z0-9_]*)\""
+ },
+ {
+  "label": "0.80.0 D10 pin_check: a mutation is written in place again (truncate, then write)",
+  "path": "eval/pin_check.py",
+  "old": "        write_atomic(path, src.replace(m[\"old\"], m[\"new\"]))\n",
+  "new": "        io.open(path, \"w\", encoding=\"utf-8\").write(src.replace(m[\"old\"], m[\"new\"]))\n"
+ },
+ {
+  "label": "0.80.0 D11 pin_check: the restore writes in place again",
+  "path": "eval/pin_check.py",
+  "old": "                write_atomic(path, text)\n",
+  "new": "                io.open(path, \"w\", encoding=\"utf-8\").write(text)\n"
+ },
+ {
+  "label": "0.80.0 D12 pin_check: a missing signal is named directly again (Windows has no SIGHUP)",
+  "path": "eval/pin_check.py",
+  "old": "        for name in (\"SIGINT\", \"SIGTERM\", \"SIGHUP\"):\n            sig = getattr(signal, name, None)\n            if sig is None:\n                continue\n",
+  "new": "        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):\n"
+ },
+ {
+  "label": "0.80.1 E1 runner: a path argument is taken as a literal solo key (the stranger's double run)",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        if is_path_like(args.project) and resolve_root(args.project) is None:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "label": "0.80.1 E2 gate: a path argument is taken as a literal solo key (exit 4 over valid state)",
+  "path": "src/verdict_mcp/gate.py",
+  "old": "        if is_path_like(arg) and resolve_root(arg) is None:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "label": "0.80.2 G1 F-26: a single prose-cited test is still run, and may still refuse",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        if how == \"first_cited\":\n",
+  "new": "        if how == \"first_cited\" and len(tests) > 1:\n"
+ },
+ {
+  "label": "0.80.2 G2 ofetch: colour codes reach the dialect table (vitest reads as pytest, 1 of 28)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    output = _ANSI.sub(\"\", output)\n",
+  "new": "    output = output\n"
+ },
+ {
+  "label": "0.80.2 G3 ofetch: the vitest count is read off the `Test Files` line (collected 1 of 28)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        \"collected\": r\"(?m)^\\s*Tests\\s+.*\\((\\d+)\\)\",\n",
+  "new": "        \"collected\": r\"\\((\\d+)\\)\",\n"
+ },
+ {
+  "label": "0.80.2 G4 ofetch: the jest count is read off the `Test Suites` line",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        \"collected\": r\"(?m)^Tests:.*?(\\d+) total\",\n",
+  "new": "        \"collected\": r\"(\\d+) total\",\n"
+ },
+ {
+  "label": "0.80.2 G5 pin_check: a scratch copy that runs the original checkout is measured anyway",
+  "path": "eval/pin_check.py",
+  "old": "        if elsewhere:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "label": "0.80.2 G6 changesets: the facts stop naming the harness that measured them",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "            \"harness\": {**_harness_identity(), **_prompt_identity(repo)},\n",
+  "new": "            \"harness_\": {**_harness_identity(), **_prompt_identity(repo)},\n"
+ },
+ {
+  "label": "0.80.2 G7 F-65 campaign: gotestsum's skip count is read from a broken pattern (mutmut #27)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        \"skipped\": r\"(\\d+)\\s+skipped\"}),\n    (r\"Total:\\s*\\d+\", \"dotnet\", {",
+  "new": "        \"skipped\": r\"XX(\\d+)\\s+skippedXX\"}),\n    (r\"Total:\\s*\\d+\", \"dotnet\", {"
+ },
+ {
+  "label": "0.80.2 S1 sweep: two prior durations stop being a baseline (the minimum moves by one)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if len(priors) < _DURATION_MIN_PRIOR:\n",
+  "new": "    if len(priors) <= _DURATION_MIN_PRIOR:\n"
+ },
+ {
+  "label": "0.80.2 S2 sweep: a zero median is compared against, then divided by",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if median <= 0:\n",
+  "new": "    if median < 0:\n"
+ },
+ {
+  "label": "0.80.2 S3 sweep: a duration that is not a number is compared anyway (TypeError on None)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if not isinstance(current_s, (int, float)):\n        return None\n    priors = sorted(",
+  "new": "    if False:\n        return None\n    priors = sorted("
+ },
+ {
+  "label": "0.80.2 S4 sweep, F-60 (8): one minute reads as seconds",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if minutes < 1:\n        return \"seconds ago\"\n",
+  "new": "    if minutes <= 1:\n        return \"seconds ago\"\n"
+ },
+ {
+  "label": "0.80.2 S5 sweep: an explicit citation that resolves to the collected id is not explicit",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if any(resolve_test_id(str(n), {chosen}) == chosen for n in named) or chosen in named:\n",
+  "new": "    if any(resolve_test_id(str(n), {chosen}) != chosen for n in named) or chosen in named:\n"
+ },
+ {
+  "label": "0.80.2 S6 sweep: the counterfactual worktree is never removed",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    finally:\n        if scratch is not None:\n            _remove_scratch(repo, scratch)\n",
+  "new": "    finally:\n        if False:\n            _remove_scratch(repo, scratch)\n"
+ },
+ {
+  "label": "0.80.2 S7 sweep: the uncited-findings note starts counting at one",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    cited, unresolved, uncited = [], [], 0\n",
+  "new": "    cited, unresolved, uncited = [], [], 1\n"
+ },
+ {
+  "label": "0.82.0 K1 clock: the frozen clock is ignored (VERDICT_CLOCK_AT does nothing)",
+  "path": "src/verdict_mcp/clock.py",
+  "old": "    return _frozen() or datetime.now(timezone.utc)\n",
+  "new": "    return datetime.now(timezone.utc)\n"
+ },
+ {
+  "label": "0.82.0 K2 clock: a frozen instant comes back naive",
+  "path": "src/verdict_mcp/clock.py",
+  "old": "        parsed = parsed.replace(tzinfo=timezone.utc)\n    return parsed.astimezone(timezone.utc)\n",
+  "new": "        parsed = parsed.replace(tzinfo=timezone.utc)\n    return parsed.replace(tzinfo=None)\n"
+ },
+ {
+  "label": "0.82.0 K3 harness: the prompt's hash is dropped from the facts",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if shipped:\n        out[\"prompt_sha256\"] = shipped\n",
+  "new": "    if False:\n        out[\"prompt_sha256\"] = shipped\n"
+ },
+ {
+  "label": "0.82.0 K4 harness: the facts stop naming the judgment template",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        \"judgment_template\": str(judgment_template()),\n",
+  "new": "        \"judgment_template_\": str(judgment_template()),\n"
+ },
+ {
+  "label": "0.83.0 L1 finalize: cited lines are never anchored",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "            _anchor(entry, prior, repo, facts.get(\"run_number\"))\n",
+  "new": "            pass\n"
+ },
+ {
+  "label": "0.83.0 L2 facts: evidence drift is never measured",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if previous:\n        prev_findings = [f for f in (previous.get(\"findings\") or []) if isinstance(f, dict)]\n",
+  "new": "    if False:\n        prev_findings = [f for f in (previous.get(\"findings\") or []) if isinstance(f, dict)]\n"
+ },
+ {
+  "label": "0.83.0 L3 drift: a line that moved reads as changed",
+  "path": "src/verdict_mcp/anchors.py",
+  "old": "        hits = [i + 1 for i, ln in enumerate(lines) if line_sha(ln) == want]\n",
+  "new": "        hits = []\n"
+ },
+ {
+  "label": "0.83.0 L4 harness: last_verified_at is stamped by a record that ran no test",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if rec.get(\"at_head\") in (\"pass\", \"fail\") and measured_at:\n",
+  "new": "    if rec.get(\"at_head\") and measured_at:\n"
+ },
+ {
+  "label": "0.83.0 L5 harness: introduced_at falls back to first_seen when the origin names no commit",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "            entry[\"introduced_at\"] = when[:10]\n            entry[\"introduced_sha\"] = full\n            return\n",
+  "new": "            entry[\"introduced_at\"] = when[:10]\n            entry[\"introduced_sha\"] = full\n            return\n    if entry.get(\"first_seen\"):\n        entry[\"introduced_at\"] = entry[\"first_seen\"]\n"
+ },
+ {
+  "label": "0.83.0 L6 harness: fixed_at is stamped on the tester's claim",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        return {\"outcome\": \"confirmed\", \"outcome_basis\": \"claimed\",\n",
+  "new": "        return {\"outcome\": \"confirmed\", \"outcome_basis\": \"claimed\",\n                \"fixed_at\": str(finding.get(\"first_seen\") or \"\"),\n"
+ },
+ {
+  "label": "0.83.0 L7 facts: the repository path is not recorded, so finalize can anchor nothing",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        # and it runs from the QA root \u2014 it has to be told where the code is.\n        \"repo\": str(repo),\n",
+  "new": "        # and it runs from the QA root \u2014 it has to be told where the code is.\n"
+ },
+ {
+  "label": "0.83.0 L8 finalize: nothing says when it could not anchor",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        state[\"verified_intact_anchors\"] = []\n        state[\"evidence_anchors\"] = {\n",
+  "new": "        state[\"verified_intact_anchors\"] = []\n        state[\"_evidence_anchors\"] = {\n"
+ },
+ {
+  "label": "0.83.0 L9 runner: a prompt the runner rendered from another root is kept when --plugin-root moves",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        owned = bool(mine.get(\"sha256\")) and mine[\"sha256\"] == _sha(current)\n",
+  "new": "        owned = False\n"
+ },
+ {
+  "label": "0.83.0 L10 runner: hooks the runner installed from another root are kept when --plugin-root moves",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        owned = bool(mine.get(\"sha256\")) and \\\n            mine[\"sha256\"] == _sha(json.dumps(current[\"hooks\"], sort_keys=True))\n",
+  "new": "        owned = False\n"
+ },
+ {
+  "label": "0.83.0 L11 finalize: a later run's report overwrites an earlier run's with the same date and topic",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        if not path.exists() or _report_belongs_to(path, run_number):\n",
+  "new": "        if True:\n"
+ },
+ {
+  "label": "0.84.0 M1 finalize: finding files are never read (judgment.findings only)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    filed, file_problems = load_filed(qa_root)\n",
+  "new": "    filed, file_problems = [], []\n"
+ },
+ {
+  "label": "0.84.0 M2 finalize: files and judgment.findings are merged instead of refused",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if filed and inline:\n        print(f\"verdict-finalize: findings are in {FINDINGS_DIR}/ ({len(filed)} files) or in \"\n",
+  "new": "    if False:\n        print(f\"verdict-finalize: findings are in {FINDINGS_DIR}/ ({len(filed)} files) or in \"\n"
+ },
+ {
+  "label": "0.84.0 M3 hook: a finding file is written without being checked",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "    filed = finding_file(target) if target else None\n    if filed is not None:\n        return _hook_finding(Path(target), *filed)\n",
+  "new": "    filed = finding_file(target) if target else None\n    if filed is not None:\n        return 0\n"
+ },
+ {
+  "label": "0.84.0 M4 hook: a file whose id disagrees with its name is accepted",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "    if str(data.get(\"id\") or \"\") != fid:\n        bad.append(f\"{where} carries id {data.get('id')!r}, but the filename says {fid!r} \u2014 \"\n",
+  "new": "    if False:\n        bad.append(f\"{where} carries id {data.get('id')!r}, but the filename says {fid!r} \u2014 \"\n"
+ },
+ {
+  "label": "0.84.0 M5 validate: a second finding filed inside another finding's class passes",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "    bad.extend(c for c in class_conflicts([f for f in findings if isinstance(f, dict)] + carried)\n               if c not in inherited)\n",
+  "new": "    pass\n"
+ },
+ {
+  "label": "0.84.0 M6 validate: still_open accepts an id that is not open in the previous state",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "            elif not _is_open(prior):\n                bad.append(f\"{verb} names {fid!r}, which the previous state already has as \"\n",
+  "new": "            elif False:\n                bad.append(f\"{verb} names {fid!r}, which the previous state already has as \"\n"
+ },
+ {
+  "label": "0.84.0 M7 finalize: still_open is accepted over code that changed or vanished",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "            if isinstance(d, dict) and d.get(\"drift\") in (\"changed\", \"missing\"):\n",
+  "new": "            if False:\n"
+ },
+ {
+  "label": "0.84.0 M8 finalize: filed_at is not stamped from the file",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        src = sources.get(str(f.get(\"id\")))\n        if src:\n            f[\"filed_at\"] = src[\"filed_at\"]\n",
+  "new": "        src = sources.get(str(f.get(\"id\")))\n        if src:\n            pass\n"
+ },
+ {
+  "label": "0.84.0 M9 guards: answers.json is not the maintainer's file (the tester can answer its own question)",
+  "path": "hooks/qa_paths.py",
+  "old": "MAINTAINER_FILES = (\"accepted.json\", \"answers.json\")\n",
+  "new": "MAINTAINER_FILES = (\"accepted.json\",)\n"
+ },
+ {
+  "label": "0.84.0 M10 questions: an identical question is minted again instead of deduplicated",
+  "path": "src/verdict_mcp/questions.py",
+  "old": "        if key in existing:\n            notes.append(f\"question already on the ledger as {existing[key]} \u2014 not re-asked\")\n            continue\n",
+  "new": "        if False:\n            notes.append(f\"question already on the ledger as {existing[key]} \u2014 not re-asked\")\n            continue\n"
+ },
+ {
+  "label": "0.84.0 M11 facts: last run's finding files are deleted instead of moved aside",
+  "path": "src/verdict_mcp/filed.py",
+  "old": "    prev = Path(qa_root) / PREV_DIR\n    shutil.rmtree(prev, ignore_errors=True)\n    d.rename(prev)\n",
+  "new": "    prev = Path(qa_root) / PREV_DIR\n    shutil.rmtree(prev, ignore_errors=True)\n    shutil.rmtree(d)\n"
+ },
+ {
+  "label": "0.84.0 M12 validate: a verification_test that is not a collected id passes",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "    if vt is not None and known_tests is not None:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "label": "0.84.0 M13 questions: an answer is never acknowledged, so every run re-reads it as new",
+  "path": "src/verdict_mcp/questions.py",
+  "old": "    for row in out[\"answered_since_last_run\"]:\n        ledger[\"questions\"][row[\"id\"]][\"acknowledged_at_run\"] = run_number\n",
+  "new": "    for row in out[\"answered_since_last_run\"]:\n        pass\n"
+ },
+ {
+  "label": "0.84.0 M14 finalize: a carried finding keeps last run's verb",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    for prior in unmentioned:\n        carried = {k: v for k, v in prior.items() if k != \"re_reported\"}\n",
+  "new": "    for prior in unmentioned:\n        carried = dict(prior)\n"
+ },
+ {
+  "label": "0.86.0 N1 facts: the reading map is never measured",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    reading_map = reading_map_from(files, findings, _tracked_python(repo))\n",
+  "new": "    reading_map = None\n"
+ },
+ {
+  "label": "0.86.0 N2 reading map: sorted most covered first",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    modules.sort(key=lambda m: (m[\"percent\"] if m[\"percent\"] is not None else 101,\n                                -(m[\"statements\"] or 10 ** 9)))\n",
+  "new": "    modules.sort(key=lambda m: -(m[\"percent\"] or 0))\n"
+ },
+ {
+  "label": "0.86.0 N3 reading map: test files counted as modules to read",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        if is_test_file(p):\n            continue\n        summ = (f or {}).get(\"summary\") or {}\n",
+  "new": "        if False:\n            continue\n        summ = (f or {}).get(\"summary\") or {}\n"
+ },
+ {
+  "label": "0.86.0 N4 reading map: a module the suite never imported is invisible",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    for path in tracked or []:\n",
+  "new": "    for path in []:\n"
+ },
+ {
+  "label": "0.86.0 N5 facts: the exercised-by tests are never computed",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    exercised = exercised_by_from(files, findings, repo)\n",
+  "new": "    exercised = None\n"
+ },
+ {
+  "label": "0.86.0 N6 exercised-by: any test of the file counts, not the tests that executed the cited line",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "            for c in (fj.get(\"contexts\") or {}).get(str(a.get(\"line\")), []):\n",
+  "new": "            for c in {x for v in (fj.get(\"contexts\") or {}).values() for x in v}:\n"
+ },
+ {
+  "label": "0.86.0 N7 facts: a gate's report is read but its counts are ignored",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "            if report.get(\"status\") == \"measured\":\n                counts, dialect = dict(report[\"counts\"]), f\"report/{report['format']}\"\n",
+  "new": "            if False:\n                counts, dialect = dict(report[\"counts\"]), f\"report/{report['format']}\"\n"
+ },
+ {
+  "label": "0.86.0 N8 reports: JUnit failures are dropped from the report",
+  "path": "src/verdict_mcp/reports.py",
+  "old": "                    failures.append({\"id\": tid, \"kind\": tag, \"message\": message[:300]})\n",
+  "new": "                    pass\n"
+ },
+ {
+  "label": "0.86.0 N9 facts: {report} is not rendered, so the gate never writes the file",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "            rendered = command.replace(\"{report}\", str(report_path))\n",
+  "new": "            rendered = command\n"
+ },
+ {
+  "label": "0.86.0 N10 facts: the id ledger ignores the report's ids",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if not test_ids_cmd and report_ids:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "label": "0.86.0 N11 sweep: a changed file a finding cites does not block the sweep",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        if hit:\n            why.append(\"changed files a finding cites: \" + \", \".join(hit[:5]))\n",
+  "new": "        if False:\n            why.append(\"changed files a finding cites: \" + \", \".join(hit[:5]))\n"
+ },
+ {
+  "label": "0.86.0 N12 sweep: a red gate does not block the sweep",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        if g.get(\"result\") != \"pass\":\n            why.append(f\"gate {name} failed\")\n",
+  "new": "        if False:\n            why.append(f\"gate {name} failed\")\n"
+ },
+ {
+  "label": "0.86.0 N13 sweep: a quarantine that is due does not block the sweep",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        if not until or until <= today.isoformat():\n",
+  "new": "        if False:\n"
+ },
+ {
+  "label": "0.86.0 N14 sweep: a changed test-id set does not block the sweep",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    elif ids.get(\"added_count\") or ids.get(\"removed_count\"):\n",
+  "new": "    elif False:\n"
+ },
+ {
+  "label": "0.86.0 N15 finalize: a sweep is recorded as a delta",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        facts[\"run_type\"] = \"sweep\"\n",
+  "new": "        facts[\"run_type\"] = \"delta\"\n"
+ },
+ {
+  "label": "0.86.0 N16 validate: the sweep run type is refused",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "RUN_TYPES = {\"baseline\", \"delta\", \"re-baseline\", \"sweep\"}",
+  "new": "RUN_TYPES = {\"baseline\", \"delta\", \"re-baseline\"}"
+ },
+ {
+  "label": "0.87.0 O1 runner: a weekly limit reads as a session one, so the night sleeps for a window that reopens in days",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    if \"weekly limit\" in low:\n        return \"weekly\"\n",
+  "new": "    if \"weekly limit\" in low:\n        return \"session\"\n"
+ },
+ {
+  "label": "0.87.0 O2 runner: a weekly limit spends the retry instead of stopping",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        if limit_kind(output) == \"weekly\":",
+  "new": "        if False:"
+ },
+ {
+  "label": "0.87.0 O3 runner: seconds_until_reset waits out any limit, weekly included",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    if limit_kind(output) != \"session\":\n        return None",
+  "new": "    if limit_kind(output) is None:\n        return None"
+ },
+ {
+  "label": "0.87.0 O4 runner: a named config directory is used without seeding trust, so the run is refused in silence",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    if config_dir:\n        seed_config(config_dir, repo)",
+  "new": "    if config_dir:\n        pass"
+ },
+ {
+  "label": "0.87.0 O5 runner: a gateway token is not mirrored to ANTHROPIC_API_KEY",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "            env[\"ANTHROPIC_API_KEY\"] = env[\"ANTHROPIC_AUTH_TOKEN\"]",
+  "new": "            pass"
+ },
+ {
+  "label": "0.87.0 O6 runner: the operator's own flag value is overwritten by the gateway defaults",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        for key, value in GATEWAY_FLAGS.items():\n            env.setdefault(key, value)",
+  "new": "        for key, value in GATEWAY_FLAGS.items():\n            env[key] = value"
+ },
+ {
+  "label": "0.87.0 O7 runner: --env-file silently does nothing when the file is missing",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        if not args.env_file.is_file():\n            print(f\"verdict-run: --env-file {args.env_file} does not exist\", file=sys.stderr)\n            return 2",
+  "new": "        if not args.env_file.is_file():\n            args.env_file = None"
+ },
+ {
+  "label": "0.87.0 O8 runner: any ANTHROPIC_BASE_URL counts as a gateway, so a plain run loses its named account",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    return not (host == \"anthropic.com\" or host.endswith(\".anthropic.com\"))",
+  "new": "    return True"
+ },
+ {
+  "label": "0.89.0 Q1 stop hook: any session's marker blocks the tester \u2014 last night's dead nightly speaks in today's session",
+  "path": "hooks/enforce_run_contract.py",
+  "old": "    if not session or marker.get(\"session_id\") != session:\n        return None",
+  "new": "    if not session:\n        return None"
+ },
+ {
+  "label": "0.89.0 Q2 stop hook: the never-finalized rule speaks at every stop instead of once per marker",
+  "path": "hooks/enforce_run_contract.py",
+  "old": "    if not isinstance(marker, dict) or marker.get(\"stop_told\"):\n        return None",
+  "new": "    if not isinstance(marker, dict):\n        return None"
+ },
+ {
+  "label": "0.89.0 Q3 stop hook: a parallel agent finishing beside a run in progress is told to finalize it",
+  "path": "hooks/enforce_run_contract.py",
+  "old": "    if \"verdict\" not in str(event.get(\"agent_type\") or \"\").lower():\n        return None",
+  "new": "    if \"\" not in str(event.get(\"agent_type\") or \"\").lower():\n        return None"
+ },
+ {
+  "label": "0.89.0 Q4 stop hook: the never-finalized rule is never called",
+  "path": "hooks/enforce_run_contract.py",
+  "old": "        unfinished = _unfinished_run(event, Path(root))\n        if unfinished:",
+  "new": "        unfinished = None\n        if unfinished:"
+ },
+ {
+  "label": "0.89.0 Q5 stop hook: a marker of any age counts as the run that is ending now",
+  "path": "hooks/enforce_run_contract.py",
+  "old": "    if not 0 <= (datetime.now(timezone.utc) - started).total_seconds() <= UNFINISHED_S:\n        return None",
+  "new": "    if (datetime.now(timezone.utc) - started).total_seconds() < 0:\n        return None"
+ },
+ {
+  "label": "0.89.0 Q6 stop hook: the main session's own stop is blocked while a background tester is still working",
+  "path": "hooks/enforce_run_contract.py",
+  "old": "    if event.get(\"hook_event_name\") != \"SubagentStop\":\n        return None",
+  "new": "    if event.get(\"hook_event_name\") not in (\"SubagentStop\", \"Stop\"):\n        return None"
+ },
+ {
+  "label": "0.89.0 Q7 harness: the run marker no longer names the session that staked it",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "        **_session_identity()}, indent=2) + \"\\n\",",
+  "new": "        }, indent=2) + \"\\n\","
+ },
+ {
+  "label": "0.89.0 Q8 harness: a bill that cannot be written takes the run down with it",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    except Exception as exc:        # noqa: BLE001 \u2014 see the docstring\n        print(f\"verdict-finalize: the run's bill was not recorded",
+  "new": "    except KeyError as exc:        # noqa: BLE001 \u2014 see the docstring\n        print(f\"verdict-finalize: the run's bill was not recorded"
+ },
+ {
+  "label": "0.89.0 Q9 harness: the measured model overwrites the label the operator chose",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    if bill and bill.get(\"model\") and not (facts.get(\"last_run\") or {}).get(\"model\"):",
+  "new": "    if bill and bill.get(\"model\"):"
+ },
+ {
+  "label": "0.89.0 Q10 usage: requests from before the run began are billed to it",
+  "path": "src/verdict_mcp/usage.py",
+  "old": "                if began and stamp and stamp < began:\n                    continue",
+  "new": "                if began and stamp and stamp < began and False:\n                    continue"
+ },
+ {
+  "label": "0.89.0 Q11 usage: the fingerprint is ignored, so another agent's transcript is billed as this run",
+  "path": "src/verdict_mcp/usage.py",
+  "old": "    if fingerprint:\n        delegated = [p for p in newest_first if p.parent.name == \"subagents\"]",
+  "new": "    if fingerprint and False:\n        delegated = [p for p in newest_first if p.parent.name == \"subagents\"]"
+ },
+ {
+  "label": "0.89.0 Q12 usage: a session id is used as a glob pattern",
+  "path": "src/verdict_mcp/usage.py",
+  "old": "    if not session_id or not re.fullmatch(r\"[A-Za-z0-9_-]+\", str(session_id)):\n        return []",
+  "new": "    if not session_id:\n        return []"
+ },
+ {
+  "label": "0.89.0 Q13 harness: --out replaces the QA root's facts instead of adding a copy, so a measured run reads as hand-written",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    (qa_root / \"facts.json\").write_text(text + \"\\n\", encoding=\"utf-8\")\n    if args.out and",
+  "new": "    if not args.out:\n        (qa_root / \"facts.json\").write_text(text + \"\\n\", encoding=\"utf-8\")\n    if args.out and"
+ },
+ {
+  "label": "0.89.0 Q14 runner: the CLI's 600-second ceiling is left in place, so a backgrounded tester is killed mid-run",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    env.setdefault(BG_WAIT_ENV, \"0\")\n",
+  "new": "    pass\n"
+ },
+ {
+  "label": "0.89.0 Q15 runner: the operator's own background-wait ceiling is overwritten",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    env.setdefault(BG_WAIT_ENV, \"0\")\n",
+  "new": "    env[BG_WAIT_ENV] = \"0\"\n"
+ },
+ {
+  "label": "A1 pin_check: the catalogue's anchor test runs inside every mutant, so every entry scores killed",
+  "path": "eval/pin_check.py",
+  "old": "\"-o\", \"addopts=\", \"--deselect\", ANCHOR_TEST]",
+  "new": "\"-o\", \"addopts=\"]"
+ },
+ {
+  "label": "0.90.0 P1 local delta: a drifted finding is carried instead of re-filed",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        elif drift in (\"changed\", \"missing\"):\n            refile.append((f, drift, moved))",
+  "new": "        elif False:\n            refile.append((f, drift, moved))"
+ },
+ {
+  "label": "0.90.0 P2 local delta: an unmentioned finding is left to the merge's silence rule",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        else:\n            still_open.append(fid)",
+  "new": "        else:\n            pass"
+ },
+ {
+  "label": "0.90.0 P3 local delta: a resolution on a test that merely passes at HEAD",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    if rec.get(\"at_previous\") != \"fail\" or rec.get(\"at_head\") != \"pass\":\n        return None",
+  "new": "    if rec.get(\"at_head\") != \"pass\":\n        return None"
+ },
+ {
+  "label": "0.90.0 P4 local verdict: computed from this run's findings only, so a fail can improve",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    if previous_verdict in (\"fail\", \"blocked\"):\n        return str(previous_verdict)",
+  "new": "    if previous_verdict == \"never\":\n        return str(previous_verdict)"
+ },
+ {
+  "label": "0.90.0 P5 local delta: the previous flaky quarantine is wiped",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    quarantine_out = merge_quarantine(carried_quarantine, fresh_quarantine)",
+  "new": "    quarantine_out = merge_quarantine([], fresh_quarantine)"
+ },
+ {
+  "label": "0.90.0 P6 local delta: verified_intact is wiped",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        \"verified_intact\": list((previous or {}).get(\"verified_intact\") or []),",
+  "new": "        \"verified_intact\": [],"
+ },
+ {
+  "label": "0.90.0 P7 local delta: a run that got no answers finalizes anyway",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    if (model.answered + model.unanswered) and not model.answered:",
+  "new": "    if False:"
+ },
+ {
+  "label": "0.90.0 P8 local: the gateway liveliness probe always says alive",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        return False, f\"{url} is unreachable: {str(exc)[:160]}\"",
+  "new": "        return True, f\"{url} is unreachable: {str(exc)[:160]}\""
+ },
+ {
+  "label": "0.90.0 P9 local quarantine: released on the expiry date alone, unmeasured",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        outcomes = [_run_test(test_one_cmd, str(entry[\"test_id\"]), repo, repo,\n                              REQUARANTINE_TIMEOUT_S)[\"result\"] for _ in range(runs)]",
+  "new": "        outcomes = [\"pass\" for _ in range(runs)]"
+ },
+ {
+  "label": "0.90.0 P10 runner: --on-drift local falls through to a claude run",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    if args.on_drift == \"local\":\n        if not alive:\n            clear_marker(qa_root)",
+  "new": "    if False:\n        if not alive:\n            clear_marker(qa_root)"
+ },
+ {
+  "label": "0.90.0 P11 sweep: verified_intact is dropped, so the next sweep guards nothing",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "        \"verified_intact\": list(previous.get(\"verified_intact\") or []),",
+  "new": "        \"verified_intact\": [],"
+ },
+ {
+  "label": "0.90.0 P12 report: the Judge line is omitted, so a local run reads like an agent run",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    engine = last.get(\"engine\")\n    if not engine:",
+  "new": "    engine = None\n    if not engine:"
+ },
+ {
+  "label": "0.90.0 P13 local gate: a range run falls back to the reading map",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    if not changed:\n        return candidates(facts, repo)",
+  "new": "    if True:\n        return candidates(facts, repo)"
+ },
+ {
+  "label": "0.90.0 P14 local gate: --range without --qa-root writes the key's own state root",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    if (args.sha_range or args.base) and not args.qa_root:",
+  "new": "    if False:"
+ },
+ {
+  "label": "0.90.0 P15 local gate: a non-Python diff finalizes an unqualified pass",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    non_python = bool(ranged and changed and not python_in(changed))",
+  "new": "    non_python = False"
+ },
+ {
+  "label": "0.90.0 P16 local gate: needs_claude drops the changed lines nothing executed",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    cold = unexercised_diff(facts)\n    if cold:\n        out[\"unexercised_changed_lines\"] = cold",
+  "new": "    cold = 0\n    if cold:\n        out[\"unexercised_changed_lines\"] = cold"
+ },
+ {
+  "label": "0.90.0 P17 local gate: the reference state is opened for writing",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    try:\n        doc = json.loads(Path(path).read_text(encoding=\"utf-8\"))\n    except (OSError, json.JSONDecodeError) as exc:",
+  "new": "    try:\n        Path(path).write_text(\"{}\", encoding=\"utf-8\")\n        doc = json.loads(Path(path).read_text(encoding=\"utf-8\"))\n    except (OSError, json.JSONDecodeError) as exc:"
+ },
+ {
+  "label": "0.90.0 P18 local verdict: a standing blocked verdict is improved by a local run that filed something",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    if previous_verdict in (\"fail\", \"blocked\"):\n        return str(previous_verdict)",
+  "new": "    if previous_verdict in (\"fail\",):\n        return str(previous_verdict)"
+ },
+ {
+  "label": "0.90.0 P19 local: no window is asked for, so a long question arrives with its front cut off",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        if self.num_ctx:\n            body[\"num_ctx\"] = self.num_ctx\n",
+  "new": "        if False:\n            body[\"num_ctx\"] = self.num_ctx\n"
+ },
+ {
+  "label": "0.90.0 P20 local: a gateway that refuses num_ctx fails every question instead of being asked again without it",
+  "path": "src/verdict_mcp/small.py",
+  "old": "            if self.num_ctx and exc.code in (400, 422) and \"num_ctx\" in detail:",
+  "new": "            if False:"
+ },
+ {
+  "label": "0.90.0 P21 local verdict: a red suite is reported as whatever the findings say",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    if gates_failed:\n        # Red suite, red verdict. Not \"pass with risks over three failing tests\".\n        return \"fail\"\n",
+  "new": "    if False:\n        # Red suite, red verdict. Not \"pass with risks over three failing tests\".\n        return \"fail\"\n"
+ },
+ {
+  "label": "0.90.0 P22 local: the prior-finding index is never consulted, so a returning defect is NEW and an open one is filed twice",
+  "path": "src/verdict_mcp/small.py",
+  "old": "                                                prior_index=PriorIndex(previous),\n",
+  "new": "                                                prior_index=None,\n"
+ },
+ {
+  "label": "0.90.0 P23 local: a resolved finding that comes back is not re-filed under its own id",
+  "path": "src/verdict_mcp/small.py",
+  "old": "            elif status == \"resolved\":\n",
+  "new": "            elif False:\n"
+ },
+ {
+  "label": "0.90.0 P24 local: a claim about an open finding's function is filed again as NEW",
+  "path": "src/verdict_mcp/small.py",
+  "old": "                if already_open is not None:\n                    already_open.append((str(prior[\"id\"]), chunk.name, how))\n",
+  "new": "                mint(entry, findings_dir, filed)\n"
+ },
+ {
+  "label": "0.90.0 P25 local: a common function name links a claim to any finding that mentions it",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        if len(name) < 4 or name in _TOO_COMMON:\n",
+  "new": "        if len(name) < 4:\n"
+ },
+ {
+  "label": "0.90.0 P26 local: a withdrawn finding is matched as if it were a real one",
+  "path": "src/verdict_mcp/small.py",
+  "old": "            if status not in (\"open\", \"accepted\", \"resolved\"):\n                continue\n",
+  "new": "            if False:\n                continue\n"
+ },
+ {
+  "label": "0.90.0 P27 local: a finding that cites another file claims this one by name",
+  "path": "src/verdict_mcp/small.py",
+  "old": "            if name in e[\"words\"] and (not e[\"paths\"] or chunk.path in e[\"paths\"]):\n",
+  "new": "            if name in e[\"words\"]:\n"
+ },
+ {
+  "label": "0.90.0 P28 local: in a delta an unproven reading is filed as a finding, not listed as a lead",
+  "path": "src/verdict_mcp/small.py",
+  "old": "            if prior is None and leads is not None and entry.get(\"confidence\") != \"proven\":\n",
+  "new": "            if False:\n"
+ },
+ {
+  "label": "0.90.0 P29 local: a green test a small model calls brittle is filed on a project with a record",
+  "path": "src/verdict_mcp/small.py",
+  "old": "            if leads is not None:\n                # A green test a small model thinks is brittle is an opinion about a\n",
+  "new": "            if False:\n                # A green test a small model thinks is brittle is an opinion about a\n"
+ },
+ {
+  "label": "0.90.0 P30 local: a night on a project with a record runs without a budget",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    night = not ranged and (qa_root / \"state.json\").is_file()\n",
+  "new": "    night = False\n"
+ },
+ {
+  "label": "0.90.0 P31 validate: a class conflict the record already held refuses the run again",
+  "path": "src/verdict_mcp/validate.py",
+  "old": "               if c not in inherited)\n",
+  "new": "               if True)\n"
+ },
+ {
+  "label": "0.90.0 P32 harness: an inherited class conflict is carried silently, never asked",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    for conflict in inherited_conflicts(judgment, (previous or {}).get(\"findings\") or []):\n",
+  "new": "    for conflict in []:\n"
+ },
+ {
+  "label": "0.90.0 P33 local: a proof imports a packaged file from the repository root",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    root_rel, module = probe_root(repo, chunk.path)\n",
+  "new": "    root_rel, module = source_root(repo, chunk.path), module_name(repo, chunk.path)\n"
+ },
+ {
+  "label": "0.90.0 P34 local: the project's declared pythonpath is ignored",
+  "path": "src/verdict_mcp/small.py",
+  "old": "    declared = [Path(r) for r in import_roots(repo)\n",
+  "new": "    declared = [Path(r) for r in []\n"
+ },
+ {
+  "label": "0.90.0 P35 local: a second finding with the same identity is filed, and finalize refuses the night",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        twin = next((f for f in into_list if finding_hash(f) == finding_hash(entry)), None)\n",
+  "new": "        twin = None\n"
+ },
+ {
+  "label": "0.90.0 P36 local: an identity the record already holds is filed again, and the second night is refused",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        prior = None if keep_id else prior_by_hash.get(finding_hash(entry))\n",
+  "new": "        prior = None\n"
+ },
+ {
+  "label": "0.90.0 P37 local: a resolved identity that comes back is dropped instead of REGRESSED",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        if prior is not None and status != \"resolved\":\n",
+  "new": "        if prior is not None:\n"
+ },
+ {
+  "label": "0.90.0 P38 local: a failing test this engine already filed is classified and filed again every night",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        cited = failure_on_record(previous, failure[\"id\"])\n",
+  "new": "        cited = None\n"
+ },
+ {
+  "label": "0.90.0 P39 harness: finding ids without a prefix (Sales' F-162) are not read, and a second numbering starts",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "_FID = re.compile(r\"^(?:(?P<prefix>.+)-)?F-(?P<n>\\d+)$\")\n",
+  "new": "_FID = re.compile(r\"^(?P<prefix>.+)-F-(?P<n>\\d+)$\")\n"
+ },
+ {
+  "label": "0.90.0 P40 local: a range with nothing in it falls back to the whole repository's reading map",
+  "path": "src/verdict_mcp/small.py",
+  "old": "        ranked = delta_candidates(facts, repo, changed) if changed else []\n",
+  "new": "        ranked = delta_candidates(facts, repo, changed)\n"
+ },
+ {
+  "label": "0.90.0 P41 runner: the harness child is left to find the package itself, and a runner started from source cannot sweep",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    return subprocess.run([sys.executable, \"-c\", _BOOT, src, sub, *args],\n",
+  "new": "    return subprocess.run([sys.executable, \"-m\", \"verdict_mcp.harness\", sub, *args],\n"
+ },
+ {
+  "label": "A2 pin_check: the scratch copy is not a git checkout, and code that lists files as git sees them stops the control run",
+  "path": "eval/pin_check.py",
+  "old": "        make_checkout(dest)\n",
+  "new": ""
+ },
+ {
+  "label": "0.90.1 P42 runner: the harness child's source root leaks into the project's test command through PYTHONPATH",
+  "path": "src/verdict_mcp/runner.py",
+  "old": "    return subprocess.run([sys.executable, \"-c\", _BOOT, src, sub, *args],\n                          capture_output=True, text=True, encoding=\"utf-8\", errors=\"replace\")\n",
+  "new": "    return subprocess.run([sys.executable, \"-c\", _BOOT, src, sub, *args],\n                          capture_output=True, text=True, encoding=\"utf-8\", errors=\"replace\",\n                          env=dict(os.environ, PYTHONPATH=src))\n"
+ },
+ {
+  "label": "0.90.1 P43 filed: a finding file named with the project's prefix-less id (Sales' F-163) is refused at finalize",
+  "path": "src/verdict_mcp/filed.py",
+  "old": "_NAME = re.compile(r\"^(?P<id>(?:[A-Za-z0-9_.-]+-)?F-\\d+)\\.json$\")\n",
+  "new": "_NAME = re.compile(r\"^(?P<id>[A-Za-z0-9_.-]+-F-\\d+)\\.json$\")\n"
+ },
+ {
+  "label": "0.90.2 P44 finalize: the questions ledger is saved before the state is judged, so a refused run parks what it asked (Sales' SALES-Q-17)",
+  "path": "src/verdict_mcp/harness.py",
+  "old": "    problems = write_state(qa_root, state)\n",
+  "new": "    questions.save(qa_root, qledger)\n    problems = write_state(qa_root, state)\n"
+ }
+]

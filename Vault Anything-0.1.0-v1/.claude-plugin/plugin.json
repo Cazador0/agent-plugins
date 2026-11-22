@@ -1,0 +1,22 @@
+{
+  "name": "vault-anything",
+  "displayName": "Vault Anything",
+  "version": "0.1.0",
+  "description": "Generate Karpathy-style Obsidian LLM wikis from source code and static documents",
+  "author": {
+    "name": "burakolgun",
+    "url": "https://github.com/burakolgun"
+  },
+  "homepage": "https://burakolgun.github.io/vault-anything/",
+  "repository": "https://github.com/burakolgun/vault-anything",
+  "bugs": "https://github.com/burakolgun/vault-anything/issues",
+  "license": "MIT",
+  "keywords": [
+    "obsidian",
+    "wiki",
+    "llm-context",
+    "documentation",
+    "codebase-analysis",
+    "knowledge-vault"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "proofable-mcp",
+  "version": "0.1.12",
+  "description": "Every AI tool you use knows your work and follows your rules, with a receipt for every action.",
+  "author": {
+    "name": "Proofable",
+    "url": "https://proofable.me"
+  },
+  "homepage": "https://docs.proofable.me/mcp/setup",
+  "repository": "https://github.com/proofable/mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "proofable",
+    "mcp",
+    "ai-agents",
+    "agent-permissions",
+    "agent-identity",
+    "authorization",
+    "identity-verification",
+    "proof-of-human",
+    "reusable-proof",
+    "oauth",
+    "security",
+    "claude-code",
+    "cursor",
+    "codex",
+    "vscode"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Proofable",
+    "shortDescription": "Your AI knows your work and follows your rules.",
+    "longDescription": "One profile carries your context, agents, skills and keys into every AI tool you use. Each tool loads only what is true now, so answers come out right at a fraction of the tokens. Agents work inside the rules you set, use keys they never see, wait for you on irreversible actions, and leave a receipt you can check. Sign in once with your Proofable account.",
+    "developerName": "Proofable",
+    "category": "Developer Tools",
+    "websiteURL": "https://proofable.me",
+    "supportURL": "https://proofable.me/contact",
+    "privacyPolicyURL": "https://proofable.me/privacy",
+    "termsOfServiceURL": "https://proofable.me/terms",
+    "defaultPrompt": [
+      "Check what my agents are allowed to do.",
+      "Reuse a proof I already have instead of verifying again.",
+      "Show my Proofable profile and what it can prove."
+    ],
+    "capabilities": [
+      "code"
+    ],
+    "brandColor": "#2F5097",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "screenshots": []
+  }
+}

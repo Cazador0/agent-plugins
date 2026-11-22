@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "semantic_conflict",
+    "priority": 1,
+    "prompt": "Which source defines the current behavior?",
+    "detail": "Replace this example with concrete competing source claims.",
+    "evidence": [
+      {"path": "specs/001-example/spec.md", "sha256": "COPY_ACTUAL_MANIFEST_HASH", "start_line": 1, "end_line": 3}
+    ],
+    "choices": [
+      {"id": "keep_intent", "label": "Preserve approved intent", "action": "keep", "description": "Keep the approved requirement and track any implementation gap."},
+      {"id": "revise", "label": "Revise the requirement", "action": "update", "description": "Provide corrected wording and record its authority."},
+      {"id": "defer", "label": "Investigate first", "action": "defer", "description": "Leave the conflict unresolved and do not learn from it."}
+    ]
+  }
+]

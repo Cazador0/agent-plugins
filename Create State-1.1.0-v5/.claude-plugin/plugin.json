@@ -1,0 +1,29 @@
+{
+  "name": "create-state",
+  "displayName": "Create State",
+  "version": "1.1.0",
+  "description": "Pick up any subject in a new chat without explaining it again. Save decisions, preferences, and notes as you go; a later chat loads the subject by name and continues where you stopped.",
+  "author": {
+    "name": "Create State",
+    "email": "support@createstate.ai",
+    "url": "https://createstate.ai"
+  },
+  "homepage": "https://www.createstate.ai/web/quickstart/claude",
+  "documentationUrl": "https://www.createstate.ai/web/quickstart/claude",
+  "repository": "https://github.com/Create-State/claude-plugin",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "privacyPolicyUrl": "https://www.createstate.ai/web/privacy",
+  "keywords": [
+    "knowledge",
+    "memory",
+    "notes",
+    "decisions",
+    "world-model",
+    "remember",
+    "continuity",
+    "context",
+    "handoff"
+  ],
+  "mcpServers": "./.mcp.json"
+}

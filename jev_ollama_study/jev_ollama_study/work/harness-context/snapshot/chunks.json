@@ -1,0 +1,472 @@
+[
+  {
+    "id": "9c8fec1dd59ef2ae246433cf",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 1,
+    "end_line": 7,
+    "heading": "# Harness²: Technical and Business Value Assessment",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "df430045d0bda1d577eaa5f7",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 8,
+    "end_line": 24,
+    "heading": "## 1. Executive summary",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "a6a61ad84515a73ec3d28c1e",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 25,
+    "end_line": 35,
+    "heading": "## 2. What problem it solves",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "0f0bc08c288c45c0a2830b2a",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 36,
+    "end_line": 37,
+    "heading": "## 3. Technical architecture",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "77f86b218fd35c9835cc8d07",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 38,
+    "end_line": 49,
+    "heading": "### 3.1 Three separate axes",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "3246208e6e8c715f097a9ce0",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 50,
+    "end_line": 60,
+    "heading": "### 3.2 The harness as an editable tree (components c1–c8)",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "b2928137806419ded60ad23d",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 61,
+    "end_line": 69,
+    "heading": "### 3.3 Task-level recursion: Propose → Probe → Compose",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "22bbc84b2b8130642821b82c",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 70,
+    "end_line": 77,
+    "heading": "### 3.4 Blind selection",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "263a9ac9885e7c1cef6be2db",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 78,
+    "end_line": 81,
+    "heading": "### 3.5 Harnessing-level recursion: the experience library",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "b5019ce825852cadd502cbdc",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 82,
+    "end_line": 93,
+    "heading": "### 3.6 Integrity and anti-leakage controls",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "0a9794a50e62fdae99c2d7b5",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 94,
+    "end_line": 102,
+    "heading": "### 3.7 Operations and developer experience",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "d1babeb33441785b46c73d9a",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 103,
+    "end_line": 115,
+    "heading": "### 3.8 Code quality snapshot",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "23dc256a591a01fbfb7b1134",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 116,
+    "end_line": 117,
+    "heading": "## 4. Business value",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "1037095a1165a0bbb203193b",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 118,
+    "end_line": 126,
+    "heading": "### 4.1 Value levers",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "e20ca98534dc429ea80dd641",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 127,
+    "end_line": 136,
+    "heading": "### 4.2 Fitting use cases",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "582c1ff9118789028cb4023a",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 137,
+    "end_line": 145,
+    "heading": "### 4.3 Cost model (how to think about spend)",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "20fd06f77a31138fac818797",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 146,
+    "end_line": 158,
+    "heading": "### 4.4 Risks and limitations",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "ac41470f6ddddea8334ebd74",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 159,
+    "end_line": 164,
+    "heading": "### 4.5 Strategic positioning",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "ed71b409963b516d7eaf20d3",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 165,
+    "end_line": 181,
+    "heading": "## 5. Recommendations",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "8a326f1a582f9d137d359322",
+    "path": "HARNESS2_ASSESSMENT.md",
+    "sha256": "df8b88fa1cf6e81e474fa0513d4da492197bf39c751a3ed47c40066ff3454fa2",
+    "start_line": 182,
+    "end_line": 196,
+    "heading": "## 6. Repository map (quick reference)",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "96ca961eb2ad73db03519b3d",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 1,
+    "end_line": 49,
+    "heading": "preamble",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "c75108bdb3cc7cbb2c63c87b",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 50,
+    "end_line": 53,
+    "heading": "## Video overview",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "ccb018930a4c41da2b7de125",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 54,
+    "end_line": 67,
+    "heading": "## Contents",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "bbe5d2e2cc1d7c5e2d47dbc0",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 68,
+    "end_line": 80,
+    "heading": "## Harness components",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "efc3ff2aba60cff4d9fed677",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 81,
+    "end_line": 108,
+    "heading": "## Install",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "01ea03151f71a78e6f55751a",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 109,
+    "end_line": 139,
+    "heading": "## Run a benchmark",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "1671b34af9bd7862571a593e",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 140,
+    "end_line": 165,
+    "heading": "## Experiments",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "1f3c133f270a0ae2703ac3e6",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 166,
+    "end_line": 172,
+    "heading": "## Web access",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "4e0196fafe6d5495c8ab39de",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 173,
+    "end_line": 182,
+    "heading": "## Results and resume",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "9aa13a858f098f7562825a2e",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 183,
+    "end_line": 194,
+    "heading": "## Citation",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "a687287aa8d2c36994d073b1",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 195,
+    "end_line": 198,
+    "heading": "## Contributing",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "17071231f30c79f189fdf73d",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 199,
+    "end_line": 205,
+    "heading": "## License",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "2b97482b22389c1c99e38e97",
+    "path": "README.md",
+    "sha256": "17639ac4194bb5c042cbf645430a772ae9be81baee95ab41eaea73cafa138f23",
+    "start_line": 206,
+    "end_line": 209,
+    "heading": "## Disclaimer",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "d5834b6a648b461275c8da65",
+    "path": "docs/EXPERIMENTS.md",
+    "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+    "start_line": 1,
+    "end_line": 5,
+    "heading": "# Experiment guide",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "416e5ff37a46644860f9ca6d",
+    "path": "docs/EXPERIMENTS.md",
+    "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+    "start_line": 6,
+    "end_line": 43,
+    "heading": "## Recursion modes",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "684f4c377f03ef178cb3a138",
+    "path": "docs/EXPERIMENTS.md",
+    "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+    "start_line": 44,
+    "end_line": 63,
+    "heading": "## Task selection and cost",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "ec3147fb2889bac439d50c86",
+    "path": "docs/EXPERIMENTS.md",
+    "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+    "start_line": 64,
+    "end_line": 74,
+    "heading": "## Reproducibility",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "da5f749b59cf685d5fdf5faf",
+    "path": "docs/EXPERIMENTS.md",
+    "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+    "start_line": 75,
+    "end_line": 86,
+    "heading": "### Task partitions",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "d42ef472fb8457bd085712ca",
+    "path": "docs/EXPERIMENTS.md",
+    "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+    "start_line": 87,
+    "end_line": 92,
+    "heading": "## Baseline evaluation",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "7d38b2171edf4cf761c245b8",
+    "path": "docs/EXPERIMENTS.md",
+    "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+    "start_line": 93,
+    "end_line": 110,
+    "heading": "## Web access",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "7e0e07ac74aebfdda5197112",
+    "path": "docs/EXPERIMENTS.md",
+    "sha256": "ce168deb03d4607c70e00e092701d2f6d5987db04e09779b0e3cad48b7fca558",
+    "start_line": 111,
+    "end_line": 122,
+    "heading": "## Results and resume",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "59f4ad4833a29ec52f9e28a2",
+    "path": "experiment/README.md",
+    "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+    "start_line": 1,
+    "end_line": 7,
+    "heading": "# experiment/: Harness² method core in OCaml (prototype)",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "c83964b6b79d18f232da11f6",
+    "path": "experiment/README.md",
+    "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+    "start_line": 8,
+    "end_line": 26,
+    "heading": "## Verified result",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "b5f71556d1f52dd0f2de9e12",
+    "path": "experiment/README.md",
+    "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+    "start_line": 27,
+    "end_line": 43,
+    "heading": "## Run it",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "7303b39a74871097253cb2c4",
+    "path": "experiment/README.md",
+    "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+    "start_line": 44,
+    "end_line": 62,
+    "heading": "## Module map (Python → OCaml)",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "a5eed94a304c6d5256ec8f9f",
+    "path": "experiment/README.md",
+    "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+    "start_line": 63,
+    "end_line": 78,
+    "heading": "## Jev",
+    "class": "documentation",
+    "continuation": false
+  },
+  {
+    "id": "b3e13e185e9633949a216a74",
+    "path": "experiment/README.md",
+    "sha256": "46d2083ac66b8c8f152d9174355949f97c3134a2c2d3c965571912b1c498af55",
+    "start_line": 79,
+    "end_line": 90,
+    "heading": "## Not ported (prototype scope)",
+    "class": "documentation",
+    "continuation": false
+  }
+]

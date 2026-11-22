@@ -1,0 +1,54 @@
+{
+  "autoMemoryEnabled": true,
+  "permissions": {
+    "allow": []
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 hooks/file-guard.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 hooks/size-guard.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 hooks/simplest-approach-enforcer.py"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 hooks/agent-call-enforcer.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 hooks/context-auto-save.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 hooks/lazy-question-blocker.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 hooks/verification-gate.py"
+          }
+        ]
+      }
+    ]
+  }
+}

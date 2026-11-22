@@ -1,0 +1,31 @@
+{
+  "name": "proofable-mcp",
+  "displayName": "Proofable",
+  "description": "Every AI tool you use knows your work and follows your rules, with a receipt for every action.",
+  "version": "0.1.12",
+  "author": {
+    "name": "Proofable"
+  },
+  "homepage": "https://docs.proofable.me/mcp/setup",
+  "repository": "https://github.com/proofable/mcp",
+  "license": "Apache-2.0",
+  "logo": "./assets/icon.svg",
+  "category": "security",
+  "keywords": [
+    "proofable",
+    "mcp",
+    "ai-agents",
+    "agent-permissions",
+    "agent-identity",
+    "authorization",
+    "identity-verification",
+    "proof-of-human",
+    "reusable-proof",
+    "oauth",
+    "security",
+    "claude-code",
+    "cursor",
+    "codex",
+    "vscode"
+  ]
+}

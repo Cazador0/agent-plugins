@@ -1,0 +1,34 @@
+{
+  "name": "gtm-skills",
+  "displayName": "Positioning, GTM and Deal Strategy",
+  "version": "1.2.9",
+  "description": "For B2B founders, CMOs, product marketers and sellers: decide which go-to-market motion should lead (product-led, sales-led, partner or community), which category to own, what your core message is, and whether a live deal is on track and what to do next. Give it your product, buyers, stage and market, or your own deal facts; get the four motions scored, a positioning and message hierarchy, vague AI prompts made specific, and, from the four Deal Execution skills, a deal health score, a close plan, discovery questions, a buying group map, concession costs and deal stage email sequences. Built on Helix's IMPACT, EPIC and CRAFT methods.",
+  "author": {
+    "name": "Shashwat Ghosh",
+    "url": "https://gtmhelix.com/about/"
+  },
+  "homepage": "https://tools.gtmhelix.com/plugins/gtm-skills/",
+  "repository": "https://github.com/shashwatgtm/gtm-claude-skills",
+  "license": "MIT",
+  "documentationUrl": "https://github.com/shashwatgtm/gtm-claude-skills#readme",
+  "supportUrl": "https://github.com/shashwatgtm/gtm-claude-skills/issues",
+  "privacyPolicyUrl": "https://tools.gtmhelix.com/privacy/",
+  "keywords": [
+    "positioning",
+    "messaging",
+    "value-proposition",
+    "differentiation",
+    "elevator-pitch",
+    "go-to-market",
+    "gtm-strategy",
+    "product-led-growth",
+    "product-marketing",
+    "prompt-engineering",
+    "deal-review",
+    "close-plan",
+    "discovery",
+    "buying-group",
+    "negotiation",
+    "email-sequence"
+  ]
+}

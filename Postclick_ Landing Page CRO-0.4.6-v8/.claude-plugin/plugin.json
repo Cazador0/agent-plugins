@@ -1,0 +1,36 @@
+{
+  "name": "postclick",
+  "displayName": "Postclick: Landing Page CRO",
+  "version": "0.4.6",
+  "description": "Landing page CRO for paid ads. Find what to fix first and check the page matches its ad, answer buyer objections, rewrite copy and brief a designer. Works on page copy you paste in. Connect Postclick to audit pages, draw new designs and build new landing pages.",
+  "author": {
+    "name": "PPC.io",
+    "url": "https://ppc.io"
+  },
+  "homepage": "https://ppc.io/postclick/mcp",
+  "repository": "https://github.com/agencystew/postclick-mcp",
+  "keywords": [
+    "landing page",
+    "cro",
+    "landing page cro",
+    "conversion rate optimization",
+    "landing page optimization",
+    "paid ads",
+    "ppc landing page",
+    "copywriting",
+    "google ads",
+    "meta ads",
+    "linkedin ads",
+    "microsoft ads",
+    "tiktok ads",
+    "ppc",
+    "mcp",
+    "landing page builder",
+    "landing page audit",
+    "a/b testing",
+    "message match",
+    "ai page builder"
+  ],
+  "license": "MIT",
+  "privacyPolicyUrl": "https://ppc.io/privacy"
+}

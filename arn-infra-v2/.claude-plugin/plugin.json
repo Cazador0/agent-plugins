@@ -1,0 +1,9 @@
+{
+  "name": "arn-infra",
+  "repository": "https://github.com/AppsVortex/arness",
+  "author": {
+    "name": "Fryderyk Benigni",
+    "url": "https://github.com/fredcallagan"
+  },
+  "description": "Infrastructure and deployment for Claude Code — containerization, IaC generation (OpenTofu/Pulumi/CDK), CI/CD pipelines, environments, secrets, monitoring. 23 skills, 9 agents."
+}

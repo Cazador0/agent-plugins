@@ -1,0 +1,30 @@
+# --- goalify's own state / generated briefs and conditions ---
+# goalify writes implementation briefs and derived /goal conditions under .goal/ in
+# a project. They are single-use and get archived to .goal/done/ on success; never
+# commit them (they hold absolute paths and project-specific context). Keep this repo
+# generic.
+.goal/
+*-goal.md
+goal-*.md
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# --- Tooling ---
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.cache/
+.omc/
+.claude/
+
+# build journal (local resumability only)
+docs/audit/

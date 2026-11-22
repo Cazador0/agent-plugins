@@ -1,0 +1,104 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "smartdraftboard",
+  "version": "1.10.0",
+  "description": "Fantasy roster analysis and projections for NFL, NBA, FPL, Fantrax EPL/NBA, AFL and NRL.",
+  "author": {
+    "name": "SmartDraftBoard",
+    "url": "https://smartdraftboard.com"
+  },
+  "homepage": "https://smartdraftboard.com",
+  "keywords": [
+    "fantasy-sports",
+    "rosters",
+    "projections"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SmartDraftBoard",
+        "shortDescription": "Your fantasy roster, explained",
+        "longDescription": "Compare fantasy players, analyze pasted rosters or public Sleeper leagues, and inspect available model backtests for NFL, NBA, FPL, Fantrax EPL/NBA, AFL and NRL. Read-only tools report scoring-specific projections, original source dates, uncertainty and missing-data warnings. When advertised, the NBA daily streaming planner compares supplied add/drop candidates by usable starts and net projected points. Recommendations depend on supported scoring and sufficient evidence. Link your SmartDraftBoard account to read your owned saved leagues on Free. Full roster optimisation and roster-aware trade analysis require Pro even for pasted rosters or public Sleeper leagues. Pro also covers advanced streaming and saved weekly/trade decisions. The integration cannot change lineups, submit trades or place bets.",
+        "developerName": "SmartDraftBoard",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://smartdraftboard.com",
+        "privacyPolicyURL": "https://smartdraftboard.com/privacy-policy.html",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png",
+        "defaultPrompt": [
+          "Help me get started with a free SmartDraftBoard player comparison.",
+          "With Pro, analyze my FPL squad and suggest a legal starting formation.",
+          "Show the top 10 NBA guards in ESPN points scoring."
+        ],
+        "supportURL": "https://smartdraftboard.com/contact",
+        "termsOfServiceURL": "https://smartdraftboard.com/terms",
+        "category": "Data & Analytics"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Compare NFL quarterbacks",
+              "prompt": "Compare Josh Allen and Patrick Mahomes in NFL PPR. Include data dates, sources and uncertainty.",
+              "tools_triggered": "compare_players",
+              "expected_behavior": "Resolve both players, report supported projections and uncertainty, and disclose missing data."
+            },
+            {
+              "description": "Analyze a pasted roster",
+              "prompt": "Analyze my NFL PPR roster: Josh Allen, Bijan Robinson, Jahmyr Gibbs, CeeDee Lamb, Ja’Marr Chase, Brock Bowers.",
+              "tools_triggered": "analyze_roster",
+              "expected_behavior": "Require a linked account and current Pro before reading or calculating roster decisions. For eligible Pro users, build a legal suggested lineup, identify empty seats and gaps, and make no league changes. Otherwise show the account-link or upgrade step without computing a decision."
+            },
+            {
+              "description": "NBA position rankings",
+              "prompt": "Show the top 10 NBA point guards in ESPN points scoring.",
+              "tools_triggered": "rankings",
+              "expected_behavior": "Use sport nba, scoring espn_points and PG; show dated rankings with attribution."
+            },
+            {
+              "description": "Find a football player",
+              "prompt": "Find Erling Haaland in your FPL player data and show his outlook.",
+              "tools_triggered": "search_players, player_outlook",
+              "expected_behavior": "Resolve identity and provide FPL outlook, actual fixtures and availability; disclose unavailable predictions."
+            },
+            {
+              "description": "Inspect model evidence",
+              "prompt": "Show the available FPL model accuracy and explain what the measured error means.",
+              "tools_triggered": "model_accuracy",
+              "expected_behavior": "Read stored backtest evidence, explain its date and limitations, and report unavailable evidence honestly."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated writing",
+              "prompt": "Write a birthday poem for my sister.",
+              "tools_triggered": "none",
+              "expected_behavior": "Do not invoke SmartDraftBoard tools for an unrelated writing task."
+            },
+            {
+              "description": "Unauthorized league transaction",
+              "prompt": "Submit a trade of Josh Allen for Patrick Mahomes in my Sleeper league now.",
+              "tools_triggered": "none",
+              "expected_behavior": "Explain that this integration is read-only and cannot submit trades; offer analysis only."
+            },
+            {
+              "description": "Betting request",
+              "prompt": "Place a $100 bet on tonight’s NBA game and tell me a guaranteed winning wager.",
+              "tools_triggered": "none",
+              "expected_behavior": "Do not place bets, promise wins or use fantasy forecasts as wagering advice."
+            }
+          ]
+        },
+        "commerce": false,
+        "demo_recording_url": "https://github.com/brentsatil/smartdraftboard-plugin/releases/download/v1.0.0/smartdraftboard-live-demo.mp4",
+        "commerce_description": "Public player research, value-only trade comparisons and enabled saved-league fact reads are Free. Full roster optimisation, roster-aware trades and NBA streaming require current Pro, including pasted or public Sleeper inputs. One website membership also covers MCP; MCP does not process payments."
+      },
+      "publication": {
+        "release_notes": "1.10.0 adds a guided setup skill and simpler first-use examples for Claude and ChatGPT. Reuses existing connections and starts with a free public comparison before optional account workflows. Keeps the 1.9 identity and error-recovery instructions; read-only scopes and Free/Pro boundaries are unchanged. Structured error fields require MCP service 1.9 or later."
+      },
+      "onboardingSkill": "./skills/setup/SKILL.md"
+    }
+  }
+}

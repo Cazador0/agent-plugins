@@ -1,0 +1,38 @@
+[
+  {
+    "original_name": "Zed_Agent_Ollama_Repository_Intelligence_Research(2).md",
+    "resource": "references/source-material/01-zed-repository-intelligence.md",
+    "bytes": 32202,
+    "sha256": "3f86a71daf5c67197dfe66f4502b911db1ea2ab0b6107d1030e6fe0fc3f32733"
+  },
+  {
+    "original_name": "speckit-enhancement-chatgpt.md",
+    "resource": "references/source-material/02-speckit-enhancement.md",
+    "bytes": 67581,
+    "sha256": "97d0a1bed86fe1c637a34e69e9e386dc626656ba138aa93585d71266af2b54f4"
+  },
+  {
+    "original_name": "skills-research-to-spec.md",
+    "resource": "references/source-material/03-universal-skills-system.md",
+    "bytes": 77909,
+    "sha256": "8716aa53e4354384a632dde93957f91fc42383d52181ec25c0ee5a94b2199e86"
+  },
+  {
+    "original_name": "deep-research-report (6).md",
+    "resource": "references/source-material/04-software-factory.md",
+    "bytes": 53391,
+    "sha256": "1fdb027bcbab29e437c8b168057ede5e8578b9c06b1db2bfe2c8ffebe5e70ab9"
+  },
+  {
+    "original_name": "README.md",
+    "resource": "references/source-material/05-bootstrap-readme.md",
+    "bytes": 3897,
+    "sha256": "e3a23c104e2789f70f5ffa84b60850eb1b0616cc4f69aa00f8bdd344e6ba5a80"
+  },
+  {
+    "original_name": "Zed_Agent_Ollama_Repository_Intelligence_Research.docx",
+    "resource": "references/source-material/06-zed-repository-intelligence.docx",
+    "bytes": 27908,
+    "sha256": "e1be84e14108e9849b04c2bc1fe528bec7b87b5635e0bc283c4b0d776efd2c2b"
+  }
+]

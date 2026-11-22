@@ -1,0 +1,18 @@
+{
+  "name": "claude-code-feedback",
+  "version": "1.0.0",
+  "description": "File well-formed bug reports, feature requests, model-behavior reports, and documentation issues against anthropics/claude-code. Fetches the live issue templates, gathers required fields (version, OS, reproduction), and submits via gh CLI.",
+  "author": {
+    "name": "Daniel Rosehill",
+    "url": "https://github.com/danielrosehill"
+  },
+  "repository": "https://github.com/danielrosehill/Claude-Code-Feedback",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "feedback",
+    "bug-report",
+    "feature-request",
+    "github-issues"
+  ]
+}

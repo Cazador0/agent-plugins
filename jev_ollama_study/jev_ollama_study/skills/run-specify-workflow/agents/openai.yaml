@@ -1,0 +1,15 @@
+interface:
+  display_name: Run Specify Workflow
+  short_description: Run Spec Kit with dependency order and drift checks
+  default_prompt: Use $run-specify-workflow to run this repository from Constitution
+    through Review, preserving intake requirements, ordering prerequisites, and tracking
+    risks and drift across every spec.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -1,0 +1,45 @@
+intent-verify
+
+Summary:
+- intent-verify is a deterministic, zero-LLM CLI for the problem of checking whether a changed repository still visibly covers a written acceptance list.
+- It reads only the Markdown file named by `--spec` (for example `INTENT.md`, `SPEC.md`, requirements, or a handoff document); it does not load agent instruction files automatically.
+
+Use when:
+- A maintained Markdown acceptance list may have drifted from a repository.
+- You need an advisory spec-drift or handoff check before human review.
+
+Do not use when:
+- You need semantic verification of behavior.
+- You want proof of correctness rather than a fast lexical drift signal.
+- There is no human-readable spec to check against.
+
+How it works:
+- Parses acceptance items from the spec, tokenizes them, and measures the fraction of each item's tokens that appear as substrings in the repo's source files. The spec file itself is excluded from the evidence.
+
+Command:
+- intent-verify check --spec INTENT.md --repo .
+- intent-verify check --spec SPEC.md --repo . --json
+- intent-verify map --spec INTENT.md --repo . --evidence-path src --evidence-path tests
+
+Input and output contract:
+- `check` scans the repository and returns `verified`, `partial`, or `missing` (exit 0, 1, or 2). Its JSON mode includes parsed items, token coverage, contributing paths, and `acceptance_authority: false`.
+- `map` requires one or more explicit `--evidence-path` values. It emits only `intent-verify.coverage-map.v1` JSON and returns `covered`, `partial`, or `gap` (exit 0, 1, or 2). Its `decision` is `review` only for `covered`, otherwise `inspect`.
+- Every result is lexical evidence for review, never behavioral proof or authority to accept, merge, release, or publish.
+
+Agent skill install (one canonical skills/intent-verify/SKILL.md):
+- Claude Code: claude plugin marketplace add hermes-labs-ai/intent-verify && claude plugin install intent-verify@intent-verify
+- Codex CLI: codex plugin marketplace add hermes-labs-ai/intent-verify && codex plugin add intent-verify@intent-verify
+- Gemini CLI: gemini extensions install https://github.com/hermes-labs-ai/intent-verify --ref v0.2.1
+- skills.sh: npx skills add https://github.com/hermes-labs-ai/intent-verify#v0.2.1 --skill intent-verify
+
+Output:
+- Text and JSON output are available for `check`; `map` produces the versioned JSON coverage-map contract.
+
+Limits:
+- Lexical matching only; can over-credit incidental token overlap and under-credit valid implementations that use different wording.
+- Not a substitute for tests, code review, or a decision about whether a change is correct.
+
+Part of the Hermes Labs reliability stack: https://github.com/hermes-labs-ai
+
+About Hermes Labs:
+- Hermes Labs is an agentic infrastructure company building the reliability layer for autonomous systems. More at https://hermes-labs.ai

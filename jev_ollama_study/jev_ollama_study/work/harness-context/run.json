@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-20T23:36:48+00:00",
+  "state": "/workspace/scratch/12b2b4e49e9e/work/harness-context",
+  "root": "/workspace/scratch/12b2b4e49e9e/evidence/harness2",
+  "objective": "Identify evidence boundaries for measured multi-turn Jev and Ollama research",
+  "phase": "plan",
+  "host": "codex",
+  "budget_chars": 16000,
+  "snapshot_id": "8deefc82bb1e62b5e7e84321bc12cd7618c5a1fc7163f6c83ab9a93faa051417",
+  "manifest": "/workspace/scratch/12b2b4e49e9e/work/harness-context/snapshot/manifest.json",
+  "queue": "/workspace/scratch/12b2b4e49e9e/work/harness-context/questions.json",
+  "answers": "/workspace/scratch/12b2b4e49e9e/work/harness-context/answers.json",
+  "reviews": "/workspace/scratch/12b2b4e49e9e/work/harness-context/reviews.json",
+  "packet": "/workspace/scratch/12b2b4e49e9e/work/harness-context/context-packet.json",
+  "handoff": "/workspace/scratch/12b2b4e49e9e/work/harness-context/handoff.json",
+  "run_id": "049de4940483673269c0169be0e719689d6c9f39f54df526674c845b734f9339"
+}

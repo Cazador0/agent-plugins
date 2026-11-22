@@ -1,0 +1,9 @@
+{
+  "name": "rich-statusline",
+  "version": "1.2.0",
+  "description": "A rich 5-line Claude Code status line showing cwd, git branch, model, effort, context usage, cache savings, cost, session duration, and rate limits.",
+  "author": {
+    "name": "badoriie",
+    "url": "https://github.com/badoriie"
+  }
+}

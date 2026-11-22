@@ -1,0 +1,44 @@
+{
+  "name": "cogmemai",
+  "displayName": "CogmemAi",
+  "version": "1.0.0",
+  "description": "A thinking, live memory for everything Ai: it remembers across sessions, tools and models, enforces the rules you set before an action happens, and reviews the finished work against your project's intent. Rule packs for DevSecOps, AWS, Azure and Google Cloud, and a cloud migration playbook.",
+  "author": {
+    "name": "HiFriendbot",
+    "email": "support@hifriendbot.com",
+    "url": "https://hifriendbot.com"
+  },
+  "homepage": "https://hifriendbot.com/developer/",
+  "repository": "https://github.com/hifriendbot/cogmemai-plugin",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "persistent-memory",
+    "guardrails",
+    "code-review",
+    "devsecops",
+    "mcp",
+    "rules",
+    "migration"
+  ],
+  "mcpServers": {
+    "cogmemai": {
+      "type": "http",
+      "url": "https://hifriendbot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${user_config.api_key}"
+      }
+    }
+  },
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "CogmemAi API key",
+      "description": "Your CogmemAi API key (starts with cm_). Get one free at https://hifriendbot.com/developer/",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://hifriendbot.com/privacy-policy/"
+}

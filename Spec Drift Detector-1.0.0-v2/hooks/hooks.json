@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo Spec Drift Detector active - run /spec-drift:init to begin a requirement checklist."
+          }
+        ]
+      }
+    ]
+  }
+}

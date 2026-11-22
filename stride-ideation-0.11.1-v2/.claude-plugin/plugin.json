@@ -1,0 +1,14 @@
+{
+  "name": "stride-ideation",
+  "description": "Turn a fuzzy idea into a committed requirements doc and Stride tasks via two slash commands — /stride-ideation:ideate and /stride-ideation:stridify.",
+  "version": "0.11.1",
+  "author": {
+    "name": "Jeff Morgan",
+    "email": "cheezy@letstango.ca",
+    "url": "https://github.com/cheezy"
+  },
+  "homepage": "https://github.com/cheezy/stride-ideation",
+  "repository": "https://github.com/cheezy/stride-ideation",
+  "license": "MIT",
+  "keywords": ["stride", "ideation", "brainstorming", "planning", "claude-code", "ai-agents"]
+}

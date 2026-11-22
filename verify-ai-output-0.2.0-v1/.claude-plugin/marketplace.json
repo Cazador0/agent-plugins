@@ -1,0 +1,18 @@
+{
+  "name": "trust-report-audit",
+  "owner": {
+    "name": "Itachi3355",
+    "url": "https://github.com/Itachi3355"
+  },
+  "plugins": [
+    {
+      "name": "trust-report-audit",
+      "description": "Audit AI-generated content and produce a structured Trust Report.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ],
+  "metadata": {
+    "description": "Agent Skill that audits AI-generated content before you trust it."
+  }
+}

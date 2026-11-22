@@ -1,0 +1,30 @@
+name: endpoint-truth
+
+# Every claim the skills make about the live API, verified against
+# production nightly and on every PR. Drifted docs fail the build.
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # daily, off the top of the hour
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # `npm ci`, not `npm install`: install REWRITES package-lock.json in place,
+      # which would quietly repair a stale lockfile version inside the runner and
+      # let the packaging check pass on a tree that is still wrong in git.
+      - run: npm ci --no-audit --no-fund
+      # Packaging first: a skill whose frontmatter does not parse installs fine
+      # but loads with no name and no description, so it can never be triggered.
+      - run: node scripts/check-skills.mjs
+      - run: node scripts/check-endpoints.mjs

@@ -1,0 +1,15 @@
+{
+  "version": {
+    "file": "package.json",
+    "format": "semver"
+  },
+  "test": "npm test",
+  "review": false,
+  "security": false,
+  "tag": {
+    "prefix": "v"
+  },
+  "changelog": {
+    "file": "CHANGELOG.md"
+  }
+}

@@ -1,0 +1,92 @@
+name: Docs
+
+on:
+  push:
+    branches: [master, main]
+    paths: ["docs/**", "overrides/**", "mkdocs.yml", ".github/workflows/docs.yml"]
+  release:
+    types: [published]      # rebuild docs whenever a release is published (build verifies; deploy is gated below)
+  workflow_dispatch:
+
+# Least-privilege default: read-only workspace-wide. Pages/id-token are granted ONLY to the
+# deploy job below (nothing workspace-wide gets write scopes).
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Build runs on EVERY trigger (branch push, release/tag, manual) so docs are always
+  # verified with `mkdocs build --strict`. It uploads the Pages artifact for the deploy job.
+  build:
+    # Only the public repo has GitHub Pages enabled — skip on the private dev repo.
+    if: github.repository == 'JasGujral/mokata-oss'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read        # checkout + build only; no write scopes for the build job
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest ever COMPLETED x 1.5: 259s (run
+    # 32207774218, n=33) -> 388.5s -> **7**.
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      # Pinned EXACTLY (now HASH-pinned — SC.S1 / Scorecard Pinned-Dependencies) so an upstream
+      # Material/MkDocs release can't break docs CI again (e.g. their "MkDocs 2.0" stderr banner,
+      # or a new --strict-tripping warning). Bump deliberately by editing requirements/docs.in,
+      # re-running scripts/gen-pinned-requirements.sh, and verifying `mkdocs build --strict` stays
+      # clean on the new versions — see requirements/README.md.
+      - run: pip install --require-hashes -r requirements/docs.txt
+      # NO_MKDOCS_2_WARNING silences Material's promo banner so the log stays clean and a
+      # future release that emits it as a real warning can't fail --strict.
+      - run: mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: "true"
+      # Auto-generate the Complete Guide PDF from its markdown (single source -> no drift)
+      # into the built site, so the in-page "Download PDF" link always matches the page.
+      # Best-effort + pinned tools: if pandoc/wkhtmltopdf are unavailable or rendering
+      # fails, the step is skipped (continue-on-error) and the site still deploys.
+      - name: Generate the Complete Guide PDF (best-effort)
+        continue-on-error: true
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc wkhtmltopdf
+          mkdir -p site/assets
+          # Branded cover (assets/brand/pdf-cover.html: pixel wordmark + tagline, per BRAND.md)
+          pandoc docs/tutorials/mokata-complete-guide.md \
+            -o site/assets/mokata-complete-guide.pdf \
+            --pdf-engine=wkhtmltopdf \
+            --metadata title="mokata — The Complete Guide" \
+            --include-before-body docs/assets/brand/pdf-cover.html \
+            --toc -V toc-title="Contents"
+          test -s site/assets/mokata-complete-guide.pdf && echo "PDF generated."
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  # Deploy is gated to the default branch ONLY (refs/heads/main). The github-pages
+  # environment is protected to `main`, so a deploy from a tag/release ref is rejected —
+  # that was the benign red at the 0.0.4 cut ("tag not allowed to deploy to github-pages").
+  # Keeping the build above on every trigger preserves docs verification; only the deploy
+  # is restricted (Stage 61b — release-process hardening).
+  deploy:
+    needs: build
+    if: github.repository == 'JasGujral/mokata-oss' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write          # deploy to GitHub Pages (scoped to THIS job only)
+      id-token: write        # OIDC for the Pages deployment
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest ever COMPLETED x 1.5: 165s (run
+    # 28521998804, n=23) -> 247.5s -> **5**. This job waits on GitHub Pages, an EXTERNAL
+    # service, which is exactly the shape that hangs.
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0

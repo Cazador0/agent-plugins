@@ -1,0 +1,151 @@
+# PRFlow distribution-repository release verification.
+#
+# This workflow is the required status check on `main`. It runs the projected
+# verifier against the candidate tree and, on a pull request, enforces the rule
+# that makes a self-contained judge trustworthy: a release candidate must carry
+# verifier and workflow bytes IDENTICAL to the protected base branch, so a PR
+# cannot edit the judge that evaluates it. An intentional verifier change lands
+# as a separate two-path policy-update/* PR judged by the previous base verifier.
+name: distribution-verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: distribution-verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: distribution-verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the candidate
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      # The judge must be the BASE branch's judge. Without this a release PR
+      # could weaken or disable its own verification in the same commit.
+      - name: Prove the candidate does not modify its own judge
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          # A fork chooses its own branch name, so a branch-name test is NOT an
+          # identity test. Both exemptions in THIS step are gated on the pull
+          # request coming from this repository; a fork can never exempt itself
+          # from the judge comparison.
+          IS_SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          set -euo pipefail
+          judge=".github/verify-release.py .github/workflows/distribution-verify.yml"
+
+          # Bootstrap: the pull request that INTRODUCES the judge cannot satisfy a
+          # rule requiring the judge to already exist on base. Absent-on-base is
+          # therefore only acceptable when NOTHING of the judge is on base yet, and
+          # only from a policy-update/* branch. A release branch never qualifies.
+          present=0; absent=0
+          for f in $judge; do
+            if git cat-file -e "${BASE_SHA}:${f}" 2>/dev/null; then present=$((present+1)); else absent=$((absent+1)); fi
+          done
+          if [ "$present" -eq 0 ]; then
+            case "${IS_SAME_REPO}:${HEAD_REF}" in
+              true:policy-update/*)
+                echo "::notice::bootstrap: the judge is absent from the protected base and this is a policy-update branch introducing it. Comparison skipped for this pull request only."
+                exit 0 ;;
+              *)
+                echo "::error::the judge is absent from the protected base and this is not a policy-update/* branch — refusing to let an arbitrary branch introduce its own judge"
+                exit 1 ;;
+            esac
+          fi
+          if [ "$absent" -ne 0 ]; then
+            echo "::error::the judge is only PARTIALLY present on the protected base — refusing a half-installed judge"
+            exit 1
+          fi
+
+          # A policy-update/* branch exists to CHANGE the judge, so a diff is its
+          # purpose, not a violation. Without this arm the judge becomes permanently
+          # unchangeable the moment it is required: every pull request that touches
+          # it fails, including the ceremony documented for changing it. The control
+          # here is that such a branch is judged by the PREVIOUS base verifier and
+          # reviewed by a human - not that the diff is forbidden.
+          case "${IS_SAME_REPO}:${HEAD_REF}" in
+            true:policy-update/*)
+              echo "::notice::policy-update branch in this repository: a judge change is this branch's purpose. It is evaluated by the base verifier and requires human review."
+              exit 0 ;;
+          esac
+
+          status=0
+          for f in $judge; do
+            if ! git diff --quiet "${BASE_SHA}" HEAD -- "${f}"; then
+              echo "::error file=${f}::differs from the protected base branch. An intentional change to the verifier must land as a separate policy-update/* pull request."
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Verify the release artifact
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          # A tree carrying no .release/ metadata is not a release candidate. That
+          # is the normal state before the first generated release lands, and it
+          # must not be reported as a failure. It is NEVER acceptable on what is
+          # actually published - main, or a release branch - nor from a pull
+          # request that deletes provenance the base carries: that is exactly the
+          # missing-provenance release this check exists to stop.
+          if [ ! -f .release/source.json ]; then
+            case "${GITHUB_EVENT_NAME}:${HEAD_REF}" in
+              push:*|pull_request:release/*)
+                echo "::error::this tree carries no .release/source.json — refusing to publish without provenance"
+                exit 1 ;;
+            esac
+            # A pull request that DELETES provenance the base carries is not a
+            # pre-release tree; without this the whole check reports success on a
+            # tree whose manifest was simply removed.
+            if git cat-file -e "${BASE_SHA}:.release/source.json" 2>/dev/null; then
+              echo "::error::this pull request removes .release/source.json, which the base branch carries — refusing to drop release provenance"
+              exit 1
+            fi
+            echo "::notice::no .release/ metadata: this tree is not a generated release candidate, so there is no artifact to verify."
+            exit 0
+          fi
+          # Once a release has landed, main carries .release/files.sha256 and EVERY
+          # edited file is a digest mismatch. Full artifact verification therefore
+          # belongs to what is actually being published - a release branch, or main
+          # itself - and not to an ordinary pull request, which would otherwise be
+          # unmergeable for changing so much as a typo.
+          #
+          # Origin is deliberately NOT a discriminator here, unlike in the judge
+          # step above: gating on it leaves every outside contribution permanently
+          # red on the required check, while skipping grants a fork exactly what a
+          # same-repo pull request already gets. A release/* candidate is verified
+          # whatever its origin, and a fork that touches the judge is already
+          # refused above.
+          case "${GITHUB_EVENT_NAME}:${HEAD_REF}" in
+            pull_request:release/*|push:*) : ;;
+            pull_request:*)
+              echo "::notice::not a release branch: the digest manifest describes the published release, so an ordinary pull request is not verified against it."
+              exit 0 ;;
+          esac
+          # The candidate is DATA. Copy the tree without its .git directory and
+          # verify that copy, so no candidate code is imported or executed.
+          candidate="$(mktemp -d)/candidate"
+          mkdir -p "$candidate"
+          tar --exclude='./.git' -cf - . | tar -xf - -C "$candidate"
+          python3 .github/verify-release.py --candidate "$candidate"

@@ -1,0 +1,22 @@
+{
+  "name": "ossabellator-claude-tools",
+  "owner": {
+    "name": "OssaBellator"
+  },
+  "metadata": {
+    "description": "Claude Code and MCP reliability tools for auditing permissions, risky actions, failure recovery, verification, and handoff"
+  },
+  "plugins": [
+    {
+      "name": "mcp-workflow-audit",
+      "source": "./",
+      "description": "Audit and harden Claude Code, MCP, and AI-agent workflows: permissions, approval boundaries, failure recovery, verification, tests, and operator handoff.",
+      "version": "0.1.1",
+      "author": {
+        "name": "OssaBellator"
+      },
+      "category": "development",
+      "homepage": "https://ossabellator.github.io/claude-mcp-workflow-audit/"
+    }
+  ]
+}

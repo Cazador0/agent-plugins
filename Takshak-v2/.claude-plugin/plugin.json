@@ -1,0 +1,20 @@
+{
+  "name": "takshak",
+  "displayName": "Takshak",
+  "description": "Design -> adversarial review -> breakdown -> implement -> ship pipeline for Claude Code, with Jira sync, an enforced approval gate, a quality gate, budget protection and a live dashboard.",
+  "author": {
+    "name": "Harsh Dhussa",
+    "url": "https://github.com/HarshDhussa1008"
+  },
+  "homepage": "https://github.com/HarshDhussa1008/takshak",
+  "repository": "https://github.com/HarshDhussa1008/takshak",
+  "license": "MIT",
+  "keywords": [
+    "sdd",
+    "design-review",
+    "jira",
+    "workflow",
+    "quality-gate",
+    "sre"
+  ]
+}

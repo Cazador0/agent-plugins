@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "qrp": {
+      "command": "uvx",
+      "args": [
+        "qrp-mcp==0.27.3"
+      ]
+    }
+  }
+}

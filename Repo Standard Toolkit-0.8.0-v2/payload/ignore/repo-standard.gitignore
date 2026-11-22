@@ -1,0 +1,57 @@
+# repo-standard ignore ruleset
+#
+# Installed by repo-standard-toolkit and owned by this repo from then on. Two hard-won
+# properties, in the order that matters:
+#
+#   1. A secrets file can never BECOME trackable. The rule has to exist before the file does,
+#      because .gitignore has no effect on a path git already tracks. `.env` alone is the
+#      common half-fix: it leaves `.env.local` and `.env.production` wide open, which is
+#      exactly where real credentials live. The pair below closes that, and the only negation
+#      is the example file that carries placeholders instead of values.
+#   2. Generated artifacts never pollute the tree. Build output, caches, and logs are
+#      reproducible by definition, so a diff that contains them is noise hiding signal.
+#
+# The committed lint (acceptance/test-repo-standard.mjs, check RS-ignore) holds property 1 for
+# the .env family and holds every path declared under `ignore.generated` in .repo-standard.json.
+# It is hygiene, not secret scanning: nothing here reads file CONTENTS looking for credentials.
+# Merge, do not clobber: keep the rules this repo already had and add what is missing.
+
+# ── secrets ──────────────────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# private keys and credential bundles
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+.netrc
+.npmrc.local
+
+# ── generated artifacts ──────────────────────────────────────────────────────────────────
+node_modules/
+dist/
+build/
+out/
+coverage/
+.cache/
+*.log
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+target/
+
+# ── local and editor noise ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/

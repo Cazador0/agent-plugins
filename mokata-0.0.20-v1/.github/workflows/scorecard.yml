@@ -1,0 +1,54 @@
+name: Scorecard supply-chain security
+
+# OpenSSF Scorecard — supply-chain posture (branch protection, pinned deps, token
+# permissions, …). Runs on the PUBLIC mirror only (it publishes results to the public
+# OpenSSF API); on the private dev mirror the job is skipped, so this is a no-op there.
+
+on:
+  workflow_dispatch:        # manual / release-pipeline on-demand kick
+  branch_protection_rule:
+  schedule:
+    - cron: "32 4 * * 2"   # 04:32 UTC every Tuesday (backstop)
+  push:
+    # The PUBLIC mirror's default branch is `main` (sync-public.sh pushes `origin main`); the
+    # private dev mirror is `master`. The old master-only trigger NEVER fired on the public repo,
+    # so the score only refreshed on the weekly cron and lagged every release (the stale-5.5 bug).
+    # Listing both makes Scorecard re-run automatically on every release sync-to-public.
+    branches: [main, master]
+
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    if: github.repository == 'JasGujral/mokata-oss'
+    permissions:
+      contents: read           # checkout + Scorecard read of repo metadata (job perms replace
+                               # the top-level read-all, so it must be re-declared explicitly)
+      security-events: write   # upload the SARIF results
+      id-token: write          # publish results to the OpenSSF API
+    # CI-JOBS-WITHOUT-A-TIMEOUT (0.0.19 stage 09). Slowest ever COMPLETED x 1.5: 42s (run
+    # 28883587914, n=30) -> 63s -> **2**.
+    timeout-minutes: 2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run analysis
+        uses: ossf/scorecard-action@4eaacf0543bb3f2c246792bd56e8cdeffafb205a # v2.4.3
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          # Fine-grained PAT (Administration:read + Contents:read on mokata-oss) so the
+          # Branch-Protection check can READ protection settings. The action's default token
+          # can't (top-level `permissions: read-all` doesn't include repo administration), which
+          # is why that check scored 0 with "Resource not accessible by integration". The secret
+          # is set by the maintainer via `gh secret set SCORECARD_PAT -R JasGujral/mokata-oss`.
+          repo_token: ${{ secrets.SCORECARD_PAT }}
+          publish_results: true
+      - name: Upload SARIF to code-scanning
+        uses: github/codeql-action/upload-sarif@5595ccaf912efad79be6eef63a5619ff05969be3 # v4.37.6
+        with:
+          sarif_file: results.sarif

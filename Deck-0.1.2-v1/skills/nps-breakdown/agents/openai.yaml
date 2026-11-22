@@ -1,0 +1,4 @@
+interface:
+  display_name: "NPS Breakdown"
+  short_description: "Check whether the product is improving, and what to fix first."
+  default_prompt: "Break down NPS and tell me what to improve first."

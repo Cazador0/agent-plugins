@@ -1,0 +1,17 @@
+{
+  "name": "folkso",
+  "displayName": "Folkso",
+  "version": "1.0.16",
+  "description": "Find real people for a task right in the conversation: specialists, consultants, teammates, mentors, investors and people to meet. Send an introduction request after a preview, and keep your own Folkso profile up to date.",
+  "author": {
+    "name": "Folkso",
+    "email": "hello@folkso.app"
+  },
+  "homepage": "https://folkso.app/help",
+  "repository": "https://github.com/saplq/folkso-plugin",
+  "license": "MIT",
+  "logo": ".claude-plugin/icon.png",
+  "keywords": ["people", "hiring", "freelance", "networking", "introductions"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

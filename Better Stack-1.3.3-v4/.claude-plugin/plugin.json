@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "betterstack",
+  "displayName": "Better Stack",
+  "version": "1.3.3",
+  "description": "Incidents, logs, metrics, errors and RUM",
+  "author": {
+    "name": "Better Stack, Inc.",
+    "email": "hello@betterstack.com",
+    "url": "https://betterstack.com"
+  },
+  "homepage": "https://betterstack.com",
+  "repository": "https://github.com/BetterStackHQ/claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "observability",
+    "monitoring",
+    "incident-response",
+    "on-call",
+    "incidents",
+    "uptime",
+    "logs",
+    "metrics",
+    "traces",
+    "errors",
+    "dashboards",
+    "telemetry",
+    "better-stack",
+    "mcp"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://betterstack.com/docs/getting-started/integrations/mcp/",
+  "supportUrl": "https://betterstack.com/help",
+  "privacyPolicyUrl": "https://betterstack.com/privacy",
+  "termsOfServiceUrl": "https://betterstack.com/terms"
+}

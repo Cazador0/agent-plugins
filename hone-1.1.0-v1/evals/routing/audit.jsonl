@@ -1,0 +1,22 @@
+{"id": "aud-p01", "skill": "audit", "label": "positive", "query": "My app looks AI-generated. Can you go through every screen and tell me what's off?"}
+{"id": "aud-p02", "skill": "audit", "label": "positive", "query": "Run a full design review of my running app at localhost:5173."}
+{"id": "aud-p03", "skill": "audit", "label": "positive", "query": "Audit the UI of this project — spacing, colors, copy, everything."}
+{"id": "aud-p04", "skill": "audit", "label": "positive", "query": "Check my app for accessibility problems screen by screen."}
+{"id": "aud-p05", "skill": "audit", "label": "positive", "query": "The spacing and typography feel inconsistent across pages. Find all of it."}
+{"id": "aud-p06", "skill": "audit", "label": "positive", "query": "Give me a punch list of visual fixes before we launch next week."}
+{"id": "aud-p07", "skill": "audit", "label": "positive", "query": "Why does my dashboard look like every other AI-built app?"}
+{"id": "aud-p08", "skill": "audit", "label": "positive", "query": "Review the copy across all my screens — it reads robotic."}
+{"id": "aud-p09", "skill": "audit", "label": "positive", "query": "Screenshot every state of my app and critique the design."}
+{"id": "aud-p10", "skill": "audit", "label": "positive", "query": "I want a severity-ranked list of UI problems with file locations so another session can fix them."}
+{"id": "aud-p11", "skill": "audit", "label": "positive", "query": "Something is off about the empty states and error screens. Do a pass over all of them."}
+{"id": "aud-p12", "skill": "audit", "label": "positive", "query": "Compare what the app looks like now against our design system and flag every deviation."}
+{"id": "aud-n01", "skill": "audit", "label": "negative", "query": "Fix this failing unit test in the payments module."}
+{"id": "aud-n02", "skill": "audit", "label": "negative", "query": "Why is my API endpoint returning 500 on POST?"}
+{"id": "aud-n03", "skill": "audit", "label": "negative", "query": "Optimize this SQL query, it takes 4 seconds."}
+{"id": "aud-n04", "skill": "audit", "label": "negative", "query": "Write a README for this repo."}
+{"id": "aud-n05", "skill": "audit", "label": "negative", "query": "My build is slow — profile the bundler config."}
+{"id": "aud-n06", "skill": "audit", "label": "negative", "query": "Refactor this class component to hooks."}
+{"id": "aud-n07", "skill": "audit", "label": "negative", "query": "Is this auth flow vulnerable to CSRF?"}
+{"id": "aud-n08", "skill": "audit", "label": "negative", "query": "Load test the checkout endpoint and report p95 latency."}
+{"id": "aud-n09", "skill": "audit", "label": "negative", "query": "Add a dark mode toggle to the settings page."}
+{"id": "aud-n10", "skill": "audit", "label": "negative", "query": "Which state management library should I use for this app?"}

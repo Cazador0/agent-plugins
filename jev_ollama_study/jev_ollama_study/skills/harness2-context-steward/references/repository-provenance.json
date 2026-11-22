@@ -1,0 +1,712 @@
+{
+  "repository": "https://github.com/Cazador0/harness2",
+  "commit": "17e32c88eefd3b7a3ad822b0bd0288ee560c0728",
+  "retrieved_on": "2026-10-27",
+  "timezone": "America/Chicago",
+  "verified_nonmedia_files": 140,
+  "verification": "SHA-1 over Git blob header plus exact UTF-8 bytes; all matched",
+  "excluded": "Seven image/video assets; not code-analysis inputs",
+  "files": [
+    {
+      "path": "CONTRIBUTING.md",
+      "git_blob_sha1": "b16bd944285bc0e5c8f354249f8b61017c8783ff",
+      "bytes": 1129
+    },
+    {
+      "path": "HARNESS2_ASSESSMENT.md",
+      "git_blob_sha1": "7f73a4051046ddc2df21657ca562838d411d8ad8",
+      "bytes": 15235
+    },
+    {
+      "path": "LICENSE",
+      "git_blob_sha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "bytes": 11358
+    },
+    {
+      "path": "MANIFEST.in",
+      "git_blob_sha1": "e7cc8b27fe7a1f48dd9c9c66d43f27eddd6943b3",
+      "bytes": 265
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha1": "a5e91206948cd3d5bbed30c2a951923020e780d2",
+      "bytes": 9374
+    },
+    {
+      "path": "dependencies/ASSETS.json",
+      "git_blob_sha1": "64c838fd1321ae9f65211a76ad6ca8ea9b47e6e4",
+      "bytes": 5856
+    },
+    {
+      "path": "dependencies/PINNED.md",
+      "git_blob_sha1": "bd62a57c55dbdd57b071457b6e4c41ad75076278",
+      "bytes": 2258
+    },
+    {
+      "path": "dependencies/README.md",
+      "git_blob_sha1": "85346f2219d9652b3ff3dbc1d683d8c1a734341c",
+      "bytes": 1377
+    },
+    {
+      "path": "docs/BENCHMARKS.md",
+      "git_blob_sha1": "18ca85f02a817aaf891a19b999cbe2d9b322f003",
+      "bytes": 5894
+    },
+    {
+      "path": "docs/EXPERIMENTS.md",
+      "git_blob_sha1": "bd52e1506037d172a03c128427881d5342bbace7",
+      "bytes": 5414
+    },
+    {
+      "path": "docs/SETUP.md",
+      "git_blob_sha1": "0d037b8a1482391410cec9b5e9ea2a2ce27b07c8",
+      "bytes": 6624
+    },
+    {
+      "path": "experiment/.gitignore",
+      "git_blob_sha1": "2a156703ab22f0ab2e321bae4913352507d50831",
+      "bytes": 24
+    },
+    {
+      "path": "experiment/README.md",
+      "git_blob_sha1": "8baeb973b3c5a190f139a7e015f2f19a51cf44c3",
+      "bytes": 5970
+    },
+    {
+      "path": "experiment/bin/dune",
+      "git_blob_sha1": "2f97f8093cd146c3ea6a2c7bf75fdea7bf5e220f",
+      "bytes": 78
+    },
+    {
+      "path": "experiment/bin/main.ml",
+      "git_blob_sha1": "f9b0cf02f2548e5a121ef91dbbe02af3a8ff6fd5",
+      "bytes": 3234
+    },
+    {
+      "path": "experiment/dune-project",
+      "git_blob_sha1": "dba6154d6feeafbc81a9b6a979540adffde3d30e",
+      "bytes": 35
+    },
+    {
+      "path": "experiment/harness2_ml.opam",
+      "git_blob_sha1": "0d29ee48fb5fdec8969296ceee16c5981bb947bd",
+      "bytes": 202
+    },
+    {
+      "path": "experiment/scripts/export_prompt.py",
+      "git_blob_sha1": "8531ac44c03ecad53e7cdcaeb930a7b48348e79f",
+      "bytes": 1635
+    },
+    {
+      "path": "experiment/scripts/parity.py",
+      "git_blob_sha1": "87ed09d737b6950b6a551f37759dc0147572ba37",
+      "bytes": 4793
+    },
+    {
+      "path": "experiment/src/budget.ml",
+      "git_blob_sha1": "76e5528eedadd5e49575142dca65b535a034764e",
+      "bytes": 4060
+    },
+    {
+      "path": "experiment/src/budget.mli",
+      "git_blob_sha1": "0ad1d162b8fe132a36d122be194667a23e598db8",
+      "bytes": 1436
+    },
+    {
+      "path": "experiment/src/context.ml",
+      "git_blob_sha1": "4099cb51cca055e544428c799517c4a8cb28e1ea",
+      "bytes": 10640
+    },
+    {
+      "path": "experiment/src/context.mli",
+      "git_blob_sha1": "e1be70300ead6dab6ad6888e7f5eae4926263de0",
+      "bytes": 1612
+    },
+    {
+      "path": "experiment/src/demo.ml",
+      "git_blob_sha1": "6dac50f603cbf5a188bec361c7bcb7c9cd23c27c",
+      "bytes": 6182
+    },
+    {
+      "path": "experiment/src/dune",
+      "git_blob_sha1": "8b94ce9ca51a6a460f0540d9e0f752fe21086608",
+      "bytes": 66
+    },
+    {
+      "path": "experiment/src/fs.ml",
+      "git_blob_sha1": "9252f7789b8a98423ee4375a529f01fd69df5d4f",
+      "bytes": 4881
+    },
+    {
+      "path": "experiment/src/glob.ml",
+      "git_blob_sha1": "a63c66189add80e81e2ac277c9e6b83ce1c2c1eb",
+      "bytes": 1103
+    },
+    {
+      "path": "experiment/src/jev.ml",
+      "git_blob_sha1": "59207dd5afd0cfbb35a9e272f4859f5ea12b4018",
+      "bytes": 1775
+    },
+    {
+      "path": "experiment/src/json.ml",
+      "git_blob_sha1": "aea8f1f941ea7f16f80b0d5b6a2170ae24037632",
+      "bytes": 4744
+    },
+    {
+      "path": "experiment/src/library.ml",
+      "git_blob_sha1": "c83c7ccda5927a78e855f2777e35174829776609",
+      "bytes": 5615
+    },
+    {
+      "path": "experiment/src/prompts.ml",
+      "git_blob_sha1": "1f80c69ab4953e874cb0c8e923f09896ef710089",
+      "bytes": 2816
+    },
+    {
+      "path": "experiment/src/proposer.ml",
+      "git_blob_sha1": "5fb47dd3b976c524983c2ccde12a265a6854005a",
+      "bytes": 4074
+    },
+    {
+      "path": "experiment/src/py_random.ml",
+      "git_blob_sha1": "ea7ba69d9cc7c63a3b17f88ef28db088032bee97",
+      "bytes": 2639
+    },
+    {
+      "path": "experiment/src/recursion.ml",
+      "git_blob_sha1": "60f098a3f1e34d0f777aa8cba3bfc7834ecde0a3",
+      "bytes": 12421
+    },
+    {
+      "path": "experiment/src/runmark.ml",
+      "git_blob_sha1": "8b11def79269bb6bfdd49b7eeb98821c170f1829",
+      "bytes": 732
+    },
+    {
+      "path": "experiment/src/rx.ml",
+      "git_blob_sha1": "4585ff0ddc810d3c631df8b174b96f13a9c59e05",
+      "bytes": 2078
+    },
+    {
+      "path": "experiment/src/schedule.ml",
+      "git_blob_sha1": "51d43bab0dba3faa5d7519c5145732bca4305515",
+      "bytes": 8332
+    },
+    {
+      "path": "experiment/src/selection.ml",
+      "git_blob_sha1": "2f0bb3164810a4719f82c15e00b2a49e8da527f5",
+      "bytes": 11669
+    },
+    {
+      "path": "experiment/src/sha1.ml",
+      "git_blob_sha1": "4a03f38b2600bd9e22be731d23292b7231a29d0f",
+      "bytes": 1940
+    },
+    {
+      "path": "experiment/src/spec.ml",
+      "git_blob_sha1": "6ae9f107c921852c8548aee679dfd5ad208a294e",
+      "bytes": 2850
+    },
+    {
+      "path": "experiment/src/tree.ml",
+      "git_blob_sha1": "48039c179329a200866a04a10367d694a86dda87",
+      "bytes": 15042
+    },
+    {
+      "path": "experiment/test/dune",
+      "git_blob_sha1": "2c96c9f83c3f84334ea1123a0a9b42e40a0961fe",
+      "bytes": 57
+    },
+    {
+      "path": "experiment/test/test_harness2_ml.ml",
+      "git_blob_sha1": "5ba1b24658c67d89cc1afce484b479d941d6c930",
+      "bytes": 5320
+    },
+    {
+      "path": "harness2/__init__.py",
+      "git_blob_sha1": "e2bf767dbe010e23fd18e416ea21f438b1a1fc93",
+      "bytes": 639
+    },
+    {
+      "path": "harness2/benchmarks/__init__.py",
+      "git_blob_sha1": "828e61ff724e26221ad6691622367de1c269b45e",
+      "bytes": 632
+    },
+    {
+      "path": "harness2/benchmarks/jb_opencode_runner.py",
+      "git_blob_sha1": "1b35190d44c0b09c3efe01730a96e3887d94230a",
+      "bytes": 10595
+    },
+    {
+      "path": "harness2/benchmarks/jobbench.py",
+      "git_blob_sha1": "3d5e1720c8b85e055e121780d2f5fd8fc90f64a2",
+      "bytes": 51747
+    },
+    {
+      "path": "harness2/benchmarks/lab.py",
+      "git_blob_sha1": "77320b21ebe5777812927617157286d028eedf90",
+      "bytes": 44979
+    },
+    {
+      "path": "harness2/benchmarks/tasks.py",
+      "git_blob_sha1": "6fff81cdd53906703a6c88bb3f78f4e4c5ff235a",
+      "bytes": 3901
+    },
+    {
+      "path": "harness2/benchmarks/wb_render.py",
+      "git_blob_sha1": "3c5bee619d4dd1c42738ff4c8663aa1a211088d2",
+      "bytes": 20690
+    },
+    {
+      "path": "harness2/benchmarks/workbuddy.py",
+      "git_blob_sha1": "27a95b5c75798b31a880ea68c4858041242e1b93",
+      "bytes": 41925
+    },
+    {
+      "path": "harness2/cli/__init__.py",
+      "git_blob_sha1": "3c22791bce99b5be50410877a25d0be02709a896",
+      "bytes": 631
+    },
+    {
+      "path": "harness2/cli/_common.py",
+      "git_blob_sha1": "06d413073885de370ab8936e13824a315d69e4f6",
+      "bytes": 5520
+    },
+    {
+      "path": "harness2/cli/bridge.py",
+      "git_blob_sha1": "3e340bf89e74a3dbf79dca3756c6133294733832",
+      "bytes": 3728
+    },
+    {
+      "path": "harness2/cli/check.py",
+      "git_blob_sha1": "638eaab5c60e46a0ea5c3fe3b02a4e649c9df65b",
+      "bytes": 1745
+    },
+    {
+      "path": "harness2/cli/demo.py",
+      "git_blob_sha1": "2d957dba34890d76f5cf41cf5e31e4ebe79b6771",
+      "bytes": 2141
+    },
+    {
+      "path": "harness2/cli/judge.py",
+      "git_blob_sha1": "6e8be6f0387fbdc10785521d543e488331f6ac79",
+      "bytes": 7855
+    },
+    {
+      "path": "harness2/cli/report.py",
+      "git_blob_sha1": "8f80fc56efd3a3337184fc8d7e10d62f6665b1e5",
+      "bytes": 4428
+    },
+    {
+      "path": "harness2/cli/run_sweep.py",
+      "git_blob_sha1": "0876f4e68f3b92a4cf9d6838223c00e2ef960d27",
+      "bytes": 9359
+    },
+    {
+      "path": "harness2/cli/setup.py",
+      "git_blob_sha1": "6c9afc352d7fa7ea36732bc5856042398eb6421c",
+      "bytes": 4361
+    },
+    {
+      "path": "harness2/config.py",
+      "git_blob_sha1": "59e0703d11f3904e63c526bb2d7ebaf3ce2bb53d",
+      "bytes": 6615
+    },
+    {
+      "path": "harness2/core/__init__.py",
+      "git_blob_sha1": "d59d80d5c6ccb02d7d224fce5435fe4d928125c8",
+      "bytes": 802
+    },
+    {
+      "path": "harness2/core/context.py",
+      "git_blob_sha1": "72f2868b06c13e30c031cb91c0f04dcd80293ec9",
+      "bytes": 21597
+    },
+    {
+      "path": "harness2/core/judge.py",
+      "git_blob_sha1": "cf4e7b9fe2b603421fce6519808deb81bc3ec9c0",
+      "bytes": 5005
+    },
+    {
+      "path": "harness2/core/ledger.py",
+      "git_blob_sha1": "319a6697758d05294dab9f42e8f8700759d7e6f6",
+      "bytes": 4536
+    },
+    {
+      "path": "harness2/core/library.py",
+      "git_blob_sha1": "39e50684b4044e483a3c16a447958044d4b5e6de",
+      "bytes": 8449
+    },
+    {
+      "path": "harness2/core/prompts.py",
+      "git_blob_sha1": "9ccacf23b64ac15b06a1939f26224960f56d757c",
+      "bytes": 66499
+    },
+    {
+      "path": "harness2/core/proposer.py",
+      "git_blob_sha1": "4a235075cae72059fa701001f31bf4505cbbc3ba",
+      "bytes": 18560
+    },
+    {
+      "path": "harness2/core/recursion.py",
+      "git_blob_sha1": "dda6b98cd5af100b8941f33cbb079462299c5280",
+      "bytes": 18895
+    },
+    {
+      "path": "harness2/core/report.py",
+      "git_blob_sha1": "b7ecf6e42a1061218b0eb8cde9c441c136e28e72",
+      "bytes": 6183
+    },
+    {
+      "path": "harness2/core/runmark.py",
+      "git_blob_sha1": "1de5794b40f043e40ecba66be08a65a5787ebbb1",
+      "bytes": 3783
+    },
+    {
+      "path": "harness2/core/schedule.py",
+      "git_blob_sha1": "f91f450b1d01011982069f4b41e6e3a77abcc9cc",
+      "bytes": 30524
+    },
+    {
+      "path": "harness2/core/selection.py",
+      "git_blob_sha1": "2cf04f50e35fd82d7abaea279a83b4a7eb4c2193",
+      "bytes": 18262
+    },
+    {
+      "path": "harness2/core/spec.py",
+      "git_blob_sha1": "e58d14852490b2d4ae3aa6da1c1c796e3e961b48",
+      "bytes": 9720
+    },
+    {
+      "path": "harness2/core/tree.py",
+      "git_blob_sha1": "c9bf1341226aac448f6ec82038cb6d3896799412",
+      "bytes": 16265
+    },
+    {
+      "path": "harness2/demo.py",
+      "git_blob_sha1": "487de02d44941754d955ad8a4b0a9e0e6f841db5",
+      "bytes": 6921
+    },
+    {
+      "path": "harness2/install.py",
+      "git_blob_sha1": "e126bc42402164f3886e3d1a13c3a03ac3e6bc20",
+      "bytes": 12499
+    },
+    {
+      "path": "harness2/preflight.py",
+      "git_blob_sha1": "93651cde7318f60a401a05e88ce53a1405caac6f",
+      "bytes": 6533
+    },
+    {
+      "path": "harness2/substrate/__init__.py",
+      "git_blob_sha1": "3fa7f651352570390e081742a555549f74c40c9b",
+      "bytes": 1155
+    },
+    {
+      "path": "harness2/substrate/base.py",
+      "git_blob_sha1": "19ef1dac7c07e1788e1a99fbdd1e7b833da44a41",
+      "bytes": 2891
+    },
+    {
+      "path": "harness2/substrate/codex.py",
+      "git_blob_sha1": "fd34eacdf4a7b6991ba75e6ed34df5dd87f4e5e0",
+      "bytes": 18082
+    },
+    {
+      "path": "harness2/substrate/opencode.py",
+      "git_blob_sha1": "ad0a2ea4d59bda362838c76912e43b6f7c333254",
+      "bytes": 15411
+    },
+    {
+      "path": "pyproject.toml",
+      "git_blob_sha1": "d5892bea7cfd1d2a6d509b057a9cb6a66d6901ae",
+      "bytes": 1195
+    },
+    {
+      "path": "scripts/check_provenance.py",
+      "git_blob_sha1": "84dd8a3647f4847f73df68e9e7668560cb9507ba",
+      "bytes": 1463
+    },
+    {
+      "path": "scripts/check_setup.py",
+      "git_blob_sha1": "a6d231f437a5271c2ffa5a8c7787c12101131939",
+      "bytes": 749
+    },
+    {
+      "path": "scripts/render_readme_typing.py",
+      "git_blob_sha1": "d01d722d7df9f0a599700038a78d00a1228c4fd8",
+      "bytes": 5712
+    },
+    {
+      "path": "scripts/run_jobbench.sh",
+      "git_blob_sha1": "b00204e19f54c30705119f6f00aa1725bd102864",
+      "bytes": 1390
+    },
+    {
+      "path": "scripts/run_lab.sh",
+      "git_blob_sha1": "df94d8038eaba0b42a594bfad125affec762803b",
+      "bytes": 1382
+    },
+    {
+      "path": "scripts/run_workbuddy.sh",
+      "git_blob_sha1": "8df4d7985984fc9ff98850caf9eba72b1be0548b",
+      "bytes": 1477
+    },
+    {
+      "path": "scripts/setup_benchmark.py",
+      "git_blob_sha1": "871d1cb9bb960319a85c028f1cde162f2fd13d73",
+      "bytes": 749
+    },
+    {
+      "path": "scripts/split_tasks.py",
+      "git_blob_sha1": "8a778e7c3060ab18d8071fc62705b91b58332339",
+      "bytes": 2596
+    },
+    {
+      "path": "tests/test_workflow.py",
+      "git_blob_sha1": "2b7ebeb1816346f606922816a6f3609c64e8f8cc",
+      "bytes": 10587
+    },
+    {
+      "path": "third_party/README.md",
+      "git_blob_sha1": "ba0d8279542c82324bf025f6767d53ae759584cd",
+      "bytes": 972
+    },
+    {
+      "path": "third_party/jb_runner/LICENSE",
+      "git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "bytes": 11357
+    },
+    {
+      "path": "third_party/jb_runner/PROVENANCE.md",
+      "git_blob_sha1": "65e16ced77fe8f8b1026ebc4a7fcdfb320e40f98",
+      "bytes": 1363
+    },
+    {
+      "path": "third_party/jb_runner/codex_base_harness/AGENTS.md",
+      "git_blob_sha1": "327d75c88d5af5d356ef6005cedbe527908d3883",
+      "bytes": 116
+    },
+    {
+      "path": "third_party/jb_runner/harness_baseline_oc/LongTermMEMORY.md",
+      "git_blob_sha1": "e0b86091859d854d424d8d747df8de5cb31821e4",
+      "bytes": 114
+    },
+    {
+      "path": "third_party/jb_runner/harness_baseline_oc/guardrails.md",
+      "git_blob_sha1": "e4881bdc393dc77dcce700fa0c22b10420f0038b",
+      "bytes": 74
+    },
+    {
+      "path": "third_party/jb_runner/harness_baseline_oc/harness.yaml",
+      "git_blob_sha1": "a15be2beaa2b7a8664d03b15a8493f877494fad0",
+      "bytes": 2181
+    },
+    {
+      "path": "third_party/jb_runner/harness_baseline_oc/plugin/README.md",
+      "git_blob_sha1": "56758a042a9b973578730b9e67c2f47859dd7625",
+      "bytes": 1598
+    },
+    {
+      "path": "third_party/jb_runner/harness_baseline_oc/scripts/README.md",
+      "git_blob_sha1": "b0c7e509c8c27be4622b404390aad288bf13fcbb",
+      "bytes": 589
+    },
+    {
+      "path": "third_party/jb_runner/harness_baseline_oc/sub_agents/README.md",
+      "git_blob_sha1": "a1a23d3755fd5aa1c2e90540272317bb624de1e0",
+      "bytes": 372
+    },
+    {
+      "path": "third_party/jb_runner/harness_baseline_oc/systemprompt.md",
+      "git_blob_sha1": "2294860f9cd507f904916a1a1f3d65d2b1a05752",
+      "bytes": 370
+    },
+    {
+      "path": "third_party/jb_runner/harness_baseline_oc/tool_descriptions/tool_guidance.md",
+      "git_blob_sha1": "3064d02c5dde87c25bb2208a0c355f511471e238",
+      "bytes": 87
+    },
+    {
+      "path": "third_party/jb_runner/run_benchmark_codex_cli_adapt.sh",
+      "git_blob_sha1": "0105da58ad7567061489bc5d95236bfec2b6106a",
+      "bytes": 20526
+    },
+    {
+      "path": "third_party/lab_runner/LICENSE",
+      "git_blob_sha1": "e04042669602230e08975f78d470c4f72ce2d027",
+      "bytes": 1066
+    },
+    {
+      "path": "third_party/lab_runner/PROVENANCE.md",
+      "git_blob_sha1": "25c29d8feeb7d3973f15255aa9ba1280e9e2eff4",
+      "bytes": 598
+    },
+    {
+      "path": "third_party/lab_runner/adapt_runs_cx/run_codex_lab.py",
+      "git_blob_sha1": "cb4ed81c72343697c1c0d1ff6c538ae4552371d9",
+      "bytes": 16474
+    },
+    {
+      "path": "third_party/lab_runner/opencode/README.md",
+      "git_blob_sha1": "896362f5a8740fef38880f5dea47acf20376e34e",
+      "bytes": 701
+    },
+    {
+      "path": "third_party/lab_runner/opencode/__init__.py",
+      "git_blob_sha1": "59acbb58b2584bc484d8d4054bed61769c0aff1a",
+      "bytes": 233
+    },
+    {
+      "path": "third_party/lab_runner/opencode/render.py",
+      "git_blob_sha1": "747c7469296d91c169243fce843fcdeef85b9016",
+      "bytes": 17527
+    },
+    {
+      "path": "third_party/lab_runner/opencode/render_tree.py",
+      "git_blob_sha1": "f7a34137be1cc65292cc8b92a42c9c7c1d3deea0",
+      "bytes": 690
+    },
+    {
+      "path": "third_party/lab_runner/opencode/run_opencode.py",
+      "git_blob_sha1": "c30cdac42112314d0fa5e4e390950cb5a82e4471",
+      "bytes": 19781
+    },
+    {
+      "path": "third_party/lab_runner/opencode/scripts/read_doc.py",
+      "git_blob_sha1": "30fe95b5b1774dd3ecae0b6bb724ce6caa577e29",
+      "bytes": 3554
+    },
+    {
+      "path": "third_party/lab_runner/opencode/session.py",
+      "git_blob_sha1": "13e948b1a711ad3734f04f46b615605bcc25c42d",
+      "bytes": 4653
+    },
+    {
+      "path": "third_party/lab_runner/tts_lab/__init__.py",
+      "git_blob_sha1": "0495a83e27de9cd7f3fdde44b384d866cfe7709a",
+      "bytes": 429
+    },
+    {
+      "path": "third_party/lab_runner/tts_lab/config.py",
+      "git_blob_sha1": "83eeb647150e2d051e930c6d88d8a586f0e03649",
+      "bytes": 482
+    },
+    {
+      "path": "third_party/licenses/harvey-labs.LICENSE",
+      "git_blob_sha1": "e04042669602230e08975f78d470c4f72ce2d027",
+      "bytes": 1066
+    },
+    {
+      "path": "third_party/licenses/job-bench-eval.LICENSE",
+      "git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "bytes": 11357
+    },
+    {
+      "path": "third_party/licenses/opencode.LICENSE",
+      "git_blob_sha1": "6439474beed8e0271df9862eff97ffd70ec2464c",
+      "bytes": 1065
+    },
+    {
+      "path": "third_party/licenses/workbuddy-bench.LICENSE",
+      "git_blob_sha1": "d3644c78e0b06f49aad4157bbcc89798e2fdde6a",
+      "bytes": 10277
+    },
+    {
+      "path": "third_party/patches/harvey-labs-judge-vertex-anthropic.diff",
+      "git_blob_sha1": "f1dbfe131c5432909cacb76f7ed050f2b23085ca",
+      "bytes": 12059
+    },
+    {
+      "path": "third_party/patches/job-bench-eval-judge.diff",
+      "git_blob_sha1": "95279bd27eeabd2f0c62633d7314f47e7b2c717a",
+      "bytes": 2202
+    },
+    {
+      "path": "third_party/patches/opencode-compat.diff",
+      "git_blob_sha1": "eca02dd04d02fe576c87b97f62afe31ee4510615",
+      "bytes": 1607
+    },
+    {
+      "path": "third_party/patches/workbuddy-bench-runtime.diff",
+      "git_blob_sha1": "9797a9875b7fc15453fd4c227136be6cd15c90df",
+      "bytes": 43663
+    },
+    {
+      "path": "third_party/wb_runner/LICENSE",
+      "git_blob_sha1": "d3644c78e0b06f49aad4157bbcc89798e2fdde6a",
+      "bytes": 10277
+    },
+    {
+      "path": "third_party/wb_runner/PROVENANCE.md",
+      "git_blob_sha1": "4d099148e568e703791704cd6df501c96fa44479",
+      "bytes": 626
+    },
+    {
+      "path": "third_party/wb_runner/agents/codex_agent.py",
+      "git_blob_sha1": "f42dbc398a3c70adf23784f498f9524571ea734d",
+      "bytes": 17095
+    },
+    {
+      "path": "third_party/wb_runner/agents/codex_harness_agent.py",
+      "git_blob_sha1": "2e1e356b0a7400b1328cbac685019cc56ed3f8fd",
+      "bytes": 3155
+    },
+    {
+      "path": "third_party/wb_runner/agents/oc_agent.py",
+      "git_blob_sha1": "eeac9f6b1b7c6add26ba8f19e0d81ede027d85b0",
+      "bytes": 20695
+    },
+    {
+      "path": "third_party/wb_runner/agents/oc_harness_agent.py",
+      "git_blob_sha1": "2aee77633694dba005aef060f22b50978932d713",
+      "bytes": 4388
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/codex-harness/_defaults.yaml",
+      "git_blob_sha1": "e29b33f689f953d98079097563c3f2c3a0866319",
+      "bytes": 413
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/codex-harness/versions/0.144.6.yaml",
+      "git_blob_sha1": "7f804e9b9dcddbad534cfc929199e38686bd49b4",
+      "bytes": 124
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/oc-harness/_defaults.yaml",
+      "git_blob_sha1": "60632b62fb537abe6a61eb53faf6cdeb68d9d65d",
+      "bytes": 1861
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/oc-harness/versions/1.14.18.yaml",
+      "git_blob_sha1": "29ef983a887ba914fb90770c6739454379df10ab",
+      "bytes": 1293
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/opencode/CONFIG.md",
+      "git_blob_sha1": "1a7166d9262e6d9509f628b22bb28e8804834da9",
+      "bytes": 337
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/opencode/_defaults.yaml",
+      "git_blob_sha1": "20a45f1a07f932af707a3fddb6eb4209fabd4acf",
+      "bytes": 1594
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/opencode/docker/Dockerfile",
+      "git_blob_sha1": "ee558fbad3d3beb3344d46a63f57bc832ad1170b",
+      "bytes": 4536
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/opencode/presets/settings/v1_14.json",
+      "git_blob_sha1": "c0fd7cb7206c5db1b790b2fe59d495dafbf9eb53",
+      "bytes": 350
+    },
+    {
+      "path": "third_party/wb_runner/configs/harnesses/opencode/versions/1.14.18.yaml",
+      "git_blob_sha1": "ee4df0336757b409554d769a6c296c8b189d3db6",
+      "bytes": 1240
+    }
+  ],
+  "head_revalidated_on": "2026-10-28"
+}

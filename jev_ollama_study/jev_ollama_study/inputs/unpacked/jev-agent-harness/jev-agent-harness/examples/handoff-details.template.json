@@ -1,0 +1,11 @@
+{
+  "design_summary": "",
+  "decisions": [""],
+  "risks": [""],
+  "review_focus": [""],
+  "task_evidence": [
+    {"task_id": "T001", "paths": []},
+    {"task_id": "T002", "paths": []},
+    {"task_id": "T003", "paths": []}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "off-by-none",
+  "version": "1.0.0",
+  "description": "Spec-faithful implementation: spec-derived tests, mandatory boundary coverage, and an evidence-gated done-report. Every rule TDD-tested against baseline failures on Opus, Sonnet, and Haiku.",
+  "author": {
+    "name": "NTCHz",
+    "url": "https://github.com/NTCHz"
+  },
+  "homepage": "https://github.com/NTCHz/off-by-none",
+  "repository": "https://github.com/NTCHz/off-by-none",
+  "license": "MIT",
+  "keywords": ["codex", "skill", "spec", "testing", "tdd", "verification"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "off-by-none",
+    "shortDescription": "Spec-faithful implementation with boundary tests",
+    "longDescription": "Forces test cases to be derived from the spec's literal wording before implementing, requires N-1/N/N+1 coverage on every numeric boundary, and gates the done-report behind pasted test output plus explicit Assumed and Seen-but-not-touched sections.",
+    "developerName": "NTCHz",
+    "category": "Productivity",
+    "capabilities": ["Interactive"],
+    "websiteURL": "https://github.com/NTCHz/off-by-none",
+    "defaultPrompt": [
+      "Implement SPEC.md and verify against every clause.",
+      "Fix this ticket — minimal change, full verification.",
+      "Re-check my implementation against the spec boundaries."
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "fcxo",
+  "owner": {
+    "name": "Ainova Systems",
+    "url": "https://github.com/ainova-systems"
+  },
+  "metadata": {
+    "description": "FCxO Toolkit marketplace - operational skills for fractional executives.",
+    "version": "0.2.9"
+  },
+  "plugins": [
+    {
+      "name": "fcxo-toolkit",
+      "source": {
+        "source": "github",
+        "repo": "ainova-systems/fcxo-toolkit"
+      },
+      "description": "Operational toolkit for fractional executives (CEO/CMO/CSO/CTO/COO/CFO): find and win clients (research, qualify, outreach, call prep, proposals), deliver and retain (status updates, decision reports, onboarding plans, renewal reviews, branded client reports), market yourself, and run the back-office of a solo practice. Role-aware, works standalone, shell-free so it runs the same in Claude Code and Claude Cowork, anchored on a lightweight markdown practice workspace.",
+      "version": "0.2.9",
+      "license": "MIT",
+      "author": {
+        "name": "Dmitrij Zykovic"
+      },
+      "homepage": "https://www.ainovasystems.com/fcxo-toolkit",
+      "repository": "https://github.com/ainova-systems/fcxo-toolkit",
+      "category": "productivity",
+      "keywords": [
+        "fractional",
+        "fractional-cxo",
+        "consulting",
+        "advisory",
+        "sales",
+        "proposals",
+        "client-reports",
+        "reports",
+        "invoicing",
+        "personal-brand"
+      ]
+    }
+  ]
+}

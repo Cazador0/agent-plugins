@@ -1,0 +1,82 @@
+{
+  "results": [
+    {
+      "id": "aaa",
+      "text": "To install n8n with Docker Compose, create a docker-compose.yml file with the n8n service and a PostgreSQL database.",
+      "tags": ["type:docs", "source:docs"],
+      "metadata": {"url": "https://docs.n8n.io/hosting/installation/server-setups/docker-compose/", "section": "hosting"}
+    },
+    {
+      "id": "bbb",
+      "text": "MCP Server Trigger discards incoming request headers, unlike Webhook Trigger, preventing valid MCP server use cases.",
+      "tags": ["type:github-issue", "source:github", "label:status:in-linear", "label:team:ai"],
+      "metadata": {
+        "url": "https://github.com/n8n-io/n8n/issues/12345",
+        "reactions_total": "15",
+        "of_those_plus1": "12",
+        "comments": "8",
+        "state": "open",
+        "author_association": "NONE"
+      }
+    },
+    {
+      "id": "ccc",
+      "text": "User reports webhook from VAPI to n8n not working despite correct setup.",
+      "tags": ["type:community-post", "source:discourse", "category:questions", "outcome:solved"],
+      "metadata": {"url": "https://community.n8n.io/t/webhook-to-vapi/119383", "views": "569", "like_count": "3", "has_accepted_answer": "True"}
+    },
+    {
+      "id": "ddd",
+      "text": "Built an automated invoice processing workflow using n8n with Google Sheets and Stripe integration.",
+      "tags": ["type:community-post", "source:discourse", "category:built-with-n8n", "outcome:unsolved"],
+      "metadata": {"url": "https://community.n8n.io/t/invoice-workflow/98765", "views": "1200", "like_count": "22", "vote_count": "8"}
+    },
+    {
+      "id": "eee",
+      "text": "New user asking about how to connect n8n to their local database.",
+      "tags": ["type:community-post", "source:discourse", "category:questions", "outcome:unsolved"],
+      "metadata": {"url": "https://community.n8n.io/t/connect-db/55555", "views": "45", "like_count": "0"}
+    },
+    {
+      "id": "fff",
+      "text": "Job finished leaks EventEmitter listeners in queue mode.",
+      "tags": ["type:github-issue", "source:github", "label:Stale"],
+      "metadata": {
+        "url": "https://github.com/n8n-io/n8n/issues/99999",
+        "reactions_total": "1",
+        "of_those_plus1": "1",
+        "comments": "2",
+        "state": "closed",
+        "state_reason": "completed",
+        "author_association": "NONE"
+      }
+    },
+    {
+      "id": "ggg",
+      "text": "Webhook endpoint changes not planned for current architecture.",
+      "tags": ["type:github-issue", "source:github"],
+      "metadata": {
+        "url": "https://github.com/n8n-io/n8n/issues/88888",
+        "reactions_total": "3",
+        "of_those_plus1": "2",
+        "comments": "4",
+        "state": "closed",
+        "state_reason": "not_planned",
+        "author_association": "MEMBER"
+      }
+    },
+    {
+      "id": "hhh",
+      "text": "No response issue with zero engagement.",
+      "tags": ["type:github-issue", "source:github"],
+      "metadata": {
+        "url": "https://github.com/n8n-io/n8n/issues/77777",
+        "reactions_total": "0",
+        "of_those_plus1": "0",
+        "comments": "0",
+        "state": "open",
+        "author_association": "NONE"
+      }
+    }
+  ]
+}

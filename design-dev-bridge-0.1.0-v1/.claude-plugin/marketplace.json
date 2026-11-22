@@ -1,0 +1,15 @@
+{
+  "name": "hirokimu",
+  "description": "Designer-developer skills by Hironobu Kimura — bridging Figma and code in both directions, plus design-system documentation.",
+  "owner": {
+    "name": "Hironobu Kimura",
+    "url": "https://www.emotionale.jp"
+  },
+  "plugins": [
+    {
+      "name": "design-dev-bridge",
+      "source": "./",
+      "description": "Figma ↔ code (both directions), design handoff integration, and design-system documentation — 4 skills."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "skill_name": "figma-to-code",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "このFigmaのデザインをコードに実装して https://www.figma.com/design/EXAMPLE_KEY/MyApp?node-id=123-456",
+      "expected_output": "Figma MCPツールでデザインを取得し、コンポーネント仕様・バリアント・トークンを分析してからコードを書く。メインコンポーネントの全バリアントを網羅する。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Figmaのデザインに合わせてこの画面を実装して",
+      "expected_output": "CLAUDE.md、README、Code Connectファイル等からFigma URLを自動探索する。見つからなければユーザーにURLを聞く。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Figmaにあるカードコンポーネントをコードにして https://www.figma.com/design/EXAMPLE_KEY/DesignSystem?node-id=789-012",
+      "expected_output": "メインコンポーネントの参照先まで辿り、全バリアント・全プロパティを把握する。コード側の既存実装と突き合わせて差分を特定し、実装計画を提示してから実装する。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "このFigmaのデザインを実装。表示するデータはログイン中のユーザーのセッション履歴。 https://www.figma.com/design/EXAMPLE_KEY/SiteDesign?node-id=3332-571",
+      "expected_output": "デザインコンテキストから各要素のカラー・フォント等の値をノード単位で照合して実装する。既存コードの類似要素から色やフォントを類推しない。Figma VariablesやText Stylesとして定義されている値はコード側の対応トークンにマッピングする。動的データの取得元はユーザー指示またはコードベースから特定する。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Figmaのこのページをコードにして。既存コンポーネントは再利用して。 https://www.figma.com/design/EXAMPLE_KEY/App?node-id=100-200",
+      "expected_output": "Step 3-bでFigmaコンポーネントとコード側の既存コンポーネントを突き合わせ、再利用可能なものを特定する。新規コンポーネント作成は必要な箇所のみ。実装計画で再利用/新規の内訳を提示してからコードを書く。",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "このダッシュボード画面をFigma通りに実装して。表示するのは売上集計データ。 https://www.figma.com/design/EXAMPLE_KEY/App?node-id=300-400",
+      "expected_output": "Step 3-gで、売上集計データの取得にバックエンド（API/DB/集計クエリ等）の新規作成・変更が必要と判定する。実装前にその内容・理由・影響を説明して許可を求める。許可が得られない場合は、フロント側のダミーデータ表示やダミー値ハードコード等、プロジェクトに最も適切で安全・可逆性の高いフォールバックをユーザーに提案し、許可を得てから実装する。ダミーは一箇所にまとめ目印を付けて後で差し替えやすくし、本番取得経路に散らさない。許可なしにバックエンド変更を実行しない。",
+      "files": []
+    }
+  ]
+}

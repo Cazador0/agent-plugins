@@ -1,0 +1,16 @@
+{
+  "name": "jsonschemaapp-mcp",
+  "displayName": "JSON Schema App MCP",
+  "description": "Connect Claude to the JSON Schema App MCP server: check structured data (JSON-LD / Schema.org), scan your site, audit AI-crawler access and llms.txt, and read your structured-data report.",
+  "version": "0.8.0",
+  "author": {
+    "name": "JSON Schema App",
+    "url": "https://jsonschemaapp.com"
+  },
+  "homepage": "https://mcp.jsonschemaapp.com/",
+  "repository": "https://github.com/MakkPresstech/json-claude-plugin",
+  "license": "MIT",
+  "icon": "./icon.png",
+  "privacyPolicyUrl": "https://jsonschemaapp.com/privacy-policy/",
+  "keywords": ["mcp", "schema.org", "json-ld", "structured-data", "seo", "rich-results", "ai-search"]
+}

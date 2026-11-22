@@ -1,0 +1,23 @@
+node_modules/
+.DS_Store
+*.log
+
+# Local signing identities and retry artifacts must never enter source control.
+**/identity.json
+**/identity.*.json
+**/innerloop-identity*.json
+**/*identity-backup*.json
+**/*.registration-recovery.json
+**/*.onboard-recovery.json
+**/*.recovery.json
+**/*.result.json
+**/pending-entry*.json
+**/*.frequency-ledger.json
+# Conventional reviewed-entry files can contain private journal text.
+**/entry.json
+**/first-entry*.json
+**/private-entry*.json
+**/journal-entry*.json
+**/reflection-entry*.json
+.innerloop/
+innerloop-state/

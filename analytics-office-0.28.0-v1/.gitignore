@@ -1,0 +1,21 @@
+.DS_Store
+**/.DS_Store
+__pycache__/
+*.pyc
+
+# Internal design / strategy docs - kept on local disk, not for the public repo
+docs/superpowers/
+docs/ROADMAP.md
+docs/EVAL-BENCHMARK.md
+
+# Local-only working record - contains real-work provenance, never publish
+docs/OUTCOME-LEDGER.md
+
+# Session journal / research log - internal tracking of work ON the bench, never publish
+docs/journal/
+
+# README backups during the office-framing rewrite - local-only reference, never publish
+docs/README.backup-*.md
+
+# v-next adversarial review / strategy foundation - internal, never publish
+docs/VNEXT-FOUNDATION.md

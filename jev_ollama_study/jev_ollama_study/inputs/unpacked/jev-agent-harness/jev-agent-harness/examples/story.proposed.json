@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "id": "STORY-001",
+  "title": "Fictional governed work example; targets are proposals",
+  "template_sha256": "556ac81948402af4572f3860bb77c5da11d5a33d92e0223020f0178222272a50",
+  "problem_statement": "People lose time resuming work because outcomes and evidence are incomplete.",
+  "goals": [
+    "Make each work brief measurable and each review resumable."
+  ],
+  "objectives": [
+    "Keep four outcomes with measurement windows and sufficient review evidence."
+  ],
+  "question_answers": {
+    "Q4": {
+      "answer": "Fictional test answer for Q4; this does not define the user's real question or answer.",
+      "evidence_reference": "Fictional fixture only; replace with the actual owner answer before adoption."
+    },
+    "Q16": {
+      "answer": "Fictional test answer for Q16; this does not define the user's real question or answer.",
+      "evidence_reference": "Fictional fixture only; replace with the actual owner answer before adoption."
+    }
+  },
+  "success_criteria": [
+    {
+      "id": "SC-001",
+      "outcome": "People submit complete work briefs.",
+      "metric": {
+        "name": "complete briefs",
+        "population": "first 20 briefs",
+        "comparator": ">=",
+        "target": 100,
+        "unit": "percent",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 1,
+        "unit": "days",
+        "anchor": "after each brief is submitted"
+      },
+      "measurement": "Audit the recorded outcomes and confirmation evidence.",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-002",
+      "outcome": "Requests reach the appropriate reviewer.",
+      "metric": {
+        "name": "correctly directed requests",
+        "population": "first 20 requests",
+        "comparator": ">=",
+        "target": 95,
+        "unit": "percent",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 1,
+        "unit": "minutes",
+        "anchor": "after a complete request is received"
+      },
+      "measurement": "Compare destinations with independently labelled expected destinations.",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-003",
+      "outcome": "Reviewers resume work without asking for missing evidence.",
+      "metric": {
+        "name": "resumable work transfers",
+        "population": "first 20 work transfers",
+        "comparator": ">=",
+        "target": 90,
+        "unit": "percent",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 14,
+        "unit": "days",
+        "anchor": "after initial adoption"
+      },
+      "measurement": "Record whether a reviewer requests additional evidence before starting.",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    },
+    {
+      "id": "SC-004",
+      "outcome": "Unsupported completion claims are prevented.",
+      "metric": {
+        "name": "unsupported completion claims",
+        "population": "first 20 completion attempts",
+        "comparator": "=",
+        "target": 0,
+        "unit": "claims",
+        "baseline": null
+      },
+      "timeframe": {
+        "amount": 14,
+        "unit": "days",
+        "anchor": "after initial adoption"
+      },
+      "measurement": "Compare each completion claim with the recorded acceptance evidence.",
+      "source_questions": [
+        "Q4",
+        "Q16"
+      ]
+    }
+  ],
+  "plan": [
+    "Define a complete brief.",
+    "Deliver the change and verify its acceptance cases.",
+    "Transfer evidence to an independent reviewer."
+  ],
+  "tasks": [
+    {
+      "id": "T001",
+      "description": "Implement the specified behavior.",
+      "phase": "implement",
+      "criterion_ids": [
+        "SC-001",
+        "SC-002",
+        "SC-003",
+        "SC-004"
+      ],
+      "scenario_ids": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "T002",
+      "description": "Verify every acceptance case and failure path.",
+      "phase": "verify",
+      "criterion_ids": [
+        "SC-001",
+        "SC-002",
+        "SC-003",
+        "SC-004"
+      ],
+      "scenario_ids": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [
+        "T001"
+      ]
+    },
+    {
+      "id": "T003",
+      "description": "Prepare design and code-review evidence for another session.",
+      "phase": "handoff",
+      "criterion_ids": [
+        "SC-001",
+        "SC-002",
+        "SC-003",
+        "SC-004"
+      ],
+      "scenario_ids": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [
+        "T002"
+      ]
+    }
+  ],
+  "breakdown": {
+    "inventory": [],
+    "assessments": [],
+    "fallback_reason": "No breakdown skills are installed in this fictional fixture. Use the explicit ordered tasks."
+  },
+  "acceptance_scenarios": [
+    {
+      "id": "AC-001",
+      "criterion_ids": [
+        "SC-001"
+      ],
+      "given": "a work item at the required stage",
+      "when": "the corresponding acceptance case is exercised",
+      "then": "the expected result and its evidence are recorded",
+      "verification": "Independently execute the case-specific check and inspect its evidence."
+    },
+    {
+      "id": "AC-002",
+      "criterion_ids": [
+        "SC-002"
+      ],
+      "given": "a work item at the required stage",
+      "when": "the corresponding acceptance case is exercised",
+      "then": "the expected result and its evidence are recorded",
+      "verification": "Independently execute the case-specific check and inspect its evidence."
+    },
+    {
+      "id": "AC-003",
+      "criterion_ids": [
+        "SC-003"
+      ],
+      "given": "a work item at the required stage",
+      "when": "the corresponding acceptance case is exercised",
+      "then": "the expected result and its evidence are recorded",
+      "verification": "Independently execute the case-specific check and inspect its evidence."
+    },
+    {
+      "id": "AC-004",
+      "criterion_ids": [
+        "SC-004"
+      ],
+      "given": "a work item at the required stage",
+      "when": "the corresponding acceptance case is exercised",
+      "then": "the expected result and its evidence are recorded",
+      "verification": "Independently execute the case-specific check and inspect its evidence."
+    }
+  ]
+}

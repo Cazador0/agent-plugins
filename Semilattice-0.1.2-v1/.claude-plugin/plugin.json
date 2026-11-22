@@ -1,0 +1,15 @@
+{
+  "name": "semilattice",
+  "displayName": "Semilattice",
+  "version": "0.1.2",
+  "description": "Simulate how users respond to product changes, concepts and decisions. Connects the Semilattice MCP server and adds a skill that turns a PRD, spec or idea into User Research and User Journey simulations.",
+  "author": {
+    "name": "Semilattice",
+    "email": "support@semilattice.ai",
+    "url": "https://semilattice.ai"
+  },
+  "homepage": "https://docs.semilattice.ai/mcp/introduction",
+  "privacyPolicyUrl": "https://semilattice.ai/privacy",
+  "license": "MIT",
+  "keywords": ["semilattice", "simulation", "user-research", "user-journey", "user-models", "mcp"]
+}

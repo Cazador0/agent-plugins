@@ -1,0 +1,89 @@
+# constant-stub-guard
+#
+# OPTIONAL ast-grep accelerator. Surfaces CANDIDATE guard/permission/auth
+# functions whose body returns a constant literal. The SKILL.md
+# "Structural verification (Tier 1)" Grep+Read reasoning is the primary,
+# required path and finalizes the label; these rules are never required and
+# their absence changes no verdict.
+#
+# Maps to drift class: hardcode-debt
+#
+# ast-grep CANNOT assert "declared parameters are unused" or trace a
+# module-level const back to a literal. These rules therefore surface
+# candidates only; the LLM confirms (a) the declared parameters are
+# unreferenced on the return path and (b) every return resolves to a literal
+# (directly, via a literal-bound local, or via a module-level const), per
+# grepFallback steps 3-4 in SKILL.md.
+
+id: constant-stub-guard-js
+language: javascript
+severity: warning
+message: >-
+  Guard/decision function appears to return a constant literal. If the function
+  also ignores its declared parameters, the verdict is input-independent: any
+  call-site reject branch is dead code and the gate admits everyone.
+note: >-
+  drift-class: hardcode-debt. CANDIDATE only. Confirm with targeted Read that
+  the declared parameters are never referenced on the return path and that the
+  returned value traces to a literal (direct, via a literal-bound local, or via
+  a module-level const bound only to a literal, including a numeric sentinel).
+  A ternary, comparison, or membership test on a parameter, or a value built
+  from a parameter, is input-dependent and is NOT a constant stub.
+rule:
+  any:
+    - pattern: function $NAME($$$PARAMS) { return $LIT }
+    - pattern: function $NAME($$$PARAMS) { const $V = $LIT; return $V; }
+    - pattern: function $NAME($$$PARAMS) { let $V = $LIT; return $V; }
+    - pattern: const $NAME = ($$$PARAMS) => $LIT
+    - pattern: const $NAME = ($$$PARAMS) => { return $LIT }
+constraints:
+  LIT:
+    regex: ^(true|false|[0-9]+|"[^"]*"|'[^']*')$
+
+---
+id: constant-stub-guard-ts
+language: typescript
+severity: warning
+message: >-
+  Guard/decision function appears to return a constant literal. If the function
+  also ignores its declared parameters, the verdict is input-independent: any
+  call-site reject branch is dead code and the gate admits everyone.
+note: >-
+  drift-class: hardcode-debt. CANDIDATE only. Same confirmation as
+  constant-stub-guard-js applies (unused params + literal-trace).
+rule:
+  any:
+    - pattern: function $NAME($$$PARAMS) { return $LIT }
+    - pattern: function $NAME($$$PARAMS) { const $V = $LIT; return $V; }
+    - pattern: const $NAME = ($$$PARAMS) => $LIT
+    - pattern: const $NAME = ($$$PARAMS) => { return $LIT }
+constraints:
+  LIT:
+    regex: ^(true|false|[0-9]+|"[^"]*"|'[^']*')$
+
+---
+id: constant-stub-guard-py
+language: python
+severity: warning
+message: >-
+  Guard/decision function appears to return a constant literal. If the function
+  also ignores its declared parameters, the verdict is input-independent: any
+  call-site reject branch is dead code and the gate admits everyone.
+note: >-
+  drift-class: hardcode-debt. CANDIDATE only. Confirm with targeted Read that
+  declared parameters are unreferenced on the return path and that the return
+  traces to a literal (direct or via a literal-bound local/module const,
+  including a numeric sentinel). A comparison/membership/ternary on a parameter
+  is input-dependent and is NOT a constant stub.
+rule:
+  any:
+    - pattern: |
+        def $NAME($$$PARAMS):
+            return $LIT
+    - pattern: |
+        def $NAME($$$PARAMS):
+            $V = $LIT
+            return $V
+constraints:
+  LIT:
+    regex: ^(True|False|[0-9]+|"[^"]*"|'[^']*')$

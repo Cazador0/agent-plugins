@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "token-saver-marketplace",
+  "description": "Marketplace entry for the token-saver plugin",
+  "owner": {
+    "name": "asdjasdsad"
+  },
+  "plugins": [
+    {
+      "name": "token-saver",
+      "description": "Reduce input token consumption in long Claude Code / CodeBuddy sessions through compact output, layered conversation snapshots (detailed + distilled), selective export, and a concept-organized cross-session Q&A knowledge base",
+      "author": {
+        "name": "asdjasdsad"
+      },
+      "category": "productivity",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/asdjasdsad/token-saver.git"
+      },
+      "homepage": "https://github.com/asdjasdsad/token-saver"
+    }
+  ]
+}

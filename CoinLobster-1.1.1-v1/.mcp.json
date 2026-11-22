@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "coinlobster": {
+      "type": "http",
+      "url": "https://coinlobster.com/mcp"
+    }
+  }
+}

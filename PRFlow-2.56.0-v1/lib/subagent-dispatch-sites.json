@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "sites": [
+    {
+      "dispatcher": "skills/retrospective-weekly/SKILL.md",
+      "skill": "retrospective",
+      "handoff": "by-path",
+      "subagent_type": "unspecified"
+    },
+    {
+      "dispatcher": "skills/retrospective-weekly/SKILL.md",
+      "skill": "retrospective-audit",
+      "handoff": "by-path",
+      "subagent_type": "unspecified"
+    },
+    {
+      "dispatcher": "skills/implement/references/phase-4-finalization.md",
+      "skill": "docs",
+      "handoff": "by-path",
+      "subagent_type": "unspecified"
+    },
+    {
+      "dispatcher": "skills/implement/references/phase-4-finalization.md",
+      "skill": "pr-description",
+      "handoff": "by-path",
+      "subagent_type": "unspecified"
+    },
+    {
+      "dispatcher": "skills/review/phases/phase-3-agents.md",
+      "skill": "requesting-code-review",
+      "handoff": "resolved-command",
+      "subagent_type": "general-purpose"
+    },
+    {
+      "dispatcher": "skills/review-and-fix/references/shadow-review.md",
+      "skill": "requesting-code-review",
+      "handoff": "inherited",
+      "subagent_type": "unspecified"
+    },
+    {
+      "dispatcher": "skills/review-and-fix/references/loop-control.md",
+      "skill": "review",
+      "handoff": "by-path",
+      "subagent_type": "prflow:review-engine"
+    },
+    {
+      "dispatcher": "skills/review-and-fix/references/shadow-review.md",
+      "skill": "review",
+      "handoff": "by-path",
+      "subagent_type": "prflow:review-engine"
+    }
+  ],
+  "declared_non_dispatch": []
+}

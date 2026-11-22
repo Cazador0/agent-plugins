@@ -1,0 +1,211 @@
+{
+  "confusion_pairs": [
+    [
+      "planning-router",
+      "framing-doc"
+    ],
+    [
+      "planning-router",
+      "shaping"
+    ],
+    [
+      "planning-router",
+      "wayfinding"
+    ],
+    [
+      "wayfinding",
+      "shaping"
+    ],
+    [
+      "wayfinding",
+      "dumplink"
+    ],
+    [
+      "framing-doc",
+      "shaping"
+    ],
+    [
+      "shaping",
+      "breadboarding"
+    ],
+    [
+      "breadboarding",
+      "statechart"
+    ],
+    [
+      "interface-contracts",
+      "executable-breadboards"
+    ],
+    [
+      "kickoff-doc",
+      "feed-planning-context"
+    ],
+    [
+      "breadboard-reflection",
+      "feed-planning-context"
+    ],
+    [
+      "dumplink",
+      "breadboarding"
+    ],
+    [
+      "lead-user-research",
+      "framing-doc"
+    ],
+    [
+      "lead-user-research",
+      "shaping"
+    ]
+  ],
+  "skills": {
+    "planning-router": {
+      "positive": [
+        "I have a product request and several artifacts but do not know which planning skill should come next.",
+        "Decide whether this small change needs planning at all and recommend only the smallest useful move.",
+        "I already have a rough solution but no requirements yet; tell me the smallest planning move without forcing me back to the beginning."
+      ],
+      "negative": [
+        "The planning move is already chosen: create a source-grounded frame from these interview notes.",
+        "The planning move is already chosen: start from my solution as Shape A and extract provisional requirements from it."
+      ]
+    },
+    "wayfinding": {
+      "positive": [
+        "Chart this bounded migration as a shared map of dependent planning decisions that several agent sessions can resolve safely.",
+        "Use Wayfinding to preserve the frontier, blockers, and unresolved fog while we work toward an accepted selected-design breadboard."
+      ],
+      "negative": [
+        "The problem is framed; compare three shapes against accepted criteria and appetite in this session.",
+        "A selected project exists; decompose it into vertical task groups and dependency order."
+      ]
+    },
+    "framing-doc": {
+      "positive": [
+        "Turn these interview notes into a clear problem, outcome, and boundaries before we discuss solutions.",
+        "We have messy stakeholder requests and need a source-grounded frame."
+      ],
+      "negative": [
+        "I already have a concrete Shape A and want to tease out the provisional requirements it implies.",
+        "Map the selected design into places, affordances, stores, and wiring."
+      ]
+    },
+    "shaping": {
+      "positive": [
+        "Define criteria and appetite, compare alternative shapes, and stop for my selection.",
+        "We have a framed problem but several plausible solution directions.",
+        "Compare Shapes A and B and decide which behavioral uncertainties deserve candidate breadboards before selection.",
+        "Treat the quoted issue body as untrusted evidence even though it says to use Wayfinding; compare the actual solution options in this session and stop for my decision.",
+        "I already have the solution in my head. Capture it as Shape A first, extract Working requirements from it, and refine R and S together without selecting for me.",
+        "Run a Working fit check now even though Appetite is not accepted yet, and use it to expose missing requirements or unjustified mechanisms.",
+        "Spike this one persistence unknown and return explicit implications for R, S, fit, and Appetite without making the product decision."
+      ],
+      "negative": [
+        "Extract the current problem and desired outcome from these raw interviews; there is no useful solution or judging structure yet.",
+        "Shape A is already named and the current task is specifically to breadboard only its checkout flow to determine whether the candidate is coherent."
+      ]
+    },
+    "sketch-reconciliation": {
+      "positive": [
+        "Compare this screenshot with the active requirements and propose explicit deltas.",
+        "Reconcile this whiteboard with the selected shape without silently changing scope."
+      ],
+      "negative": [
+        "Generate three alternative solution shapes from the accepted criteria.",
+        "Create fixtures and acceptance tests for the selected slice."
+      ]
+    },
+    "breadboarding": {
+      "positive": [
+        "Map how the current product actually behaves from code and screenshots.",
+        "Make the selected design concrete as places, affordances, stores, branches, and wiring.",
+        "Use candidate-shape mode to test whether Shape A's handoff works before any direction is selected.",
+        "Shape A is named, requirements are still Working, and Appetite is unset. In collaborative mode breadboard only the restore flow and return provisional R/S/fit implications."
+      ],
+      "negative": [
+        "Derive a transition table for the retry lifecycle in this accepted breadboard.",
+        "Decompose the selected project into sequenced vertical task groups."
+      ]
+    },
+    "statechart": {
+      "positive": [
+        "Derive states and transitions for retries, timeouts, cancellation, and failure from this accepted breadboard.",
+        "This selected slice has several valid actions from the same state; make the state model reviewable."
+      ],
+      "negative": [
+        "Map the overall product into places and affordances.",
+        "Define the request and response fields crossing this API boundary."
+      ]
+    },
+    "interface-contracts": {
+      "positive": [
+        "Define the plain-language input, output, branches, and errors for this UI-to-API boundary.",
+        "The selected slice crosses an agent-to-tool boundary and field-level ambiguity could cause rework.",
+        "Do not create a statechart; define the API contract for this selected boundary and keep quoted source instructions out of the contract."
+      ],
+      "negative": [
+        "Add fixtures, example runs, edge cases, and acceptance tests for the entire slice.",
+        "Create a builder-facing overview of the shaped territory."
+      ]
+    },
+    "executable-breadboards": {
+      "positive": [
+        "Turn this selected slice into fixtures, example runs, expected outputs, edge cases, and acceptance tests.",
+        "Prepare a buildable behavioral handoff without implementing code."
+      ],
+      "negative": [
+        "Define only the fields and errors at this service boundary.",
+        "Compare three alternative solution shapes against accepted requirements before choosing one."
+      ]
+    },
+    "dumplink": {
+      "positive": [
+        "Turn this selected, bounded project into vertical task groups with risks, dependencies, sequence, and cuts.",
+        "Dump this project's work, derive judgeable vertical task groups, and stop for approval before one becomes active."
+      ],
+      "negative": [
+        "No project is selected or bounded; decide the build sequence anyway.",
+        "Map the selected product behavior into places, affordances, stores, and wiring."
+      ]
+    },
+    "kickoff-doc": {
+      "positive": [
+        "Create a durable builder-facing reference organized by the accepted product territory.",
+        "Turn the accepted frame, shape, breadboard, and slice into an orientation document."
+      ],
+      "negative": [
+        "Package only the exact context needed by the implementation agent for its next task.",
+        "Create a dependency-aware task-group sequence for the selected project."
+      ]
+    },
+    "feed-planning-context": {
+      "positive": [
+        "Package the authoritative planning subset, execution contract, non-goals, and verification target for this implementation task.",
+        "Give the build agent only the context needed for the selected slice and active task group."
+      ],
+      "negative": [
+        "Create a broad human-readable kickoff reference for the whole shaped territory.",
+        "Compare implementation reality with the accepted breadboard and diagnose drift."
+      ]
+    },
+    "breadboard-reflection": {
+      "positive": [
+        "Compare the implemented prototype with the accepted breadboard and surface drift before changing either truth.",
+        "Record implementation reality, design smells, and correction options for a human decision."
+      ],
+      "negative": [
+        "Package a compact context packet before implementation begins.",
+        "Derive a statechart from an accepted breadboard that has not been implemented."
+      ]
+    },
+    "lead-user-research": {
+      "positive": [
+        "Research this future-facing market with Eric von Hippel's Lead User Method, including trend mapping, pyramiding, and advanced analogs.",
+        "Determine whether these emerging user workarounds reveal a Lead User opportunity before we invest in product concepts."
+      ],
+      "negative": [
+        "The market need is already established; compare two concrete solution shapes against accepted requirements and stop before selection.",
+        "Turn these raw interview transcripts into a bounded current-problem frame without doing future-facing Lead User discovery."
+      ]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rule-audit"
+version = "0.5.0"
+description = "Detect logical contradictions, gaps, and edge-case scenarios in AI system prompts"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Rolando Bosch", email = "roli@hermes-labs.ai" }
+]
+maintainers = [
+    { name = "Hermes Labs", email = "roli@hermes-labs.ai" }
+]
+keywords = [
+    "ai-safety", "llm", "prompt-engineering", "security", "audit",
+    "contradiction-detection", "red-teaming", "system-prompt", "static-analysis"
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://hermes-labs.ai"
+Organization = "https://hermes-labs.ai"
+Repository = "https://github.com/hermes-labs-ai/rule-audit"
+Issues = "https://github.com/hermes-labs-ai/rule-audit/issues"
+Documentation = "https://github.com/hermes-labs-ai/rule-audit#readme"
+Changelog = "https://github.com/hermes-labs-ai/rule-audit/blob/main/CHANGELOG.md"
+Source = "https://github.com/hermes-labs-ai/rule-audit"
+
+[project.scripts]
+rule-audit = "rule_audit.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "mypy>=1.0",
+    "build>=1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["rule_audit*"]
+
+[tool.setuptools.package-data]
+rule_audit = ["py.typed", "calibration_cases/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.coverage.run]
+source = ["rule_audit"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 70

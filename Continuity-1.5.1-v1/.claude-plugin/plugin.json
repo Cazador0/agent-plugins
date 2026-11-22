@@ -1,0 +1,30 @@
+{
+  "name": "continuity",
+  "displayName": "Continuity",
+  "version": "1.5.1",
+  "description": "Durable project state across AI sessions: decisions, constraints, and rejected paths, versioned in git as plain markdown. Not a memory tool — it answers what is true about the project now, and what must not change.",
+  "license": "MIT",
+  "author": {
+    "name": "vikash",
+    "email": "vikcena01@gmail.com"
+  },
+  "keywords": [
+    "project-state",
+    "decisions",
+    "constraints",
+    "resume",
+    "session",
+    "continuity",
+    "memory",
+    "git",
+    "mcp"
+  ],
+  "mcpServers": {
+    "continuity": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/mcp.js"
+      ]
+    }
+  }
+}

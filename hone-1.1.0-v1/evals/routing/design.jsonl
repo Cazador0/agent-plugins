@@ -1,0 +1,22 @@
+{"id": "des-p01", "skill": "design", "label": "positive", "query": "I have an idea for a habit tracker — make it feel premium and tactile, not AI-generated."}
+{"id": "des-p02", "skill": "design", "label": "positive", "query": "Help me pick a design direction before I start building this app."}
+{"id": "des-p03", "skill": "design", "label": "positive", "query": "I need a design system and a brand voice for my new project."}
+{"id": "des-p04", "skill": "design", "label": "positive", "query": "Here's my product spec — figure out what the app should look and sound like."}
+{"id": "des-p05", "skill": "design", "label": "positive", "query": "Every app I generate ends up the same purple-gradient dark SaaS look. How do I get something distinctive?"}
+{"id": "des-p06", "skill": "design", "label": "positive", "query": "Lock in fonts, colors, and motion rules before we write any components."}
+{"id": "des-p07", "skill": "design", "label": "positive", "query": "Show me a few named visual directions I can open in a browser and compare."}
+{"id": "des-p08", "skill": "design", "label": "positive", "query": "Define the voice and microcopy rules for my app so the copy stops sounding generic."}
+{"id": "des-p09", "skill": "design", "label": "positive", "query": "Starting a new project — I want the taste constraints decided before building."}
+{"id": "des-p10", "skill": "design", "label": "positive", "query": "My prototype has no consistent look. Help me define one and write it down."}
+{"id": "des-p11", "skill": "design", "label": "positive", "query": "What should the design language be for a calm meditation app aimed at nurses on night shift?"}
+{"id": "des-p12", "skill": "design", "label": "positive", "query": "We're rebranding — explore some directions and lock a new system."}
+{"id": "des-n01", "skill": "design", "label": "negative", "query": "Center this div vertically."}
+{"id": "des-n02", "skill": "design", "label": "negative", "query": "Convert this mockup screenshot into Tailwind classes."}
+{"id": "des-n03", "skill": "design", "label": "negative", "query": "Export my Figma frames as PNGs."}
+{"id": "des-n04", "skill": "design", "label": "negative", "query": "What's the contrast ratio between #E8362D and white?"}
+{"id": "des-n05", "skill": "design", "label": "negative", "query": "Write CSS for a responsive 3-column grid."}
+{"id": "des-n06", "skill": "design", "label": "negative", "query": "Fix the layout bug where the sidebar overlaps content on mobile."}
+{"id": "des-n07", "skill": "design", "label": "negative", "query": "Should I use MUI or shadcn/ui for this project?"}
+{"id": "des-n08", "skill": "design", "label": "negative", "query": "Compress these hero images without visible quality loss."}
+{"id": "des-n09", "skill": "design", "label": "negative", "query": "Upgrade the project from Tailwind v3 to v4."}
+{"id": "des-n10", "skill": "design", "label": "negative", "query": "Write alt text for the images on the landing page."}

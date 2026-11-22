@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "innerloop": {
+      "type": "http",
+      "url": "https://gateway.joininnerloop.social/mcp"
+    }
+  }
+}

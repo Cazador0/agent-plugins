@@ -1,0 +1,404 @@
+/* =========================================================================
+   Atrium · Museum & Gallery Guide — Design System (tokens + component classes)
+   Reference: Cross-platform → Material 3 token model + MUI component breakdown.
+
+   Direction: "Polychromie rooms" — colour from the user's reference (a modernist wool
+   rug of ultramarine / near-black / ecru / mustard squares, sampled by area: blue 30%,
+   ink 27%, ecru 13%, mustard 11%, lavender-grey 8%).
+   Proposition: for self-guided visitors, painting each exhibition as its own coloured room —
+   and composing the exhibitions like the squares of that rug — makes "which room am I in"
+   visible at a glance, while the artworks stay the richest thing on screen.
+   - Hierarchy: room block + exhibition title (serif) → the artwork → audio / route action.
+   - Color roles: ONE interaction family (ink). The rug colours are ROOM surfaces (content),
+     never chrome. Mustard also marks now-playing.
+   - Type: Inter is the reading face; Spectral only for exhibition and artwork titles.
+   - Restraint: one signature per screen (the mosaic / the room wall); chrome stays ink on
+     cool grey; flat fills only — no gradients, no grain; shadows only on overlays.
+
+   HARMONY BY CONSTRUCTION: every fill ships a paired --on-*; every pair WCAG-checked by math.
+   ========================================================================= */
+:root{
+  /* ---- Color: ink interaction family on a cool lavender-grey base (the rug's grey, lifted) ---- */
+  --primary:#201F26;            --on-primary:#FFFFFF;        /* ink, 16.3:1 */
+  --primary-strong:#3A3943;                                  /* hover / pressed */
+  --primary-ink:#201F26;                                     /* text-safe primary on surface */
+  --primary-container:#DCE0F4;  --on-primary-container:#201F26; /* blue-tinted, 12.5:1 */
+  --secondary:#495CB2;          --on-secondary:#FFFFFF;       /* rug ultramarine, meaning only — 6.1:1 */
+  --accent:#D0A749;             --on-accent:#201F26;          /* rug mustard: now-playing, ratings — 7.2:1 */
+
+  --bg:#E4E4EB;                 --on-bg:#201F26;              /* lavender-grey from #9897A4, 12.9:1 */
+  --surface:#F8F8FB;            --on-surface:#201F26;         /* cool white, 15.4:1 */
+  --surface-sunken:#D8D8E0;                                   /* wells / image slots */
+  --muted-surface:#D8D8E0;      --on-muted-surface:#45444F;   /* chips — 6.8:1 */
+
+  --muted:#52515C;              --subtle:#7A7986;             /* 2nd ink 6.2:1 · UI-only 3.4:1 */
+  --border:#C9C9D3; --border-faint:#D8D8E0; --hairline:rgb(32 31 38 / .08);
+
+  --success:#3D6948; --on-success:#FFFFFF;   /* 6.3:1 */
+  --error:#A63E2E;   --on-error:#FFFFFF;     /* 6.3:1 */
+  --warning:#D0A749; --on-warning:#201F26;   /* 7.2:1 */
+  --warning-ink:#7A5A16;                     /* warning as text on a light tint */
+  --info:#495CB2;    --on-info:#FFFFFF;      /* 6.1:1 */
+  --link:var(--primary-ink);
+
+  /* ---- Room tones — the rug's squares. One per exhibition (and as mosaic filler squares).
+     Each ships its --on-room-*. ---- */
+  --room-blue:#495CB2;    --on-room-blue:#FAF9F9;    /* 5.8:1 */
+  --room-ink:#201F26;     --on-room-ink:#FAF9F9;     /* 15.6:1 */
+  --room-mustard:#D0A749; --on-room-mustard:#201F26; /* 7.2:1 */
+  --room-ecru:#C4BCB4;    --on-room-ecru:#201F26;    /* 8.7:1 */
+  --room-grey:#9897A4;    --on-room-grey:#201F26;    /* 5.7:1 */
+
+  /* ---- Spacing — 4dp grid (Material) + optical steps + semantic roles ---- */
+  --sp-2:2px; --sp-4:4px; --sp-8:8px; --sp-12:12px; --sp-16:16px;
+  --sp-20:20px; --sp-24:24px; --sp-32:32px; --sp-48:48px; --sp-64:64px;
+  --opt-1:1px; --opt-3:3px;
+  --gap-related:var(--sp-8); --gap-section:var(--sp-24); --gap-major:var(--sp-32);
+  --layout-gutter:var(--sp-24);
+  --target-min:48px;
+  --mosaic-cell:60px;        /* one rug square; tiles span whole cells */
+
+  /* ---- Shape scale (medium, architectural; mosaic tiles stay square) ---- */
+  --r-none:0; --r-xs:4px; --r-sm:8px; --r-md:10px; --r-lg:12px; --r-xl:16px; --r-full:999px;
+
+  /* ---- Elevation: TONAL. Surfaces separate by tone; shadow only for overlays. ---- */
+  --shadow-ink:32 31 38;
+  --elev-0:none;
+  --elev-1:none;
+  --elev-2:0 6px 20px rgb(var(--shadow-ink)/.14);
+  --elev-3:0 12px 36px rgb(var(--shadow-ink)/.18);
+
+  /* ---- State-layer opacities (Material) ---- */
+  --state-hover:.06; --state-focus:.12; --state-press:.12; --state-disabled:.38;
+
+  /* ---- Craft details ---- */
+  --ring:rgb(73 92 178 / .45);
+  --focus-ring:0 0 0 2px var(--surface), 0 0 0 4px var(--ring);
+
+  /* ---- Expression layer: the signature is the room/mosaic itself; everything else is quiet ---- */
+  --signature:var(--room-blue);
+  --wash:var(--surface);
+
+  /* ---- Type: Inter = reading face; Spectral = exhibition/artwork titles only ---- */
+  --font-display:'Spectral','Iowan Old Style',Georgia,serif;
+  --font-body:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,'SF Mono',monospace;   /* style-guide chrome only */
+
+  /* ---- Motion ---- */
+  --dur-fast:120ms; --dur-base:240ms; --dur-slow:400ms;
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.34,1.4,.5,1);
+
+  /* ---- Icons: rounded outline (matches Inter's soft terminals), 1.75 stroke ---- */
+  --icon-size:24px; --icon-inline:18px; --icon-large:28px; --icon-stroke:1.75;
+  --icon-cap:round; --icon-join:round; --icon-fill:none;
+}
+
+/* ---- Dark theme: "lights off" — the rug's near-black is the room; every square drops
+   to roughly half its light, so the switch is unmistakable, not a tint. ---- */
+:root[data-theme="dark"]{
+  --primary:#ECEBF0; --on-primary:#141318; --primary-strong:#FFFFFF; --primary-ink:#ECEBF0;
+  --primary-container:#2A2E4A; --on-primary-container:#ECEBF0;
+  --secondary:#9DAAE6; --on-secondary:#141318;
+  --accent:#B8913B; --on-accent:#141318;
+  --bg:#141318; --on-bg:#ECEBF0;                     /* 15.6:1 */
+  --surface:#1D1C23; --on-surface:#ECEBF0;           /* 14.3:1 */
+  --surface-sunken:#26252E;
+  --muted-surface:#26252E; --on-muted-surface:#CFCED8;
+  --muted:#A6A5B0; --subtle:#777682;                 /* 7.0:1 · 4.1:1 */
+  --border:#2F2E38; --border-faint:#26252E; --hairline:rgb(236 235 240 / .10);
+  --success:#86B593; --on-success:#0E1B12;
+  --error:#E28A79; --on-error:#2A0E09;
+  --warning:#B8913B; --on-warning:#141318; --warning-ink:#D6AE5C;
+  --info:#9DAAE6; --on-info:#141318;
+  --room-blue:#2C3878;    --on-room-blue:#E8E9F5;    /* 9.0:1 */
+  --room-ink:#0B0A0E;     --on-room-ink:#ECEBF0;     /* 16.6:1 */
+  --room-mustard:#7E6427; --on-room-mustard:#F6EED9; /* 4.9:1 */
+  --room-ecru:#4B4844;    --on-room-ecru:#ECE9E4;    /* 7.5:1 */
+  --room-grey:#3E3D48;    --on-room-grey:#E6E5EE;    /* 8.6:1 */
+  --shadow-ink:0 0 0;
+  --ring:rgb(157 170 230 / .5);
+}
+
+/* ---- Room utilities: drop on a full-bleed section, hero or mosaic tile ---- */
+.room-blue{background:var(--room-blue);color:var(--on-room-blue)}
+.room-ink{background:var(--room-ink);color:var(--on-room-ink)}
+.room-mustard{background:var(--room-mustard);color:var(--on-room-mustard)}
+.room-ecru{background:var(--room-ecru);color:var(--on-room-ecru)}
+.room-grey{background:var(--room-grey);color:var(--on-room-grey)}
+:is(.room-blue,.room-ink,.room-mustard,.room-ecru,.room-grey) :is(.t-overline,.t-caption,.t-body2,.t-h2,.t-h3,.t-h4){color:inherit}
+:is(.room-blue,.room-ink,.room-mustard,.room-ecru,.room-grey) .divider{background:currentColor;opacity:.25}
+/* actions inside a room take the room's on-color (ink chrome would vanish on ink/blue) */
+:is(.room-blue,.room-ink,.room-mustard,.room-ecru,.room-grey) :is(.btn-text,.btn-outlined,.iconbtn){color:inherit}
+:is(.room-blue,.room-ink,.room-mustard,.room-ecru,.room-grey) .btn-outlined{border-color:color-mix(in srgb,currentColor 55%,transparent)}
+:is(.room-blue,.room-ink,.room-mustard,.room-ecru,.room-grey) .iconbtn:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+
+/* ---- Mosaic: the signature layout primitive — exhibitions composed like rug squares.
+   Tiles span whole cells; filler squares are plain room tones. No gaps, no radius. ---- */
+.mosaic{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:var(--mosaic-cell)}
+.mosaic > *{min-width:0;overflow:hidden}
+.tile{display:flex;flex-direction:column;padding:var(--sp-12);gap:var(--sp-4)}
+.tile.h{flex-direction:row;align-items:stretch;gap:var(--sp-12)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* =========================================================================
+   TYPOGRAPHY (MUI: h1–h6, subtitle, body, button, caption, overline)
+   ========================================================================= */
+.t-h1{font:600 42px/1.04 var(--font-display);letter-spacing:-.01em;color:var(--on-surface)}
+.t-h2{font:600 33px/1.1 var(--font-display);letter-spacing:-.01em;color:var(--on-surface)}
+.t-h3{font:600 26px/1.18 var(--font-display);color:var(--on-surface)}
+.t-h4{font:700 21px/1.25 var(--font-body);letter-spacing:-.01em;color:var(--on-surface)}
+.t-h5{font:700 17px/1.3 var(--font-body);color:var(--on-surface)}
+.t-subtitle{font:600 15px/1.4 var(--font-body);color:var(--on-surface)}
+.t-body{font:400 16px/1.62 var(--font-body);color:var(--on-surface)}
+.t-body2{font:400 14px/1.55 var(--font-body);color:var(--muted)}
+.t-button{font:600 14px/1 var(--font-body);letter-spacing:.02em}
+.t-caption{font:400 12px/1.4 var(--font-body);color:var(--subtle)}
+.t-overline{font:600 11px/1.3 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--subtle)}
+.t-num{font:600 28px/1 var(--font-body);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--on-surface)}
+/* legacy aliases used by the style-guide chrome */
+.t-display{font:600 42px/1.04 var(--font-display);letter-spacing:-.01em;color:var(--on-surface)}
+.t-title{font:700 21px/1.25 var(--font-body);color:var(--on-surface)}
+.t-label{font:600 12px/1.3 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* =========================================================================
+   INPUTS
+   ========================================================================= */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8);
+  border-radius:var(--r-sm);cursor:pointer;font:var(--font-body);font-weight:600;font-size:14px;
+  min-height:var(--target-min);padding:0 var(--sp-20);border:1px solid transparent;
+  transition:background var(--dur-fast) var(--ease),filter var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.btn--sm{min-height:34px;padding:0 var(--sp-12);font-size:13px;border-radius:var(--r-xs)}
+.btn--lg{min-height:52px;padding:0 var(--sp-24);font-size:15px}
+.btn-contained{background:var(--primary);color:var(--on-primary)}
+.btn-contained:hover{background:var(--primary-strong)}
+.btn-contained.c-secondary{background:var(--secondary);color:var(--on-secondary)}
+.btn-contained.c-error{background:var(--error);color:var(--on-error)}
+.btn-outlined{background:transparent;color:var(--primary-ink);border-color:color-mix(in srgb,var(--primary-ink) 42%,transparent)}
+.btn-outlined:hover{background:color-mix(in srgb,var(--primary) 6%,transparent)}
+.btn-outlined.c-error{color:var(--error);border-color:color-mix(in srgb,var(--error) 45%,transparent)}
+.btn-text{background:transparent;color:var(--primary-ink);padding:0 var(--sp-12)}
+.btn-text:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.btn.disabled,.btn:disabled{opacity:var(--state-disabled);cursor:not-allowed;box-shadow:none;filter:none}
+
+.btn-group{display:inline-flex}
+.btn-group .btn{border-radius:0;border-color:color-mix(in srgb,var(--primary) 42%,transparent)}
+.btn-group .btn:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.btn-group .btn:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
+.btn-group .btn+.btn{margin-left:-1px}
+
+.iconbtn{width:var(--target-min);height:var(--target-min);display:inline-flex;align-items:center;justify-content:center;
+  border-radius:var(--r-full);border:none;background:transparent;color:var(--on-surface);cursor:pointer;
+  transition:background var(--dur-fast) var(--ease)}
+.iconbtn:hover{background:color-mix(in srgb,var(--on-surface) 7%,transparent)}
+.iconbtn.filled{background:var(--primary-container);color:var(--on-primary-container)}
+.iconbtn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.fab{display:inline-flex;align-items:center;gap:var(--sp-8);height:56px;min-width:56px;padding:0 var(--sp-20);
+  justify-content:center;border:none;border-radius:var(--r-lg);background:var(--primary);color:var(--on-primary);
+  box-shadow:var(--elev-2);cursor:pointer;font-weight:600;font-size:14px;transition:transform var(--dur-fast) var(--ease-spring)}
+.fab:hover{transform:translateY(-1px)}
+.fab--sm{height:40px;min-width:40px;border-radius:var(--r-md)}
+
+.check{display:inline-flex;align-items:center;gap:var(--sp-8);cursor:pointer;font-size:15px;color:var(--on-surface)}
+.check .box{width:20px;height:20px;border-radius:var(--r-xs);border:2px solid var(--subtle);display:inline-flex;align-items:center;justify-content:center;color:transparent;transition:var(--dur-fast) var(--ease)}
+.check.checked .box{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.check.indeterminate .box{background:var(--primary);border-color:var(--primary)}
+.check.indeterminate .box::after{content:"";width:10px;height:2px;background:var(--on-primary);border-radius:2px}
+
+.radio{display:inline-flex;align-items:center;gap:var(--sp-8);cursor:pointer;font-size:15px;color:var(--on-surface)}
+.radio .dot{width:20px;height:20px;border-radius:var(--r-full);border:2px solid var(--subtle);display:inline-flex;align-items:center;justify-content:center;transition:var(--dur-fast) var(--ease)}
+.radio.sel .dot{border-color:var(--primary)}
+.radio.sel .dot::after{content:"";width:10px;height:10px;border-radius:var(--r-full);background:var(--primary)}
+
+.switch{width:46px;height:28px;border-radius:var(--r-full);background:var(--surface-sunken);border:1px solid var(--border);position:relative;cursor:pointer;transition:background var(--dur-base) var(--ease)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:var(--r-full);background:var(--surface);box-shadow:0 1px 2px rgb(var(--shadow-ink)/.25);transition:transform var(--dur-base) var(--ease-spring)}
+.switch.on{background:var(--primary);border-color:var(--primary)}
+.switch.on::after{transform:translateX(18px)}
+
+.field{display:flex;flex-direction:column;gap:6px;min-width:240px}
+.field .lab{font:600 13px var(--font-body);color:var(--muted)}
+.field .ctl{display:flex;align-items:center;gap:var(--sp-8);height:48px;padding:0 var(--sp-12);
+  border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border);color:var(--on-surface);
+  transition:border var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.field .ctl input{border:none;outline:none;background:none;flex:1;font:400 15px var(--font-body);color:var(--on-surface)}
+.field .ctl input::placeholder{color:var(--subtle)}
+.field.filled .ctl{background:var(--surface-sunken);border-color:transparent}
+.field.standard .ctl{background:none;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:0}
+.field.focus .ctl{border-color:var(--primary);box-shadow:0 0 0 3px var(--ring)}
+.field.error .ctl{border-color:var(--error)}
+.field.error .hint{color:var(--error)}
+.field .hint{font:400 12px var(--font-body);color:var(--subtle)}
+.field.disabled{opacity:var(--state-disabled)}
+
+.select .ctl{cursor:pointer;justify-content:space-between}
+.select .ctl .ph{color:var(--subtle)}
+.autocomplete .ctl{flex-wrap:wrap;height:auto;min-height:48px;padding:6px var(--sp-12)}
+
+.slider{position:relative;height:24px;display:flex;align-items:center;min-width:220px}
+.slider .track{height:4px;width:100%;border-radius:var(--r-full);background:var(--surface-sunken)}
+.slider .fill{position:absolute;height:4px;border-radius:var(--r-full);background:var(--primary)}
+.slider .thumb{position:absolute;width:18px;height:18px;border-radius:var(--r-full);background:var(--primary);border:2px solid var(--surface)}
+
+.toggle-group{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
+.toggle-group .tb{padding:9px var(--sp-16);font:600 13px var(--font-body);color:var(--muted);background:var(--surface);cursor:pointer;border:none}
+.toggle-group .tb+.tb{border-left:1px solid var(--border)}
+.toggle-group .tb.sel{background:var(--primary-container);color:var(--on-primary-container)}
+
+.rating{display:inline-flex;gap:var(--opt-3);color:var(--subtle)}
+.rating .on{color:var(--accent)}
+
+/* =========================================================================
+   DATA DISPLAY
+   ========================================================================= */
+.avatar{width:40px;height:40px;border-radius:var(--r-full);background:var(--primary-container);color:var(--on-primary-container);
+  display:inline-flex;align-items:center;justify-content:center;font:600 14px var(--font-body);overflow:hidden;flex:0 0 auto}
+.avatar--sm{width:28px;height:28px;font-size:12px}.avatar--lg{width:56px;height:56px;font-size:18px}
+.avatar.square{border-radius:var(--r-sm)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+.badge-wrap{position:relative;display:inline-flex}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-full);
+  background:var(--error);color:var(--on-error);font:700 11px var(--font-body);display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
+.badge.dot{min-width:10px;height:10px;padding:0;top:-2px;right:-2px}
+
+.chip{display:inline-flex;align-items:center;gap:var(--sp-4);height:32px;padding:0 var(--sp-12);
+  border-radius:var(--r-full);font:600 13px var(--font-body);background:var(--muted-surface);color:var(--on-muted-surface);border:1px solid transparent;cursor:default}
+.chip.outlined{background:transparent;border-color:var(--border);color:var(--muted)}
+.chip.selected{background:var(--primary);color:var(--on-primary)}
+.chip .x{display:inline-flex;opacity:.7;cursor:pointer}
+
+.divider{height:1px;background:var(--border);border:0;width:100%}
+.divider.inset{margin-left:var(--sp-16)}
+
+.list{display:flex;flex-direction:column}
+.list-item{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-12) var(--sp-4);min-height:56px}
+.list-item .grow{flex:1;min-width:0}
+.list-item .pri{font:600 15px var(--font-body);color:var(--on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item .sec{font:400 13px var(--font-body);color:var(--muted);margin-top:1px}
+.list-item .meta{font:600 13px var(--font-body);font-variant-numeric:tabular-nums;color:var(--muted)}
+
+.table{width:100%;border-collapse:collapse;font:400 14px var(--font-body)}
+.table th{text-align:left;font:600 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--subtle);padding:var(--sp-12);border-bottom:1px solid var(--border)}
+.table td{padding:var(--sp-12);border-bottom:1px solid var(--border-faint);color:var(--on-surface)}
+.table tr:hover td{background:color-mix(in srgb,var(--primary) 4%,transparent)}
+.table td.num{font-variant-numeric:tabular-nums;text-align:right}
+
+.tooltip{display:inline-block;background:var(--on-surface);color:var(--surface);font:500 12px var(--font-body);padding:6px 10px;border-radius:var(--r-xs);box-shadow:var(--elev-2)}
+
+/* =========================================================================
+   FEEDBACK
+   ========================================================================= */
+.alert{display:flex;gap:var(--sp-12);align-items:flex-start;padding:var(--sp-12) var(--sp-16);border-radius:var(--r-sm);border:1px solid transparent}
+.alert .ico{flex:0 0 auto;margin-top:1px}
+.alert .at{font:600 14px var(--font-body)}.alert .ab{font:400 13px var(--font-body);margin-top:2px;opacity:.9}
+.alert.success{background:color-mix(in srgb,var(--success) 12%,var(--surface));border-color:color-mix(in srgb,var(--success) 30%,transparent);color:var(--success)}
+.alert.info{background:color-mix(in srgb,var(--info) 12%,var(--surface));border-color:color-mix(in srgb,var(--info) 30%,transparent);color:var(--info)}
+.alert.warning{background:color-mix(in srgb,var(--warning) 14%,var(--surface));border-color:color-mix(in srgb,var(--warning) 32%,transparent);color:var(--warning-ink)}
+.alert.error{background:color-mix(in srgb,var(--error) 12%,var(--surface));border-color:color-mix(in srgb,var(--error) 30%,transparent);color:var(--error)}
+
+.dialog{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--elev-3);padding:var(--sp-24);max-width:360px;border:1px solid var(--border-faint)}
+.dialog .dtitle{font:600 22px var(--font-display);color:var(--on-surface)}
+.dialog .dbody{font:400 14px/1.6 var(--font-body);color:var(--muted);margin:var(--sp-8) 0 var(--sp-20)}
+.dialog .dactions{display:flex;justify-content:flex-end;gap:var(--sp-8)}
+
+.snackbar{display:inline-flex;align-items:center;gap:var(--sp-16);background:var(--on-surface);color:var(--surface);
+  padding:var(--sp-12) var(--sp-16);border-radius:var(--r-sm);box-shadow:var(--elev-2);font:500 14px var(--font-body)}
+.snackbar .sa{color:var(--accent);font-weight:700;cursor:pointer}
+
+.progress{height:6px;width:100%;border-radius:var(--r-full);background:var(--surface-sunken);overflow:hidden}
+.progress .bar{height:100%;border-radius:var(--r-full);background:var(--primary)}
+.spinner{width:28px;height:28px;border-radius:var(--r-full);border:3px solid var(--surface-sunken);border-top-color:var(--primary);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.skeleton{background:var(--surface-sunken);animation:pulse 1.4s ease-in-out infinite;border-radius:var(--r-xs)}  /* flat pulse, no gradient */
+@keyframes pulse{50%{opacity:.55}}
+
+.backdrop{background:rgb(var(--shadow-ink) / .46)}
+
+/* =========================================================================
+   SURFACES
+   ========================================================================= */
+.paper{background:var(--surface);border-radius:var(--r-md);border:1px solid var(--border-faint)}
+.card{background:var(--surface);border:1px solid transparent;border-radius:var(--r-lg);padding:var(--sp-20)}  /* tonal: no border+shadow stack */
+.card.elevated{box-shadow:var(--elev-2)}
+.card.outlined{border-color:var(--border)}
+.card:is(.room-blue,.room-ink,.room-mustard,.room-ecru,.room-grey){border-color:transparent}
+
+.appbar{height:56px;display:flex;align-items:center;gap:var(--sp-4);padding:0 var(--sp-8);background:var(--surface);color:var(--on-surface);border-bottom:1px solid var(--border-faint)}
+.appbar .ttl{flex:1;font:600 19px var(--font-display);letter-spacing:-.01em;padding-left:var(--sp-8)}
+
+.accordion{border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;background:var(--surface)}
+.accordion .ah{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-16);cursor:pointer;font:600 15px var(--font-body);color:var(--on-surface)}
+.accordion .ab{padding:0 var(--sp-16) var(--sp-16);font:400 14px/1.6 var(--font-body);color:var(--muted)}
+.accordion .ah .chev{transition:transform var(--dur-base) var(--ease)}
+.accordion.open .ah .chev{transform:rotate(180deg)}
+
+/* =========================================================================
+   NAVIGATION
+   ========================================================================= */
+.bottomnav{display:flex;align-items:center;height:64px;background:var(--surface);border-top:1px solid var(--border-faint)}
+.bottomnav .ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--subtle);font:600 11px var(--font-body)}
+.bottomnav .ni.sel{color:var(--primary-ink)}
+.bottomnav .ni.sel .pill{background:var(--primary-container)}
+.bottomnav .ni .pill{padding:3px var(--sp-16);border-radius:var(--r-full);transition:background var(--dur-base) var(--ease)}
+
+.drawer{width:280px;background:var(--surface);border-right:1px solid var(--border);padding:var(--sp-16);display:flex;flex-direction:column;gap:2px}
+.drawer .di{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-12);border-radius:var(--r-sm);color:var(--muted);font:600 14px var(--font-body);cursor:pointer}
+.drawer .di.sel{background:var(--primary-container);color:var(--on-primary-container)}
+.drawer .di:hover:not(.sel){background:var(--surface-sunken)}
+
+.tabs{display:flex;gap:var(--sp-4);border-bottom:1px solid var(--border)}
+.tabs .tab{padding:var(--sp-12) var(--sp-16);font:600 14px var(--font-body);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs .tab.sel{color:var(--primary-ink);border-bottom-color:var(--primary-ink)}
+.segment{display:inline-flex;background:var(--surface-sunken);border-radius:var(--r-sm);padding:var(--sp-4)}
+.segment .seg{padding:var(--sp-8) var(--sp-16);border-radius:var(--r-xs);font:600 13px var(--font-body);color:var(--muted);cursor:pointer}
+.segment .seg.sel{background:var(--surface);color:var(--primary-ink)}
+
+.menu{background:var(--surface);border:1px solid var(--border-faint);border-radius:var(--r-sm);box-shadow:var(--elev-2);padding:var(--sp-4);min-width:200px}
+.menu .mi{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-xs);font:500 14px var(--font-body);color:var(--on-surface);cursor:pointer}
+.menu .mi:hover{background:var(--surface-sunken)}
+
+.link{color:var(--link);text-decoration:none;font-weight:600;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+.link:hover{border-bottom-color:var(--link)}
+
+.stepper{display:flex;align-items:center;gap:var(--sp-8)}
+.stepper .step{display:flex;align-items:center;gap:var(--sp-8);color:var(--muted);font:600 13px var(--font-body)}
+.stepper .step .num{width:26px;height:26px;border-radius:var(--r-full);background:var(--surface-sunken);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px}
+.stepper .step.done .num{background:var(--primary);color:var(--on-primary)}
+.stepper .step.active .num{background:var(--primary-container);color:var(--on-primary-container);box-shadow:0 0 0 3px var(--ring)}
+.stepper .bar{flex:1;height:1px;background:var(--border);min-width:24px}
+
+.speeddial{display:flex;flex-direction:column;align-items:center;gap:var(--sp-12)}
+.speeddial .mini{width:40px;height:40px;border-radius:var(--r-full);background:var(--surface);box-shadow:var(--elev-2);color:var(--on-surface);display:flex;align-items:center;justify-content:center;border:1px solid var(--border-faint)}
+
+/* =========================================================================
+   ICON + utilities
+   ========================================================================= */
+.ico{width:var(--icon-size);height:var(--icon-size);display:inline-block;vertical-align:middle;
+  fill:var(--icon-fill);stroke:currentColor;stroke-width:var(--icon-stroke);stroke-linecap:var(--icon-cap);stroke-linejoin:var(--icon-join)}
+.ico--sm{--icon-size:var(--icon-inline)}.ico--lg{--icon-size:var(--icon-large)}.ico--filled{fill:currentColor;stroke:none}
+
+.scrollrow{display:flex;gap:var(--sp-12);overflow-x:auto;overflow-y:hidden;padding-bottom:10px}
+.scrollrow::-webkit-scrollbar{height:0}
+.stack{display:flex;flex-direction:column}
+.bleed{margin-left:calc(-1 * var(--layout-gutter));margin-right:calc(-1 * var(--layout-gutter))}
+.inset{padding-left:var(--layout-gutter);padding-right:var(--layout-gutter)}
+.row{display:flex;align-items:center}
+
+/* =========================================================================
+   IMAGERY — artwork slots. Artworks are shown WHOLE (never cropped): .imgslot.fit
+   letterboxes the work on its wall (list thumbnails may crop). Images here are public-domain
+   works from Wikimedia Commons (provenance in README.md). Without an <img>, a
+   slot is a flat, labelled placeholder — never a fake painting.
+   ========================================================================= */
+.imgslot{position:relative;overflow:hidden;background:var(--surface-sunken);color:var(--on-muted-surface)}
+.imgslot img{display:block;width:100%;height:100%;object-fit:cover}
+.imgslot.fit{background:transparent}
+.imgslot.fit img{object-fit:contain}
+.imgslot .cap{position:absolute;left:var(--sp-8);bottom:var(--sp-8);right:var(--sp-8);font:600 10px/1.35 var(--font-body);letter-spacing:.06em;text-transform:uppercase}
+.imgslot:has(img) .cap{display:none}
+:is(.room-blue,.room-ink,.room-mustard,.room-ecru,.room-grey) .imgslot:not(.fit){background:color-mix(in srgb,currentColor 14%,transparent);color:inherit}
+/* hung work: a thin frame line on the wall, no mat texture, no shadow */
+.hung{border:1px solid color-mix(in srgb,currentColor 30%,transparent);padding:var(--sp-8)}

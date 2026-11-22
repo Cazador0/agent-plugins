@@ -1,0 +1,22 @@
+# Self-contained ast-grep config for the OPTIONAL drift-detection rule bundle.
+#
+# This config is used ONLY when the ast-grep (sg) CLI is already installed.
+# sg is NOT assumed to be present and is absent in the reference environment.
+# The SKILL.md "Structural verification (Tier 1)" Grep+Read reasoning is the
+# primary, required path; no classification depends on sg.
+#
+# Run (only when sg exists):
+#   sg scan --config skills/drift-detection/rules/sgconfig.yml <path>
+
+ruleDirs:
+  - defs
+
+languageGlobs:
+  javascript:
+    - "*.js"
+    - "*.jsx"
+  typescript:
+    - "*.ts"
+    - "*.tsx"
+  python:
+    - "*.py"

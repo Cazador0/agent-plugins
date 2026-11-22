@@ -1,0 +1,38 @@
+{
+  "name": "intuitive-software-design",
+  "version": "1.3.1",
+  "description": "An evidence-grounded standard for intuitive interfaces, connected tasks, and reliable service-backed experiences.",
+  "author": {
+    "name": "ArcanEdge AI"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "intuitive-design",
+    "software-design",
+    "design-review",
+    "usability-audit",
+    "interaction-design"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Intuitive Software Design",
+    "shortDescription": "Design and evaluate software users can predict.",
+    "longDescription": "Applies the Intuitive Software Design Standard through task walkthroughs, product mental models, decision support, multi-role handoffs, and connected experience design. Evaluates UI, Flow, and Feel, including relevant device, platform, service, state, and recovery boundaries. Includes focused guidance, formal audits, smallest-complete-change improvements, and an 11-case behavioral evaluation kit.",
+    "developerName": "ArcanEdge AI",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Design",
+      "Review",
+      "Audit",
+      "Planning"
+    ],
+    "defaultPrompt": [
+      "Audit this workflow for intuition failures.",
+      "Review this interface using UI, Flow, and Feel.",
+      "Help design this feature to minimize friction."
+    ],
+    "brandColor": "#4F46E5"
+  }
+}

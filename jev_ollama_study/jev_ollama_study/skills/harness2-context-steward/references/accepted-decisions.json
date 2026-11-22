@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-10-28",
+  "timezone": "America/Chicago",
+  "authority": "user",
+  "effective_scope": "Current project and repositories explicitly adopting this factory workflow",
+  "learning_disposition": "defer: user answered policy questions but has not separately selected these as tested reusable memory lessons",
+  "source_documents_modified": false,
+  "decisions": [
+    {
+      "question": {
+        "kind": "semantic_conflict",
+        "prompt": "Which runtime policy should govern ordinary coding sessions?",
+        "detail": "The Zed blueprint limits the coding harness to native Zed and treats Ollama as inference only (lines 9–13). The factory report assigns Lead to Deep Agents and implementation/review to OpenHands (lines 25–37). Choosing a current policy changes runtime ownership, configuration, permissions, and the durable work ledger; these are research proposals, not proof of installed behavior.",
+        "evidence": [
+          {
+            "path": "Zed_Agent_Ollama_Repository_Intelligence_Research(2).md",
+            "sha256": "3f86a71daf5c67197dfe66f4502b911db1ea2ab0b6107d1030e6fe0fc3f32733",
+            "start_line": 7,
+            "end_line": 13
+          },
+          {
+            "path": "deep-research-report (6).md",
+            "sha256": "1fdb027bcbab29e437c8b168057ede5e8578b9c06b1db2bfe2c8ffebe5e70ab9",
+            "start_line": 25,
+            "end_line": 37
+          },
+          {
+            "path": "README.md",
+            "sha256": "e3a23c104e2789f70f5ffa84b60850eb1b0616cc4f69aa00f8bdd344e6ba5a80",
+            "start_line": 22,
+            "end_line": 35
+          }
+        ],
+        "priority": 1,
+        "choices": [
+          {
+            "id": "native_zed",
+            "label": "Native Zed remains canonical",
+            "action": "keep",
+            "description": "Use native Zed for ordinary sessions; retain the factory report as a separate proposal and keep Terminal Thread configuration independent."
+          },
+          {
+            "id": "factory_policy",
+            "label": "Adopt the factory policy",
+            "action": "update",
+            "description": "Make the factory architecture the intended runtime for an explicitly named scope; provide corrected policy wording before any configuration work."
+          },
+          {
+            "id": "defer",
+            "label": "Unsure / investigate",
+            "action": "defer",
+            "description": "Leave runtime authority unresolved; keep the present host and do not switch runtimes."
+          }
+        ],
+        "id": "Q-5cb19947bc5f483836b2"
+      },
+      "answer_event": {
+        "question_id": "Q-5cb19947bc5f483836b2",
+        "question_hash": "174c1dc9ed02be3088b9deb6ecb1c04534ab1acd83f2ca0182ccc364df772d85",
+        "choice": "factory_policy",
+        "action": "update",
+        "actor": "user",
+        "at": "2026-10-28T05:03:23+00:00",
+        "corrected": "For this project and repositories explicitly adopting its workflow, use the factory policy: Lead owns specification, architecture and sequencing through Deep Agents/LangGraph; PSE uses isolated OpenHands execution; independent Review checks the specification, clean patch and executed evidence. Spec Kit holds intent and the configured SCM ledger holds work state. Native Zed is an optional client or specialist host. Preserve separate host/provider permissions and require actual adapter support; this policy does not deploy or migrate a runtime.",
+        "rationale": "User response: adopt factory policy with corrected scope",
+        "learn": "defer",
+        "scope": "repository",
+        "id": "D-a64e2dce216900d9efa3da5e"
+      },
+      "user_response_verbatim": "adopt factory policy with corrected scope",
+      "source_resources": {
+        "Zed_Agent_Ollama_Repository_Intelligence_Research(2).md": "references/source-material/01-zed-repository-intelligence.md",
+        "deep-research-report (6).md": "references/source-material/04-software-factory.md",
+        "README.md": "references/source-material/05-bootstrap-readme.md"
+      }
+    },
+    {
+      "question": {
+        "kind": "semantic_conflict",
+        "prompt": "What should the analyze phase inspect?",
+        "detail": "The enhancement report defines analyze as read-only consistency of constitution/spec/plan/tasks and assigns code-versus-intent checks to converge (lines 127–142 and 232–248). The universal-skills integration table instead says Analyze cross-checks plan/tasks against current implementation (lines 1121–1137). This changes retrieval authority and the meaning of a passing analysis. Installed command behavior has not been inspected.",
+        "evidence": [
+          {
+            "path": "speckit-enhancement-chatgpt.md",
+            "sha256": "97d0a1bed86fe1c637a34e69e9e386dc626656ba138aa93585d71266af2b54f4",
+            "start_line": 127,
+            "end_line": 142
+          },
+          {
+            "path": "speckit-enhancement-chatgpt.md",
+            "sha256": "97d0a1bed86fe1c637a34e69e9e386dc626656ba138aa93585d71266af2b54f4",
+            "start_line": 232,
+            "end_line": 248
+          },
+          {
+            "path": "skills-research-to-spec.md",
+            "sha256": "8716aa53e4354384a632dde93957f91fc42383d52181ec25c0ee5a94b2199e86",
+            "start_line": 1121,
+            "end_line": 1139
+          }
+        ],
+        "priority": 2,
+        "choices": [
+          {
+            "id": "intent_only",
+            "label": "Intent consistency; code in converge",
+            "action": "keep",
+            "description": "Keep analyze read-only and focused on normative artifacts; compare implementation with intent during converge."
+          },
+          {
+            "id": "verify_installed",
+            "label": "Bind policy to installed semantics",
+            "action": "update",
+            "description": "Inspect the target integration first, then record corrected version-specific wording and any deliberate deviation."
+          },
+          {
+            "id": "defer",
+            "label": "Unsure / investigate",
+            "action": "defer",
+            "description": "Preserve both claims as unresolved and issue no version-specific phase commands."
+          }
+        ],
+        "id": "Q-8177e2a5f1f07023e82a"
+      },
+      "answer_event": {
+        "question_id": "Q-8177e2a5f1f07023e82a",
+        "question_hash": "553609ba5f0927707c60c860f29d938b8cdb4174f78536dda200b93b7a00f9f3",
+        "choice": "verify_installed",
+        "action": "update",
+        "actor": "user",
+        "at": "2026-10-28T05:03:23+00:00",
+        "corrected": "Use analyze only for read-only normative consistency of constitution, spec, plan and tasks. Compare actual source and tests against intent in converge. Before issuing commands, inspect the installed Spec Kit integration/version, record its semantics and any deliberate adaptation, and preserve managed commands and authored artifacts.",
+        "rationale": "User response: intent-only & code in converge & verify installed semantics and record corrected policy",
+        "learn": "defer",
+        "scope": "repository",
+        "id": "D-d75ada67da9db8d7a4e72c27"
+      },
+      "user_response_verbatim": "intent-only & code in converge & verify installed semantics and record corrected policy",
+      "source_resources": {
+        "speckit-enhancement-chatgpt.md": "references/source-material/02-speckit-enhancement.md",
+        "skills-research-to-spec.md": "references/source-material/03-universal-skills-system.md"
+      }
+    },
+    {
+      "question": {
+        "kind": "scope_ambiguity",
+        "prompt": "Which retrieval baseline should come first for concise, source-grounded sessions?",
+        "detail": "The original blueprint says to start with lexical/Git/LSP/AST and add vectors only after measured retrieval failure (lines 187–189; 487–493). The enhancement report recommends a LanceDB-to-Qdrant path (lines 439–462), while also requiring ablations against ripgrep and flat retrieval and choosing the cheapest architecture that improves accepted task success (lines 1937–1965). No retrieval benchmark or running index was supplied.",
+        "evidence": [
+          {
+            "path": "Zed_Agent_Ollama_Repository_Intelligence_Research(2).md",
+            "sha256": "3f86a71daf5c67197dfe66f4502b911db1ea2ab0b6107d1030e6fe0fc3f32733",
+            "start_line": 183,
+            "end_line": 189
+          },
+          {
+            "path": "Zed_Agent_Ollama_Repository_Intelligence_Research(2).md",
+            "sha256": "3f86a71daf5c67197dfe66f4502b911db1ea2ab0b6107d1030e6fe0fc3f32733",
+            "start_line": 487,
+            "end_line": 494
+          },
+          {
+            "path": "speckit-enhancement-chatgpt.md",
+            "sha256": "97d0a1bed86fe1c637a34e69e9e386dc626656ba138aa93585d71266af2b54f4",
+            "start_line": 439,
+            "end_line": 464
+          },
+          {
+            "path": "speckit-enhancement-chatgpt.md",
+            "sha256": "97d0a1bed86fe1c637a34e69e9e386dc626656ba138aa93585d71266af2b54f4",
+            "start_line": 1937,
+            "end_line": 1965
+          }
+        ],
+        "priority": 3,
+        "choices": [
+          {
+            "id": "exact_first",
+            "label": "Exact sources first; measure gaps",
+            "action": "keep",
+            "description": "Use bounded exact retrieval, freshness checks and evidence-backed handoffs; evaluate extra infrastructure only against observed misses."
+          },
+          {
+            "id": "rag_pilot",
+            "label": "Plan a bounded RAPTOR pilot",
+            "action": "update",
+            "description": "Record corrected scope, repository, privacy boundary and benchmark before adding a local retrieval service; this answer alone does not deploy it."
+          },
+          {
+            "id": "defer",
+            "label": "Unsure / investigate",
+            "action": "defer",
+            "description": "Keep retrieval architecture open and gather representative failures before choosing a baseline."
+          }
+        ],
+        "id": "Q-276ab3265d5b5aa27580"
+      },
+      "answer_event": {
+        "question_id": "Q-276ab3265d5b5aa27580",
+        "question_hash": "040c80c85112b81bfad3fc9aa623f367b86df3bbd56f8d01c424e3d4236c4b66",
+        "choice": "rag_pilot",
+        "action": "update",
+        "actor": "user",
+        "at": "2026-10-28T05:03:23+00:00",
+        "corrected": "Establish bounded exact-source retrieval and freshness as the baseline. Then evaluate a bounded RAPTOR pilot on one explicitly selected worktree and an approved local corpus against the same frozen tasks and source ground truth. Preserve source expansion, local/cloud policy, independent holdout and required constraints. Adopt additional retrieval infrastructure only when measured gains justify it; this decision establishes the pilot policy without deploying a service.",
+        "rationale": "User response: exact sources first & bounded RAPTOR pilot with explicit scope",
+        "learn": "defer",
+        "scope": "repository",
+        "id": "D-af31beacc6e676084d57b9a8"
+      },
+      "user_response_verbatim": "exact sources first & bounded RAPTOR pilot with explicit scope",
+      "source_resources": {
+        "Zed_Agent_Ollama_Repository_Intelligence_Research(2).md": "references/source-material/01-zed-repository-intelligence.md",
+        "speckit-enhancement-chatgpt.md": "references/source-material/02-speckit-enhancement.md"
+      }
+    }
+  ]
+}

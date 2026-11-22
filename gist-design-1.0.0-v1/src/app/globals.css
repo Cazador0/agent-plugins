@@ -1,0 +1,634 @@
+@import 'tailwindcss';
+
+/* Tailwind v4 dropped the v3 default of cursor:pointer on buttons.
+   Restore it for interactive elements so all CTAs get a hand cursor. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+}
+
+:root {
+  /* Backgrounds (light) */
+  --background-primary: #ffffff;
+  --background-secondary: #fafafa;
+  --background-tertiary: #f5f5f5;
+  --background-grain: #f0f1f5;
+
+  /* Surfaces */
+  --surface-primary: #ffffff;
+  --surface-secondary: #f9f9f9;
+  --surface-elevated: #ffffff;
+
+  /* Ink (aiex calls these text-*; namespaced to avoid collision with legacy --text-* during transition) */
+  --ink-primary: #162036;
+  --ink-secondary: #20294c;
+  --ink-tertiary: #64748b;
+  --ink-disabled: #94a3b8;
+  --ink-hero: #162036;
+
+  /* Brand (aiex calls these accent-*; namespaced to avoid collision with legacy --accent-* during transition) */
+  --brand-primary: #162036;
+  --brand-hover: #1e2a42;
+  --brand-subtle: #f5f5f5;
+
+  /* Borders */
+  --border-primary: #e5e7eb;
+  --border-secondary: #d1d5db;
+  --border-focus: #525252;
+  --border-success: #10b981;
+  --border-error: #ef4444;
+  --border-warning: #f59e0b;
+  --border-info: #3b82f6;
+  --border-interactive: #3b82f6;
+  --border-interactive-hover: #2563eb;
+  --border-selected: #3b82f6;
+  --border-disabled: #d1d5db;
+  --border-divider: #f9f9f9;
+  --border-divider-subtle: #fcfcfc;
+
+  /* Focus rings */
+  --ring-focus: #3b82f6;
+  --ring-focus-error: #ef4444;
+  --ring-focus-success: #10b981;
+  --ring-focus-warning: #f59e0b;
+
+  /* Status */
+  --status-success: #10b981;
+  --status-error: #ef4444;
+  --status-warning: #f59e0b;
+  --status-info: #3b82f6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* aiex dark-mode token values — only the new aiex tokens flip; legacy tokens stay as-is */
+    --background-primary: #0f0f0f;
+    --background-secondary: #171717;
+    --background-tertiary: #1f1f1f;
+    --background-grain: #162036;
+
+    --surface-primary: #0f0f0f;
+    --surface-secondary: #171717;
+    --surface-elevated: #1f1f1f;
+
+    --ink-primary: #fafafa;
+    --ink-secondary: #a3a3a3;
+    --ink-tertiary: #737373;
+    --ink-disabled: #525252;
+    --ink-hero: #ffffff;
+
+    --brand-primary: #ffffff;
+    --brand-hover: #e5e5e5;
+    --brand-subtle: #171717;
+
+    --border-primary: #374151;
+    --border-secondary: #4b5563;
+    --border-focus: #737373;
+    --border-success: #059669;
+    --border-error: #dc2626;
+    --border-warning: #d97706;
+    --border-info: #1d4ed8;
+    --border-interactive: #1d4ed8;
+    --border-interactive-hover: #2563eb;
+    --border-selected: #1d4ed8;
+    --border-disabled: #525252;
+    --border-divider: #475569;
+    --border-divider-subtle: #1f1f1f;
+
+    --ring-focus: #1d4ed8;
+    --ring-focus-error: #dc2626;
+    --ring-focus-success: #059669;
+    --ring-focus-warning: #d97706;
+
+    --status-success: #059669;
+    --status-error: #dc2626;
+    --status-warning: #d97706;
+    --status-info: #1d4ed8;
+  }
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --background-primary: #0f0f0f;
+  --background-secondary: #171717;
+  --background-tertiary: #1f1f1f;
+  --background-grain: #162036;
+  --surface-primary: #0f0f0f;
+  --surface-secondary: #171717;
+  --surface-elevated: #1f1f1f;
+  --ink-primary: #fafafa;
+  --ink-secondary: #a3a3a3;
+  --ink-tertiary: #737373;
+  --ink-disabled: #525252;
+  --ink-hero: #ffffff;
+  --brand-primary: #ffffff;
+  --brand-hover: #e5e5e5;
+  --brand-subtle: #171717;
+  --border-primary: #374151;
+  --border-secondary: #4b5563;
+  --border-focus: #737373;
+  --border-success: #059669;
+  --border-error: #dc2626;
+  --border-warning: #d97706;
+  --border-info: #1d4ed8;
+  --border-divider: #475569;
+  --border-divider-subtle: #1f1f1f;
+  --ring-focus: #1d4ed8;
+  --status-success: #059669;
+  --status-error: #dc2626;
+  --status-warning: #d97706;
+  --status-info: #1d4ed8;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --background-primary: #ffffff;
+  --background-secondary: #fafafa;
+  --background-tertiary: #f5f5f5;
+  --background-grain: #f0f1f5;
+  --surface-primary: #ffffff;
+  --surface-secondary: #f9f9f9;
+  --surface-elevated: #ffffff;
+  --ink-primary: #162036;
+  --ink-secondary: #20294c;
+  --ink-tertiary: #64748b;
+  --ink-disabled: #94a3b8;
+  --ink-hero: #162036;
+  --brand-primary: #162036;
+  --brand-hover: #1e2a42;
+  --brand-subtle: #f5f5f5;
+  --border-primary: #e5e7eb;
+  --border-secondary: #d1d5db;
+  --border-focus: #525252;
+  --border-divider: #f9f9f9;
+  --border-divider-subtle: #fcfcfc;
+  --ring-focus: #3b82f6;
+  --status-success: #10b981;
+  --status-error: #ef4444;
+  --status-warning: #f59e0b;
+  --status-info: #3b82f6;
+}
+
+/* === gist additions to the shared aiex system ===
+   Everything else comes from the aiex tokens above. Two additions only:
+   an inverse surface for dark objects (install pill, evidence card), and the
+   correction red, which is reserved for struck wrong text and used nowhere else. */
+:root {
+  --surface-inverse: #162036;
+  --correction: #ff6b63;
+  --correction-wash: rgba(255, 107, 99, 0.14);
+}
+
+/* The signature: a proof-mark correction. The bar draws itself once on load.
+   This is gist's one distinct device across the aiex house style, and it comes
+   from the file format itself (### Not This), not from typography. */
+/* The bar is a background gradient rather than a positioned pseudo-element, so
+   box-decoration-break clones it onto every line fragment. An absolutely
+   positioned bar draws once across the whole inline box and misses wrapped text. */
+.correction {
+  color: rgba(255, 255, 255, 0.45);
+  padding: 0.05em 0.15em;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-color: var(--correction-wash);
+  background-image: linear-gradient(var(--correction), var(--correction));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0 2px;
+  animation: strike 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+}
+@keyframes strike {
+  to {
+    background-size: 100% 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .correction {
+    background-size: 100% 2px;
+    animation: none;
+  }
+}
+
+@theme inline {
+  --color-surface-inverse: var(--surface-inverse);
+  --color-correction: var(--correction);
+
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --color-background-primary: var(--background-primary);
+  --color-background-secondary: var(--background-secondary);
+  --color-background-tertiary: var(--background-tertiary);
+  --color-background-grain: var(--background-grain);
+
+  --color-surface-primary: var(--surface-primary);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated: var(--surface-elevated);
+
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-ink-disabled: var(--ink-disabled);
+  --color-ink-hero: var(--ink-hero);
+
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-subtle: var(--brand-subtle);
+
+  --color-border-primary: var(--border-primary);
+  --color-border-secondary: var(--border-secondary);
+  --color-border-focus: var(--border-focus);
+  --color-border-success: var(--border-success);
+  --color-border-error: var(--border-error);
+  --color-border-warning: var(--border-warning);
+  --color-border-info: var(--border-info);
+  --color-border-interactive: var(--border-interactive);
+  --color-border-interactive-hover: var(--border-interactive-hover);
+  --color-border-selected: var(--border-selected);
+  --color-border-disabled: var(--border-disabled);
+  --color-border-divider: var(--border-divider);
+  --color-border-divider-subtle: var(--border-divider-subtle);
+
+  --color-status-success: var(--status-success);
+  --color-status-error: var(--status-error);
+  --color-status-warning: var(--status-warning);
+  --color-status-info: var(--status-info);
+
+  /* Font (next/font/local injects --font-satoshi) */
+  --font-sans:
+    var(--font-satoshi), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+
+  /* Letter spacing scale */
+  --tracking-tightest: -0.075em;
+  --tracking-tighter: -0.05em;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.25em;
+
+  /* Soft slate-tinted shadows (fold.money inspired) */
+  --shadow-subtle: 0 2px 8px rgba(51, 65, 85, 0.04);
+  --shadow-card: 0 4px 12px rgba(51, 65, 85, 0.05);
+  --shadow-card-hover: 0 8px 24px rgba(51, 65, 85, 0.08);
+  --shadow-elevated: 0 12px 32px rgba(51, 65, 85, 0.1);
+
+  /* Extended radii */
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+
+  /* Easings */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body {
+  background: var(--background-primary);
+  color: var(--ink-primary);
+  font-family:
+    var(--font-satoshi),
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Typography refinements (aiex / fold.money style) */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: -0.02em;
+  font-feature-settings:
+    'kern' 1,
+    'liga' 1;
+}
+h1 {
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+h2 {
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+h3,
+h4 {
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+p {
+  line-height: 1.6;
+}
+
+.text-display {
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.text-headline {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.text-body {
+  letter-spacing: -0.01em;
+  line-height: 1.6;
+}
+
+/* Lightweight CSS animations (use these instead of framer-motion) */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out both;
+}
+.animate-scale-in {
+  animation: scaleIn 0.2s ease-out both;
+}
+.animate-slide-in-x {
+  animation: slideInX 0.25s ease-out both;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes slideInX {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Logo marquee — duplicated track translates -50% over the duration so each loop
+   stitches seamlessly. Container masks the edges so logos fade in/out. */
+.animate-marquee {
+  animation: marquee 60s linear infinite;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* Audit journey animations */
+.animate-pop-in {
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes popIn {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.animate-think-dot {
+  animation: thinkDot 1s ease-in-out infinite;
+}
+@keyframes thinkDot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.animate-bot-bob {
+  animation: botBob 1.6s ease-in-out infinite;
+}
+@keyframes botBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.animate-bot-pulse {
+  animation: botPulse 1.6s ease-in-out infinite;
+}
+@keyframes botPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.18),
+      0 0 0 0 rgba(0, 110, 255, 0);
+  }
+  50% {
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.18),
+      0 0 0 6px rgba(0, 110, 255, 0.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in,
+  .animate-think-dot,
+  .animate-bot-bob,
+  .animate-bot-pulse {
+    animation: none;
+  }
+}
+
+/* === Glass utilities — light-mode by default, dark-mode via @media + [data-theme=dark] === */
+.glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 4px 12px rgba(51, 65, 85, 0.05),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 8px 24px rgba(51, 65, 85, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
+}
+
+.glass-subtle {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+}
+
+.glass-nav {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid rgba(22, 32, 54, 0.06);
+  box-shadow: 0 1px 3px rgba(51, 65, 85, 0.03);
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .glass {
+    background: rgba(26, 29, 39, 0.45);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+  .glass-strong {
+    background: rgba(26, 29, 39, 0.65);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+  .glass-subtle {
+    background: rgba(15, 17, 23, 0.4);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+  .glass-nav {
+    background: rgba(15, 17, 23, 0.7);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+}
+
+html[data-theme='dark'] .glass {
+  background: rgba(26, 29, 39, 0.45);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+html[data-theme='dark'] .glass-strong {
+  background: rgba(26, 29, 39, 0.65);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+html[data-theme='dark'] .glass-subtle {
+  background: rgba(15, 17, 23, 0.4);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-theme='dark'] .glass-nav {
+  background: rgba(15, 17, 23, 0.7);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+/* === Solid card utilities (aiex / fold.money pattern) — calmer alternative to glass === */
+.card {
+  background: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(51, 65, 85, 0.05);
+}
+
+.card-interactive {
+  background: var(--surface-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(51, 65, 85, 0.05);
+  transition:
+    transform 0.2s ease-out,
+    box-shadow 0.2s ease-out,
+    border-color 0.2s ease-out;
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-secondary);
+  box-shadow:
+    0 10px 25px -3px rgba(51, 65, 85, 0.1),
+    0 4px 6px -2px rgba(51, 65, 85, 0.05);
+}
+
+/* === Eyebrow text (aiex pattern: "PATTERNS USED BY LEADING COMPANIES") === */
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+}
+
+/* === Chip (aiex pattern card category pills) === */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background: var(--background-tertiary);
+  color: var(--ink-tertiary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* === Grain texture overlay (aiex / fold.money) === */
+.bg-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.bg-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 1;
+}

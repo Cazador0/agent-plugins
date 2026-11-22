@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sth",
+  "version": "0.1.0",
+  "description": "Search, reuse and publish your team's prompts and AI artifacts, and port them between AI coding tools.",
+  "author": {
+    "name": "Skills Transfer Hub",
+    "url": "https://skillsth.com"
+  },
+  "homepage": "https://skillsth.com/docs",
+  "repository": "https://github.com/Skills-transfer-hub/sth-plugin",
+  "license": "MIT",
+  "keywords": [
+    "prompts",
+    "library",
+    "skills",
+    "mcp",
+    "team"
+  ]
+}

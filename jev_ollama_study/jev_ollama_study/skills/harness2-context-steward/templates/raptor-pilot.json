@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "selected_worktree": "SET_ONE_EXPLICIT_ROOT",
+  "snapshot_id": "COPY_VALIDATED_SNAPSHOT_ID",
+  "corpus_policy": {"approved_paths": [], "credential_material_excluded": true, "cloud_allowed": false},
+  "limits": {"worktrees": 1, "default_query_count": 12, "development_queries": 6, "holdout_queries": 6, "context_budget_chars": 16000, "actual_corpus_bytes": null, "actual_runtime_budget": "SET_BEFORE_EXECUTION"},
+  "baseline": {"method": "exact-source-search-and-packet", "artifact": ""},
+  "candidate": {"method": "RAPTOR-with-exact-source-expansion", "adapter": "NOT_IMPLEMENTED_OR_VERIFIED", "model_versions": {}, "storage_version": "", "summary_prompt_hash": ""},
+  "queries": [],
+  "metrics": ["required_source_recall", "useful_context_precision", "citation_validity", "stale_hits", "acceptance_coverage", "context_chars", "latency", "execution_cost"],
+  "adoption_rule": "Preserve all required behavior and evidence; demonstrate a measured improvement that justifies added complexity on independent holdout.",
+  "learning_disposition": "separate_explicit_decision_required",
+  "status": "plan_only"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "subtext-marketplace",
+  "owner": {
+    "name": "Subtext",
+    "email": "subtext@fullstory.com"
+  },
+  "plugins": [
+    {
+      "name": "subtext",
+      "source": "./",
+      "version": "0.10.3",
+      "description": "Review Subtext session recordings and manage privacy rules",
+      "category": "development",
+      "keywords": [
+        "subtext",
+        "fullstory",
+        "session-replay",
+        "review",
+        "privacy"
+      ],
+      "homepage": "https://subtext.fullstory.com",
+      "author": {
+        "name": "Subtext",
+        "email": "subtext@fullstory.com"
+      }
+    },
+    {
+      "name": "subtext-verify",
+      "source": {
+        "source": "github",
+        "repo": "fullstorydev/subtext-verify"
+      },
+      "defaultEnabled": false,
+      "description": "Drive a hosted browser, capture before/after proof, and leave reviewer-facing evidence against your running app",
+      "category": "development",
+      "keywords": [
+        "subtext",
+        "fullstory",
+        "verification",
+        "testing",
+        "proof",
+        "browser-automation"
+      ],
+      "homepage": "https://subtext.fullstory.com",
+      "author": {
+        "name": "Subtext",
+        "email": "subtext@fullstory.com"
+      }
+    }
+  ]
+}

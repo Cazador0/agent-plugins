@@ -1,0 +1,22 @@
+{
+  "//": "Palette preset for payload/assets/generate.mjs. Copy the `palette` object into your manifest's brand.palette, or let the identity skill do it. Every role is named for its JOB in the artwork, never for a colour.",
+  "name": "slate",
+  "description": "Neutral slate ground, sky and amber accents. The brand-agnostic default for a repo with no design identity of its own to derive from.",
+  "palette": {
+    "groundDeep": "#0B0F14",
+    "groundMid": "#18212B",
+    "ground": "#111820",
+    "waveNear": "#060A0E",
+    "waveFar": "#04070A",
+    "text": "#E8EDF2",
+    "textMuted": "#9AA8B6",
+    "rim": "#8FA3B8",
+    "accent": "#38BDF8",
+    "accentAlt": "#FBBF24",
+    "accentSoft": "#94A3B8",
+    "pillAccentBg": "#0369A1",
+    "pillAccentFg": "#FFFFFF",
+    "pillAltBg": "#FEF3C7",
+    "pillAltFg": "#92400E"
+  }
+}

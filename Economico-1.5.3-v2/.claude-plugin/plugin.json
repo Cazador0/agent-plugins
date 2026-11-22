@@ -1,0 +1,27 @@
+{
+  "name": "economico",
+  "displayName": "Economico",
+  "description": "Discover the business behind your product. Your agent reads your code, Stripe and email, then keeps real double-entry books in Economico: customers and contracts, invoices and payments, vendor bills and receipts, investor updates. Ask your burn, runway or revenue and see the entries behind every number. Free forever for a single founder under $10k a month in recognized revenue.",
+  "version": "1.5.3",
+  "author": {
+    "name": "Economico",
+    "email": "support@economi.co"
+  },
+  "homepage": "https://economi.co",
+  "privacyPolicyUrl": "https://economi.co/privacy/",
+  "repository": "https://github.com/economico/cfo-skills",
+  "license": "MIT",
+  "keywords": ["bookkeeping", "accounting", "double-entry", "ledger", "invoicing", "accounts-receivable", "expenses", "receipts", "burn-rate", "runway", "startup-finance", "investor-update", "founder", "mcp"],
+  "skills": [
+    "./economico",
+    "./add-customer",
+    "./investor-update",
+    "./record-payment",
+    "./record-receipts",
+    "./record-vendor-invoice",
+    "./send-invoice"
+  ],
+  "mcpServers": {
+    "economico": { "type": "http", "url": "https://economi.co/mcp" }
+  }
+}

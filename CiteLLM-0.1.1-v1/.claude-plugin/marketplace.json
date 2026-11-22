@@ -1,0 +1,15 @@
+{
+  "name": "superdocs",
+  "description": "Claude plugins from Superdocs, the makers of CiteLLM.",
+  "owner": {
+    "name": "Superdocs",
+    "url": "https://citellm.com"
+  },
+  "plugins": [
+    {
+      "name": "citellm",
+      "source": "./",
+      "description": "Answers from your PDFs, cited to the exact passage and highlighted in an interactive viewer."
+    }
+  ]
+}

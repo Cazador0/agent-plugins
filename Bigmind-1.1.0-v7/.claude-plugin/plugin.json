@@ -1,0 +1,23 @@
+{
+  "name": "bigmind",
+  "displayName": "Bigmind",
+  "description": "Bigmind helps sales teams research accounts, prepare calls, summarize meetings, send follow-up emails, enroll prospects in outreach sequences, review deals and pipeline, and prepare forecasts. It brings together your CRM, email, calendar and customer conversations to identify risks and recommend next steps. Review emails, sequences and opportunity updates directly in Claude, then send, enroll or apply changes. Works with HubSpot, Salesforce or your connected CRM.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Bigmind",
+    "url": "https://bigmind.ai"
+  },
+  "homepage": "https://bigmind.ai",
+  "repository": "https://github.com/bigmindai/ext-plugins",
+  "license": "MIT",
+  "keywords": [
+    "sales",
+    "crm",
+    "meetings",
+    "revenue",
+    "outreach"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "privacyPolicyUrl": "https://bigmind.ai/privacy"
+}

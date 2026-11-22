@@ -1,0 +1,46 @@
+.DS_Store
+node_modules/
+*.log
+.claude/
+
+# ── merged from payload/ignore/repo-standard.gitignore ───────────────────────────────────
+# The rules RS-ignore holds this repo to. A bare `.env` line would leave `.env.local` and
+# `.env.production` open, which is exactly where real credentials live, and the rule has to
+# exist before the file does: ignoring a path does nothing about one git already tracks.
+
+# ── secrets ──────────────────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# private keys and credential bundles
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+.netrc
+.npmrc.local
+
+# ── generated artifacts ──────────────────────────────────────────────────────────────────
+dist/
+build/
+out/
+coverage/
+.cache/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+target/
+
+# ── local and editor noise ───────────────────────────────────────────────────────────────
+Thumbs.db
+*.swp
+*~
+.idea/

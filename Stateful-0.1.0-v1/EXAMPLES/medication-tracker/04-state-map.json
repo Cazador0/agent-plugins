@@ -1,0 +1,2743 @@
+{
+  "$schema": "../../schema.json",
+  "schema_version": "0.1",
+  "system_sentence": "A medication tracker is a time-indexed obligation ledger that reconciles scheduled doses against taken doses across varying adherence, delay, substitution, and prescription-change conditions, rendered on surfaces the user visits intermittently.",
+  "conditions": [
+    {
+      "id": "medication-list-empty",
+      "name": "Medication list empty",
+      "category": "state",
+      "scope": "in",
+      "description": "First use, or the user has removed all medications. The home surface has no scheduled obligations.",
+      "renders_on": [
+        "in-app-today-view",
+        "widget-compact",
+        "widget-medium",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "after-removing-all",
+          "context": "after-removing-all",
+          "specification": "Render faithfully rather than persisting a stale schedule view."
+        },
+        {
+          "id": "deep-link-to-deleted-medication",
+          "context": "deep-link-to-deleted-medication",
+          "specification": "Arrival from an expired notification or share link should land here with a brief explanation of what happened."
+        }
+      ],
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "First use, or the user has removed all medications. The home surface has no scheduled obligations.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Medication list empty\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "deep-link-to-deleted-medication"
+          ],
+          "specification": "Arrival from an expired notification or share link should land here with a brief explanation of what happened."
+        },
+        "without_predecessor": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "after-removing-all"
+          ],
+          "specification": "Render faithfully rather than persisting a stale schedule view."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "adding-medication",
+      "name": "Adding a medication",
+      "category": "state",
+      "scope": "in",
+      "description": "Configuration flow for a new medication: name, strength, schedule, preconditions, duration.",
+      "renders_on": [
+        "in-app-medication-detail",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "abandoned-mid-flow",
+          "context": "abandoned-mid-flow",
+          "specification": "Preserve partial configuration locally; on return, prompt to resume or discard."
+        },
+        {
+          "id": "after-validation-failure",
+          "context": "after-validation-failure",
+          "specification": "A validation failure such as daily-dose-exceeds-safe-total must not clear entered fields."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Configuration flow for a new medication: name, strength, schedule, preconditions, duration.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Adding a medication\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "abandoned-mid-flow"
+          ],
+          "specification": "Preserve partial configuration locally; on return, prompt to resume or discard."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "after-validation-failure"
+          ],
+          "specification": "A validation failure such as daily-dose-exceeds-safe-total must not clear entered fields."
+        }
+      }
+    },
+    {
+      "id": "medication-scheduled-idle",
+      "name": "Medication scheduled, idle between doses",
+      "category": "state",
+      "scope": "in",
+      "description": "Between dose windows for this medication; the obligation exists but is not yet due.",
+      "renders_on": [
+        "in-app-today-view",
+        "widget-compact",
+        "widget-medium",
+        "watch-complication",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "return-later-same-day",
+          "context": "return-later-same-day",
+          "specification": "Next-dose time renders from absolute scheduled time, not a stale relative duration computed at leave-time."
+        },
+        {
+          "id": "schedule-changed-elsewhere",
+          "context": "schedule-changed-elsewhere",
+          "specification": "On focus, re-fetch schedule and re-render the next-dose indicator."
+        }
+      ],
+      "layers": [
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Between dose windows for this medication; the obligation exists but is not yet due.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Medication scheduled, idle between doses\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "return-later-same-day"
+          ],
+          "specification": "Next-dose time renders from absolute scheduled time, not a stale relative duration computed at leave-time."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "schedule-changed-elsewhere"
+          ],
+          "specification": "On focus, re-fetch schedule and re-render the next-dose indicator."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "dose-window-pending",
+      "name": "Dose window pending",
+      "category": "state",
+      "scope": "in",
+      "description": "The next dose is within view but the window has not opened. A \"coming up\" rendering, not an \"act now\".",
+      "renders_on": [
+        "in-app-today-view",
+        "widget-medium",
+        "watch-complication",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "arrival-from-pre-window-notification",
+          "context": "arrival-from-pre-window-notification",
+          "specification": "Arrival from a pre-window reminder must show the same information as entering via the today view."
+        },
+        {
+          "id": "prior-dose-sync-failed",
+          "context": "prior-dose-sync-failed",
+          "specification": "This view must render the upcoming dose even if a prior dose has not yet synced."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "The next dose is within view but the window has not opened. A \"coming up\" rendering, not an \"act now\".",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose window pending\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "arrival-from-pre-window-notification"
+          ],
+          "specification": "Arrival from a pre-window reminder must show the same information as entering via the today view."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "prior-dose-sync-failed"
+          ],
+          "specification": "This view must render the upcoming dose even if a prior dose has not yet synced."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "dose-window-open",
+      "name": "Dose window open",
+      "category": "state",
+      "scope": "in",
+      "description": "The dose is due now, within its acceptable window. The primary action, mark as taken, is available.",
+      "renders_on": [
+        "in-app-today-view",
+        "widget-compact",
+        "widget-medium",
+        "lock-screen-live-activity",
+        "watch-complication",
+        "push-first-reminder",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "return-mid-window",
+          "context": "return-mid-window",
+          "specification": "Render reflects the current window status; time-remaining indicator updates on focus."
+        },
+        {
+          "id": "return-after-window-closed",
+          "context": "return-after-window-closed",
+          "specification": "The state has transitioned to dose-overdue or dose-missed; the return surface must show the transitioned state, not the state at leave-time."
+        },
+        {
+          "id": "arrival-from-push-notification",
+          "context": "arrival-from-push-notification",
+          "specification": "Surface must be self-sufficient: show which medication, which dose, and the take/skip actions without assuming the user saw the today view first."
+        },
+        {
+          "id": "arrival-from-another-device",
+          "context": "arrival-from-another-device",
+          "specification": "Render optimistically from local state, then reconcile with backend; if the dose was taken on the other device, transition to dose-taken-on-time and surface a lightweight confirmation."
+        },
+        {
+          "id": "medication-paused-in-interim",
+          "context": "medication-paused-in-interim",
+          "specification": "Revalidate against current configuration before accepting mark-as-taken; if paused, route to medication-paused rendering rather than recording a dose."
+        },
+        {
+          "id": "reminder-never-fired",
+          "context": "reminder-never-fired",
+          "specification": "If reminder failed (permission, DND, battery saver), the open dose must still render prominently on re-open regardless of reminder delivery."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "The dose is due now, within its acceptable window. The primary action, mark as taken, is available.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose window open\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "return-mid-window",
+            "return-after-window-closed"
+          ],
+          "specification": "Render reflects the current window status; time-remaining indicator updates on focus. The state has transitioned to dose-overdue or dose-missed; the return surface must show the transitioned state, not the state at leave-time."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "arrival-from-push-notification",
+            "arrival-from-another-device"
+          ],
+          "specification": "Surface must be self-sufficient: show which medication, which dose, and the take/skip actions without assuming the user saw the today view first. Render optimistically from local state, then reconcile with backend; if the dose was taken on the other device, transition to dose-taken-on-time and surface a lightweight confirmation."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "medication-paused-in-interim"
+          ],
+          "specification": "Revalidate against current configuration before accepting mark-as-taken; if paused, route to medication-paused rendering rather than recording a dose."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "reminder-never-fired"
+          ],
+          "specification": "If reminder failed (permission, DND, battery saver), the open dose must still render prominently on re-open regardless of reminder delivery."
+        }
+      }
+    },
+    {
+      "id": "dose-overdue",
+      "name": "Dose overdue",
+      "category": "state",
+      "scope": "in",
+      "description": "The window has passed but not by enough to count as missed. Still takeable; the system prompts more urgently.",
+      "renders_on": [
+        "in-app-today-view",
+        "widget-compact",
+        "widget-medium",
+        "lock-screen-live-activity",
+        "watch-complication",
+        "push-overdue-escalation",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "return-check-transition",
+          "context": "return-check-transition",
+          "specification": "On return, check whether the missed threshold has been crossed and transition to dose-missed if so."
+        },
+        {
+          "id": "arrival-from-escalation-notification",
+          "context": "arrival-from-escalation-notification",
+          "specification": "Deep-linked from push-overdue-escalation; render the dose with take-late and skip actions foregrounded."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "The window has passed but not by enough to count as missed. Still takeable; the system prompts more urgently.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose overdue\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "return-check-transition"
+          ],
+          "specification": "On return, check whether the missed threshold has been crossed and transition to dose-missed if so."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "arrival-from-escalation-notification"
+          ],
+          "specification": "Deep-linked from push-overdue-escalation; render the dose with take-late and skip actions foregrounded."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "dose-missed",
+      "name": "Dose missed",
+      "category": "state",
+      "scope": "in",
+      "description": "Past the missed threshold. No longer takeable for this window; recorded as missed in the ledger.",
+      "renders_on": [
+        "in-app-today-view",
+        "in-app-history-view",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "policy-change-retroactive",
+          "context": "policy-change-retroactive",
+          "specification": "If a schedule edit retroactively changes the missed status, the history rendering must reflect it coherently."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Past the missed threshold. No longer takeable for this window; recorded as missed in the ledger.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose missed\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "policy-change-retroactive"
+          ],
+          "specification": "If a schedule edit retroactively changes the missed status, the history rendering must reflect it coherently."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "dose-taken-on-time",
+      "name": "Dose taken on time",
+      "category": "state",
+      "scope": "in",
+      "description": "Recorded within the window. Terminal state for a successfully reconciled dose.",
+      "renders_on": [
+        "in-app-today-view",
+        "in-app-history-view",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "revisit",
+          "context": "revisit",
+          "specification": "Safe to revisit; does not re-commit."
+        },
+        {
+          "id": "reversal-within-grace-period",
+          "context": "reversal-within-grace-period",
+          "specification": "If the user reverses within a short window, the dose may return to dose-window-open; handle explicitly."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Recorded within the window. Terminal state for a successfully reconciled dose.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose taken on time\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "revisit"
+          ],
+          "specification": "Safe to revisit; does not re-commit."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "reversal-within-grace-period"
+          ],
+          "specification": "If the user reverses within a short window, the dose may return to dose-window-open; handle explicitly."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "dose-taken-late",
+      "name": "Dose taken late",
+      "category": "state",
+      "scope": "in",
+      "description": "Recorded after the window but before the missed threshold. Distinct from on-time in the ledger.",
+      "renders_on": [
+        "in-app-today-view",
+        "in-app-history-view",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "revisit",
+          "context": "revisit",
+          "specification": "The record is safe to revisit and must not commit the dose again."
+        },
+        {
+          "id": "reversal-within-grace-period",
+          "context": "reversal-within-grace-period",
+          "specification": "If the user reverses the record within the permitted window, return the dose to the currently valid open or overdue condition."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Recorded after the window but before the missed threshold. Distinct from on-time in the ledger.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose taken late\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "specification": "The record is safe to revisit and must not commit the dose again.",
+          "variant_ids": [
+            "revisit"
+          ]
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "specification": "If the user reverses the record within the permitted window, return the dose to the currently valid open or overdue condition.",
+          "variant_ids": [
+            "reversal-within-grace-period"
+          ]
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "dose-skipped-by-user",
+      "name": "Dose skipped by user",
+      "category": "state",
+      "scope": "in",
+      "description": "User explicitly chose to skip. Optionally records a reason.",
+      "renders_on": [
+        "in-app-today-view",
+        "in-app-history-view",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "reason-rendering-in-history",
+          "context": "reason-rendering-in-history",
+          "specification": "Recorded reason persists through history rendering."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User explicitly chose to skip. Optionally records a reason.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose skipped by user\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "reason-rendering-in-history"
+          ],
+          "specification": "Recorded reason persists through history rendering."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "dose-auto-skipped",
+      "name": "Dose auto-skipped by system",
+      "category": "state",
+      "scope": "in",
+      "description": "System skipped because the medication is paused or discontinued during the window.",
+      "renders_on": [
+        "in-app-history-view",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "history-rendering-without-prior-prompt",
+          "context": "history-rendering-without-prior-prompt",
+          "specification": "Rendered in history without the user having seen an in-app prompt. Copy must explain the skip cause (paused medication)."
+        }
+      ],
+      "layers": [
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "System skipped because the medication is paused or discontinued during the window.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose auto-skipped by system\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "history-rendering-without-prior-prompt"
+          ],
+          "specification": "Rendered in history without the user having seen an in-app prompt. Copy must explain the skip cause (paused medication)."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "daily-schedule-view",
+      "name": "Daily schedule view",
+      "category": "state",
+      "scope": "in",
+      "description": "Aggregate rendering of today's obligations: taken, pending, overdue. Default home surface once medications are configured.",
+      "renders_on": [
+        "in-app-today-view",
+        "widget-medium",
+        "watch-complication",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "return-later-same-day",
+          "context": "return-later-same-day",
+          "specification": "Reflect current state of all doses rather than cached state; doses that transitioned must render correctly."
+        },
+        {
+          "id": "return-on-subsequent-day",
+          "context": "return-on-subsequent-day",
+          "specification": "Render the new day's schedule; previous day's ledger moves to history-view."
+        },
+        {
+          "id": "arrival-from-notification-tap",
+          "context": "arrival-from-notification-tap",
+          "specification": "Notification taps typically deep-link to a specific dose; a return-to-home brings the user here."
+        },
+        {
+          "id": "on-another-device-during-sync",
+          "context": "on-another-device-during-sync",
+          "specification": "May render stale data briefly; show a subtle 'updating' affordance rather than blocking the view."
+        },
+        {
+          "id": "data-changed-between-visits",
+          "context": "data-changed-between-visits",
+          "specification": "Reconcile on foreground; surface a lightweight indication for surprising changes (e.g. a dose marked taken from elsewhere)."
+        },
+        {
+          "id": "multiple-missed-after-suppression",
+          "context": "multiple-missed-after-suppression",
+          "specification": "After battery-saver or similar suppression, several overdue doses must render prominently; the user's ability to mark them late where possible must be preserved."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Aggregate rendering of today's obligations: taken, pending, overdue. Default home surface once medications are configured.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Daily schedule view\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "return-later-same-day",
+            "return-on-subsequent-day"
+          ],
+          "specification": "Reflect current state of all doses rather than cached state; doses that transitioned must render correctly. Render the new day's schedule; previous day's ledger moves to history-view."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "arrival-from-notification-tap",
+            "on-another-device-during-sync"
+          ],
+          "specification": "Notification taps typically deep-link to a specific dose; a return-to-home brings the user here. May render stale data briefly; show a subtle 'updating' affordance rather than blocking the view."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "data-changed-between-visits"
+          ],
+          "specification": "Reconcile on foreground; surface a lightweight indication for surprising changes (e.g. a dose marked taken from elsewhere)."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "multiple-missed-after-suppression"
+          ],
+          "specification": "After battery-saver or similar suppression, several overdue doses must render prominently; the user's ability to mark them late where possible must be preserved."
+        }
+      }
+    },
+    {
+      "id": "history-view",
+      "name": "History view",
+      "category": "state",
+      "scope": "in",
+      "description": "Ledger view across days or weeks. Aggregates taken, late, skipped, missed.",
+      "renders_on": [
+        "in-app-history-view",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "revisit",
+          "context": "revisit",
+          "specification": "Append-only from the user's perspective; revisiting shows the same data plus any new entries."
+        },
+        {
+          "id": "deep-linked-by-date",
+          "context": "deep-linked-by-date",
+          "specification": "Arrival from a weekly summary or export link scrolls to the referenced date."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Ledger view across days or weeks. Aggregates taken, late, skipped, missed.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"History view\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "revisit"
+          ],
+          "specification": "Append-only from the user's perspective; revisiting shows the same data plus any new entries."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "deep-linked-by-date"
+          ],
+          "specification": "Arrival from a weekly summary or export link scrolls to the referenced date."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "medication-paused",
+      "name": "Medication paused",
+      "category": "state",
+      "scope": "in",
+      "description": "User or provider has paused this medication. Scheduled doses do not surface as obligations; configuration persists.",
+      "renders_on": [
+        "in-app-medication-detail",
+        "in-app-today-view",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "paused-by-user-vs-provider",
+          "context": "paused-by-user-vs-provider",
+          "specification": "Rendering distinguishes pause cause; user-pause is editable, provider-pause (out of scope but retained as out-with-implication) is not."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User or provider has paused this medication. Scheduled doses do not surface as obligations; configuration persists.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Medication paused\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "paused-by-user-vs-provider"
+          ],
+          "specification": "Rendering distinguishes pause cause; user-pause is editable, provider-pause (out of scope but retained as out-with-implication) is not."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "medication-discontinued",
+      "name": "Medication discontinued",
+      "category": "state",
+      "scope": "in",
+      "description": "Future doses are removed from the schedule; historical doses remain in the ledger.",
+      "renders_on": [
+        "in-app-medication-detail",
+        "in-app-history-view",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "arrival-via-deep-link",
+          "context": "arrival-via-deep-link",
+          "specification": "Decision typically initiated from medication detail; deep links from external systems must explain the current state clearly."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Future doses are removed from the schedule; historical doses remain in the ledger.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Medication discontinued\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "arrival-via-deep-link"
+          ],
+          "specification": "Decision typically initiated from medication detail; deep links from external systems must explain the current state clearly."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        }
+      }
+    },
+    {
+      "id": "dose-precondition-unmet",
+      "name": "Dose precondition unmet",
+      "category": "state",
+      "scope": "in",
+      "description": "The dose has a precondition (take with food, take on empty stomach) requiring user confirmation of context.",
+      "renders_on": [
+        "in-app-today-view",
+        "push-first-reminder",
+        "screen-reader"
+      ],
+      "reentry_variants": [
+        {
+          "id": "confirmation-lost-on-retry",
+          "context": "confirmation-lost-on-retry",
+          "specification": "If the user confirms the precondition and then fails to complete (network drop), the confirmation must persist on retry."
+        }
+      ],
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "The dose has a precondition (take with food, take on empty stomach) requiring user confirmation of context.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "Given the system enters \"Dose precondition unmet\", it represents this condition distinctly from adjacent lifecycle conditions and applies the documented behavior."
+        ]
+      },
+      "reentry_review": {
+        "after_time": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "alternate_entry": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "without_predecessor": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "data_changed": {
+          "applicability": "not-applicable",
+          "reason": "The worked example review found no behavior distinct from the canonical specification for this question."
+        },
+        "after_failure": {
+          "applicability": "applicable",
+          "variant_ids": [
+            "confirmation-lost-on-retry"
+          ],
+          "specification": "If the user confirms the precondition and then fails to complete (network drop), the confirmation must persist on retry."
+        }
+      }
+    },
+    {
+      "id": "notification-permission-not-granted",
+      "name": "Notification permission not granted",
+      "category": "failure",
+      "scope": "out-with-implication",
+      "description": "At onboarding the user did not grant permission to send reminders.",
+      "cause": "user-input",
+      "scope_note": "Handled at onboarding by a permissions primer. Implication: the today view must render meaningfully without assuming reminders have fired.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "notification-permission-revoked",
+      "name": "Notification permission revoked after onboarding",
+      "category": "failure",
+      "scope": "in",
+      "description": "User granted then revoked in OS settings. The app must detect this and surface it explicitly on foreground.",
+      "cause": "user-input",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User granted then revoked in OS settings. The app must detect this and surface it explicitly on foreground.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Notification permission revoked after onboarding\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "schedule-conflict",
+      "name": "Schedule conflict",
+      "category": "failure",
+      "scope": "in",
+      "description": "Two doses scheduled at identical times across different medications.",
+      "cause": "user-input",
+      "layers": [
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Two doses scheduled at identical times across different medications.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Schedule conflict\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "daily-dose-exceeds-safe-total",
+      "name": "Daily dose exceeds safe total",
+      "category": "failure",
+      "scope": "in",
+      "description": "User configured a schedule whose daily sum exceeds a safety threshold for the medication. Policy reject at configuration time.",
+      "cause": "user-input",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User configured a schedule whose daily sum exceeds a safety threshold for the medication. Policy reject at configuration time.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Daily dose exceeds safe total\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "reminder-delivery-failed",
+      "name": "Reminder delivery failed",
+      "category": "failure",
+      "scope": "out-with-implication",
+      "description": "Push or local notification did not reach the device (service failure, device offline past TTL).",
+      "cause": "external",
+      "scope_note": "Not reliably detectable device-side. Implication: the today view must not assume a reminder fired; act-now affordances remain visible even when a reminder was expected.",
+      "layers": [
+        "infrastructure"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "backend-sync-failure",
+      "name": "Backend sync failure",
+      "category": "failure",
+      "scope": "in",
+      "description": "User's actions (mark taken, skip) have not synced to backend. Local state diverges from remote.",
+      "cause": "system",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User's actions (mark taken, skip) have not synced to backend. Local state diverges from remote.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Backend sync failure\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "dose-marked-in-distant-past",
+      "name": "Dose marked in distant past",
+      "category": "failure",
+      "scope": "in",
+      "description": "User attempts to mark a dose taken that is more than a day old. Data-integrity policy.",
+      "cause": "user-input",
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User attempts to mark a dose taken that is more than a day old. Data-integrity policy.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Dose marked in distant past\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "device-clock-off",
+      "name": "Device clock significantly off",
+      "category": "failure",
+      "scope": "out-with-implication",
+      "description": "System time disagrees with server time by more than a threshold.",
+      "cause": "external",
+      "scope_note": "Rare; no dedicated rendering. Implication: server-time reconciliation on sync; a generic 'something looks off with your device's time' surface reuses the sync-failure rendering.",
+      "layers": [
+        "backend",
+        "infrastructure"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "time-zone-change-not-reconciled",
+      "name": "Time zone change not reconciled",
+      "category": "failure",
+      "scope": "in",
+      "description": "Device timezone updated but schedule has not been reconciled against the new zone.",
+      "cause": "external",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Device timezone updated but schedule has not been reconciled against the new zone.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Time zone change not reconciled\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "daylight-saving-boundary",
+      "name": "Daylight saving boundary",
+      "category": "failure",
+      "scope": "out-with-implication",
+      "description": "The DST transition either doubles a dose or skips one, depending on direction.",
+      "cause": "external",
+      "scope_note": "Handled by the schedule engine rather than by a rendered state. Implication: the engine's decision (skip vs double-dose) is baked into the data model, documented so it is not rediscovered later.",
+      "layers": [
+        "backend",
+        "data-model"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "dose-double-confirmed",
+      "name": "Dose double-confirmed within short window",
+      "category": "failure",
+      "scope": "in",
+      "description": "User marked the same dose taken twice within seconds, likely a double-tap.",
+      "cause": "user-input",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User marked the same dose taken twice within seconds, likely a double-tap.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Dose double-confirmed within short window\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "interaction-warning",
+      "name": "Interaction warning",
+      "category": "failure",
+      "scope": "in",
+      "description": "Two medications scheduled within an unsafe window for a known interaction.",
+      "cause": "policy",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "high",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Two medications scheduled within an unsafe window for a known interaction.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Interaction warning\" occurs, the product presents a deliberate response rather than a generic, silent, or framework-default failure."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "app-backgrounded-through-windows",
+      "name": "App backgrounded through multiple dose windows",
+      "category": "interruption",
+      "scope": "in",
+      "description": "The user was not looking; several windows opened and some closed without action.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "The user was not looking; several windows opened and some closed without action.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"App backgrounded through multiple dose windows\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "travel-across-time-zones",
+      "name": "Travel across time zones mid-day",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Device timezone changes between dose windows. Subsequent doses now computed against a different zone.",
+      "layers": [
+        "backend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Device timezone changes between dose windows. Subsequent doses now computed against a different zone.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Travel across time zones mid-day\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "phone-off-at-reminder",
+      "name": "Phone off at reminder time",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Device was off at reminder time. OS delivers on boot, possibly after the window has passed.",
+      "layers": [
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Device was off at reminder time. OS delivers on boot, possibly after the window has passed.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Phone off at reminder time\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "dnd-at-reminder",
+      "name": "Do Not Disturb at reminder time",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Notification suppressed by OS. App cannot distinguish 'user saw it' from 'OS withheld it'.",
+      "layers": [
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Notification suppressed by OS. App cannot distinguish 'user saw it' from 'OS withheld it'.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Do Not Disturb at reminder time\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "airplane-mode-at-dose",
+      "name": "Airplane mode at scheduled dose",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Local notifications fire but network sync is unavailable; remote state diverges.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Local notifications fire but network sync is unavailable; remote state diverges.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Airplane mode at scheduled dose\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "user-opens-app-days-later",
+      "name": "User opens app days later",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Many dose windows have passed. Daily schedule view is showing history, not today.",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Many dose windows have passed. Daily schedule view is showing history, not today.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"User opens app days later\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "notification-tapped-lock-screen",
+      "name": "Notification tapped from lock screen",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Deep link into a specific dose. System must handle arrival at the dose without the preceding schedule-view context.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Deep link into a specific dose. System must handle arrival at the dose without the preceding schedule-view context.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Notification tapped from lock screen\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "cross-device-action-race",
+      "name": "Cross-device action race",
+      "category": "interruption",
+      "scope": "in",
+      "description": "User marks a dose on one device; opens another device seconds later. Second device may not have synced yet.",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User marks a dose on one device; opens another device seconds later. Second device may not have synced yet.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Cross-device action race\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "battery-saver-suppressing",
+      "name": "Battery saver suppressing background tasks",
+      "category": "interruption",
+      "scope": "in",
+      "description": "Device OS has suppressed the app's background work. Reminders do not fire; sync lags.",
+      "layers": [
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Device OS has suppressed the app's background work. Reminders do not fire; sync lags.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Battery saver suppressing background tasks\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "medication-deleted-with-history",
+      "name": "Medication deleted with doses in history",
+      "category": "interruption",
+      "scope": "in",
+      "description": "User deletes a medication that has recorded doses. History must survive the deletion.",
+      "layers": [
+        "frontend",
+        "backend",
+        "data-model"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "medium",
+        "impact": "medium",
+        "confidence": "hypothesis",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "User deletes a medication that has recorded doses. History must survive the deletion.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "When \"Medication deleted with doses in history\" affects the system, the next entry reconciles current data and provides a safe continuation or recovery path."
+        ],
+        "recovery": "Preserve valid user work, explain the current condition, and expose a safe retry, continuation, or exit when the product can offer one."
+      }
+    },
+    {
+      "id": "widget-compact",
+      "name": "Home-screen widget (compact)",
+      "category": "surface",
+      "scope": "in",
+      "description": "One-line summary: next dose name and time.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "One-line summary: next dose name and time.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Home-screen widget (compact)\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "widget-medium",
+      "name": "Home-screen widget (medium)",
+      "category": "surface",
+      "scope": "in",
+      "description": "Today's schedule condensed, with a primary action.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Today's schedule condensed, with a primary action.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Home-screen widget (medium)\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "lock-screen-live-activity",
+      "name": "Lock-screen live activity",
+      "category": "surface",
+      "scope": "in",
+      "description": "Live activity surface (iOS) or persistent notification (Android) for an open dose window.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Live activity surface (iOS) or persistent notification (Android) for an open dose window.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Lock-screen live activity\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "watch-complication",
+      "name": "Watch complication",
+      "category": "surface",
+      "scope": "in",
+      "description": "Smallest surface; typically a single next-dose indicator.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Smallest surface; typically a single next-dose indicator.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Watch complication\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "push-first-reminder",
+      "name": "Push notification, first reminder",
+      "category": "surface",
+      "scope": "in",
+      "description": "Initial reminder at the window open.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Initial reminder at the window open.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Push notification, first reminder\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "push-snooze-repeat",
+      "name": "Push notification, snooze repeat",
+      "category": "surface",
+      "scope": "in",
+      "description": "Follow-up reminder after a user-configured snooze.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Follow-up reminder after a user-configured snooze.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Push notification, snooze repeat\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "push-overdue-escalation",
+      "name": "Push notification, overdue escalation",
+      "category": "surface",
+      "scope": "in",
+      "description": "Stronger reminder once the window has closed but the dose is not yet missed.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Stronger reminder once the window has closed but the dose is not yet missed.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Push notification, overdue escalation\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "in-app-today-view",
+      "name": "In-app today view",
+      "category": "surface",
+      "scope": "in",
+      "description": "Canonical today surface within the app.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Canonical today surface within the app.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"In-app today view\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "in-app-history-view",
+      "name": "In-app history view",
+      "category": "surface",
+      "scope": "in",
+      "description": "Ledger view.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Ledger view.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"In-app history view\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "in-app-medication-detail",
+      "name": "In-app medication detail",
+      "category": "surface",
+      "scope": "in",
+      "description": "Detail surface for a single medication: schedule, recent history, preconditions.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Detail surface for a single medication: schedule, recent history, preconditions.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"In-app medication detail\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "screen-reader",
+      "name": "Screen-reader rendering",
+      "category": "surface",
+      "scope": "in",
+      "description": "Semantic rendering of the today view; live-region announcements for dose-window transitions.",
+      "layers": [
+        "frontend"
+      ],
+      "status": "specified",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ],
+      "specification": {
+        "behavior": "Semantic rendering of the today view; live-region announcements for dose-window transitions.",
+        "owner": "Cross-functional product team",
+        "acceptance_criteria": [
+          "On \"Screen-reader rendering\", relevant content is current, accessible, privacy-safe, and limited to actions supported by that surface."
+        ]
+      }
+    },
+    {
+      "id": "weekly-export-pdf",
+      "name": "Weekly export / PDF",
+      "category": "surface",
+      "scope": "out-with-implication",
+      "description": "Printable summary for sharing with a clinician.",
+      "scope_note": "Not designed this iteration. Implication: data model must preserve enough history to support export later; per-dose entries must carry their medication name rather than an id that might later be deleted.",
+      "layers": [
+        "frontend",
+        "backend"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "voice-assistant-rendering",
+      "name": "Voice-assistant rendering",
+      "category": "surface",
+      "scope": "out",
+      "description": "Assistant integration. Becomes in-scope when a specific integration is committed to.",
+      "scope_note": "Platform integrations deferred.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    },
+    {
+      "id": "custom-notification-grouping",
+      "name": "Custom notification grouping for overlapping doses",
+      "category": "surface",
+      "scope": "out",
+      "description": "OS-default grouping is accepted for this iteration.",
+      "layers": [
+        "frontend",
+        "infrastructure"
+      ],
+      "status": "triaged",
+      "priority": {
+        "likelihood": "high",
+        "impact": "medium",
+        "confidence": "informed",
+        "rationale": "Illustrative prioritisation for the worked example; replace with product analytics, incidents, research, and domain evidence in a live project."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "01-state-list.md",
+          "note": "Illustrative evidence; a live map must cite product evidence."
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "overdue-notification-after-timezone-change-with-unsynced-data",
+      "name": "Overdue notification after timezone change with unsynced data",
+      "scope": "in",
+      "status": "specified",
+      "conditions": [
+        "dose-overdue",
+        "notification-tapped-lock-screen",
+        "travel-across-time-zones",
+        "backend-sync-failure",
+        "push-overdue-escalation"
+      ],
+      "description": "The user taps an overdue notification after changing timezone while another device has a dose update that has not yet reconciled.",
+      "priority": {
+        "likelihood": "low",
+        "impact": "high",
+        "confidence": "hypothesis",
+        "rationale": "The combination is uncommon but can create a duplicate or incorrectly timed adherence record."
+      },
+      "evidence": [
+        {
+          "type": "worked-example",
+          "reference": "03-reentry-pass.md",
+          "note": "Illustrative composite scenario; a live medication product requires domain and safety review."
+        }
+      ],
+      "specification": {
+        "behavior": "Show the dose and timezone context, reconcile the remote record before committing a second action, and preserve an explicit pending state when current truth cannot be established.",
+        "owner": "Medication safety product and engineering",
+        "acceptance_criteria": [
+          "The scenario cannot create duplicate dose records or silently reinterpret the scheduled time after timezone reconciliation."
+        ]
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "medication-list-empty",
+      "to": "adding-medication",
+      "trigger": "user starts adding a medication",
+      "type": "transition"
+    },
+    {
+      "from": "adding-medication",
+      "to": "medication-scheduled-idle",
+      "trigger": "configuration completed successfully",
+      "type": "transition"
+    },
+    {
+      "from": "adding-medication",
+      "to": "daily-dose-exceeds-safe-total",
+      "trigger": "configured schedule fails daily-total safety policy",
+      "type": "transition"
+    },
+    {
+      "from": "adding-medication",
+      "to": "interaction-warning",
+      "trigger": "configured schedule overlaps an existing medication unsafely",
+      "type": "transition"
+    },
+    {
+      "from": "adding-medication",
+      "to": "schedule-conflict",
+      "trigger": "configured time coincides with another medication",
+      "type": "transition"
+    },
+    {
+      "from": "medication-scheduled-idle",
+      "to": "dose-window-pending",
+      "trigger": "next dose window within preview horizon",
+      "type": "transition"
+    },
+    {
+      "from": "dose-window-pending",
+      "to": "dose-window-open",
+      "trigger": "window opens at scheduled time",
+      "type": "transition"
+    },
+    {
+      "from": "dose-window-pending",
+      "to": "dose-auto-skipped",
+      "trigger": "medication paused before window opens",
+      "type": "transition"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "dose-precondition-unmet",
+      "trigger": "dose has an unverified precondition",
+      "type": "transition"
+    },
+    {
+      "from": "dose-precondition-unmet",
+      "to": "dose-taken-on-time",
+      "trigger": "user confirms precondition and marks taken",
+      "type": "transition"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "dose-taken-on-time",
+      "trigger": "user marks taken within window",
+      "type": "transition"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "dose-skipped-by-user",
+      "trigger": "user skips",
+      "type": "transition"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "dose-overdue",
+      "trigger": "window closes with no action",
+      "type": "transition"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "push-first-reminder",
+      "trigger": "window opens",
+      "notes": "Rendering side-effect, fires first reminder.",
+      "type": "projects-to"
+    },
+    {
+      "from": "dose-overdue",
+      "to": "dose-taken-late",
+      "trigger": "user marks taken after window",
+      "type": "transition"
+    },
+    {
+      "from": "dose-overdue",
+      "to": "dose-skipped-by-user",
+      "trigger": "user skips",
+      "type": "transition"
+    },
+    {
+      "from": "dose-overdue",
+      "to": "dose-missed",
+      "trigger": "missed threshold reached",
+      "type": "transition"
+    },
+    {
+      "from": "dose-overdue",
+      "to": "push-overdue-escalation",
+      "trigger": "overdue escalation fires",
+      "notes": "Rendering side-effect.",
+      "type": "projects-to"
+    },
+    {
+      "from": "dose-taken-on-time",
+      "to": "medication-scheduled-idle",
+      "trigger": "dose recorded; return to idle",
+      "type": "transition"
+    },
+    {
+      "from": "dose-taken-late",
+      "to": "medication-scheduled-idle",
+      "trigger": "dose recorded; return to idle",
+      "type": "transition"
+    },
+    {
+      "from": "dose-skipped-by-user",
+      "to": "medication-scheduled-idle",
+      "trigger": "skip recorded; return to idle",
+      "type": "transition"
+    },
+    {
+      "from": "dose-missed",
+      "to": "medication-scheduled-idle",
+      "trigger": "missed status recorded; return to idle",
+      "type": "transition"
+    },
+    {
+      "from": "dose-auto-skipped",
+      "to": "medication-scheduled-idle",
+      "trigger": "auto-skip recorded; return to idle",
+      "type": "transition"
+    },
+    {
+      "from": "dose-taken-on-time",
+      "to": "dose-double-confirmed",
+      "trigger": "user marks taken again within short window",
+      "type": "transition"
+    },
+    {
+      "from": "dose-double-confirmed",
+      "to": "dose-taken-on-time",
+      "trigger": "double-tap reconciled to single confirmation",
+      "type": "transition"
+    },
+    {
+      "from": "medication-scheduled-idle",
+      "to": "daily-schedule-view",
+      "trigger": "user opens app",
+      "type": "transition"
+    },
+    {
+      "from": "daily-schedule-view",
+      "to": "history-view",
+      "trigger": "user navigates to history",
+      "type": "transition"
+    },
+    {
+      "from": "daily-schedule-view",
+      "to": "in-app-medication-detail",
+      "trigger": "user taps a medication",
+      "type": "projects-to"
+    },
+    {
+      "from": "daily-schedule-view",
+      "to": "dose-window-open",
+      "trigger": "user taps an open dose",
+      "type": "transition"
+    },
+    {
+      "from": "medication-scheduled-idle",
+      "to": "medication-paused",
+      "trigger": "user pauses medication",
+      "type": "transition"
+    },
+    {
+      "from": "medication-paused",
+      "to": "medication-scheduled-idle",
+      "trigger": "user resumes medication",
+      "type": "transition"
+    },
+    {
+      "from": "medication-scheduled-idle",
+      "to": "medication-discontinued",
+      "trigger": "user discontinues medication",
+      "type": "transition"
+    },
+    {
+      "from": "medication-discontinued",
+      "to": "medication-list-empty",
+      "trigger": "last medication discontinued and deleted",
+      "type": "transition"
+    },
+    {
+      "from": "medication-discontinued",
+      "to": "medication-deleted-with-history",
+      "trigger": "user deletes discontinued medication with history",
+      "type": "interrupted-by"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "backend-sync-failure",
+      "trigger": "mark-as-taken fails to sync",
+      "type": "transition"
+    },
+    {
+      "from": "backend-sync-failure",
+      "to": "dose-taken-on-time",
+      "trigger": "sync succeeds on retry",
+      "type": "transition"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "phone-off-at-reminder",
+      "trigger": "device off at window open",
+      "type": "interrupted-by"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "dnd-at-reminder",
+      "trigger": "DND active at window open",
+      "type": "interrupted-by"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "airplane-mode-at-dose",
+      "trigger": "airplane mode at window open",
+      "type": "interrupted-by"
+    },
+    {
+      "from": "dose-window-open",
+      "to": "cross-device-action-race",
+      "trigger": "concurrent action on another device",
+      "type": "interrupted-by"
+    },
+    {
+      "from": "daily-schedule-view",
+      "to": "app-backgrounded-through-windows",
+      "trigger": "app backgrounded with open windows pending",
+      "type": "interrupted-by"
+    },
+    {
+      "from": "app-backgrounded-through-windows",
+      "to": "daily-schedule-view",
+      "trigger": "user reopens app",
+      "type": "reenters-as"
+    },
+    {
+      "from": "medication-scheduled-idle",
+      "to": "travel-across-time-zones",
+      "trigger": "device timezone changes",
+      "type": "interrupted-by"
+    },
+    {
+      "from": "travel-across-time-zones",
+      "to": "time-zone-change-not-reconciled",
+      "trigger": "schedule not yet reconciled",
+      "type": "reenters-as"
+    },
+    {
+      "from": "medication-scheduled-idle",
+      "to": "battery-saver-suppressing",
+      "trigger": "device enters low-power mode",
+      "type": "interrupted-by"
+    },
+    {
+      "from": "battery-saver-suppressing",
+      "to": "daily-schedule-view",
+      "trigger": "user reopens app after suppression",
+      "type": "reenters-as"
+    },
+    {
+      "from": "user-opens-app-days-later",
+      "to": "daily-schedule-view",
+      "trigger": "user reopens after a long gap",
+      "type": "reenters-as"
+    },
+    {
+      "from": "notification-tapped-lock-screen",
+      "to": "dose-window-open",
+      "trigger": "deep-link to specific dose",
+      "type": "reenters-as"
+    },
+    {
+      "from": "daily-schedule-view",
+      "to": "notification-permission-revoked",
+      "trigger": "foreground detects revocation",
+      "type": "transition"
+    },
+    {
+      "from": "notification-permission-revoked",
+      "to": "daily-schedule-view",
+      "trigger": "user re-grants or dismisses banner",
+      "type": "transition"
+    },
+    {
+      "from": "history-view",
+      "to": "dose-marked-in-distant-past",
+      "trigger": "user edits a dose more than a day old",
+      "type": "transition"
+    }
+  ],
+  "metadata": {
+    "project_name": "Medication tracker (Stateful worked example)",
+    "version": "0.1.0",
+    "last_updated": "2026-07-24",
+    "maturity": "illustrative"
+  }
+}

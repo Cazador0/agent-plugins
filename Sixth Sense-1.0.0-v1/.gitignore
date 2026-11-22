@@ -1,0 +1,4 @@
+.sixth-sense/*
+!.sixth-sense/handoffs/
+CLAUDE.md
+docs/sixth-sense-spec.md

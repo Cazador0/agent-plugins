@@ -1,0 +1,73 @@
+# Development
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Environment
+.env
+.env.local
+*.pem
+*.key
+
+# Git setup (keep repo private)
+.git-personal/
+setup.sh
+setup.bat
+
+# Local testing + dry-run scratch data
+test-output/
+.claude-local/
+.tmp/
+
+# Bead runtime data (local session state, not source)
+.beads/failures.jsonl
+.beads/decisions.jsonl
+.beads/status.jsonl
+.beads/proposed_patch_rules.jsonl
+.beads/curriculum_advice.jsonl
+.beads/hint_gap_proposals.jsonl
+.beads/dream_report.jsonl
+
+# Strategic planning (archived, see .archive/FUTURE_PLAN.md)
+# FUTURE_PLAN.md — archived to .archive/
+
+# Dependencies
+node_modules/
+poetry.lock
+package-lock.json
+venv/
+
+# Logs
+*.log
+
+# Text Files (exclude test data, keep requirements.txt)
+*.txt
+!requirements.txt
+!package.json.txt
+
+# Test & Development Artifacts (never commit)
+*test_results.json
+benchmark_results.json
+benchmark_suite.py
+job_vault/
+.pytest_cache/
+.coverage
+
+# OS
+Thumbs.db
+
+# Dolt database files (added by bd init)
+.dolt/
+*.db
+!memory/.gitkeep

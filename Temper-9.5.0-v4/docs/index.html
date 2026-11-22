@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Temper - Quality gates, blast radius analysis, and intent-driven development for AI-generated code">
+  <meta name="theme-color" content="#0f0a06">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Temper — Quality gates for AI-generated code">
+  <meta property="og:description" content="IDD + BDD + TDD for AI-generated code. Catches the edge cases, over-engineering, and wrong-problem solutions that AI coding assistants miss.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://galando.github.io/temper/">
+  <meta property="og:image" content="https://galando.github.io/temper/temper.png">
+  <meta property="og:site_name" content="Temper">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Temper — Quality gates for AI-generated code">
+  <meta name="twitter:description" content="Catches the edge cases, over-engineering, and wrong-problem solutions that AI coding assistants miss.">
+  <meta name="twitter:image" content="https://galando.github.io/temper/temper.png">
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Temper",
+    "description": "Quality gates, blast radius analysis, and intent-driven development for AI-generated code",
+    "url": "https://github.com/galando/temper",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "license": "https://opensource.org/licenses/MIT",
+    "author": { "@type": "Person", "name": "Gal Naor", "url": "https://github.com/galando" },
+    "programmingLanguage": "Markdown",
+    "version": "9.0.0"
+  }
+  </script>
+
+  <title>Temper — Your AI writes fast. Temper makes it last.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0a06;
+      --bg-alt: #15100a;
+      --bg-elevated: #1c1510;
+      --fg: #f5f0ea;
+      --fg-muted: #9a9085;
+      --accent: #ff6b35;
+      --accent-secondary: #f7931a;
+      --accent-soft: rgba(255, 107, 53, 0.12);
+      --border: #2a2420;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #ef4444;
+      --radius: 4px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 2rem;
+      background: rgba(15, 10, 6, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--fg);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      font-weight: 500;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: all 0.15s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--fg);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--fg-muted);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 10rem 2rem 6rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-content h1 em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-content p {
+      font-size: 1.1rem;
+      color: var(--fg-muted);
+      margin-bottom: 2rem;
+      max-width: 480px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-demo {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .demo-header {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .demo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .demo-body {
+      padding: 1rem;
+    }
+
+    .demo-card {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .hero-image {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .demo-line {
+      margin-bottom: 0.75rem;
+    }
+
+    .demo-prompt {
+      color: var(--accent);
+    }
+
+    .demo-output {
+      color: var(--fg-muted);
+      padding-left: 0;
+    }
+
+    .demo-output .highlight { color: var(--success); }
+    .demo-output .warn { color: var(--warning); }
+
+    /* Section */
+    section {
+      padding: 5rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--fg-muted);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 400;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-desc {
+      color: var(--fg-muted);
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+
+    /* Why Temper */
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .why-item {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem;
+    }
+
+    .why-item h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .why-item p {
+      font-size: 0.85rem;
+      color: var(--fg-muted);
+    }
+
+    /* User Flow */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .flow-step {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 2rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .flow-step:last-child {
+      border-bottom: none;
+    }
+
+    .flow-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .flow-number {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--fg-muted);
+    }
+
+    .flow-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.5rem;
+      border-radius: 2px;
+      width: fit-content;
+    }
+
+    .flow-tag.auto {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .flow-tag.user {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--warning);
+    }
+
+    .flow-content h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .flow-content h3 code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 3px;
+    }
+
+    .flow-content p {
+      color: var(--fg-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .flow-content p strong {
+      color: var(--fg);
+    }
+
+    .flow-result {
+      background: var(--bg-elevated);
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--fg-muted);
+    }
+
+    .flow-result .success { color: var(--success); }
+    .flow-result .warning { color: var(--warning); }
+
+    /* Learning Section */
+    .learning {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+
+    .learning h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .learning p {
+      color: var(--fg-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .learning-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .learning-item {
+      background: var(--bg);
+      border-radius: 4px;
+      padding: 1rem;
+    }
+
+    .learning-item h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .learning-item p {
+      font-size: 0.8rem;
+      margin-bottom: 0;
+    }
+
+    /* Packs */
+    .packs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+
+    .pack {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1rem;
+    }
+
+    .pack-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .pack-icon {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .pack-title h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .pack-title .severity {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.6rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-left: 0.25rem;
+    }
+
+    .pack-title .severity-block { color: var(--error); }
+    .pack-title .severity-warn { color: var(--warning); }
+    .pack-title .severity-suggest { color: var(--success); }
+
+    .pack > p {
+      display: none;
+    }
+
+    .pack-rules {
+      list-style: none;
+      font-size: 0.75rem;
+    }
+
+    .pack-rules li {
+      padding: 0.25rem 0;
+      color: var(--fg-muted);
+    }
+
+    /* Custom Packs */
+    .custom-packs {
+      background: linear-gradient(135deg, var(--accent-soft), transparent);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+
+    .custom-packs h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .custom-packs > p {
+      color: var(--fg-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .custom-packs code {
+      display: block;
+      background: var(--bg);
+      border-radius: 4px;
+      padding: 1rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--fg-muted);
+      overflow-x: auto;
+    }
+
+    .custom-packs code .path { color: var(--accent); }
+    .custom-packs code .section { color: var(--warning); }
+
+    /* Create Pack Easy */
+    .create-pack {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2rem;
+      margin-top: 1.5rem;
+    }
+
+    .create-pack h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .create-pack-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .create-pack-step {
+      background: var(--bg);
+      border-radius: 4px;
+      padding: 1rem;
+    }
+
+    .create-pack-step .step-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .create-pack-step h5 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .create-pack-step p {
+      font-size: 0.8rem;
+      color: var(--fg-muted);
+    }
+
+    /* Commands */
+    .commands {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .command {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      transition: border-color 0.15s;
+    }
+
+    .command:hover {
+      border-color: var(--fg-muted);
+    }
+
+    .command-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .command-content h4 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .command-content p {
+      font-size: 0.85rem;
+      color: var(--fg-muted);
+    }
+
+    /* Stacks */
+    .stacks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .stack {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    /* Install */
+    .install {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .install-card {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+
+    .install-card h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .install-card .code-block {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .install-card pre {
+      padding: 1rem;
+      padding-right: 3rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--fg-muted);
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    .install-card .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.7rem;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--fg-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .install-card .copy-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .install-card .copy-btn.copied {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      border-color: transparent;
+      color: var(--bg);
+    }
+
+    .install-card p {
+      color: var(--fg-muted);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Footer */
+    footer {
+      padding: 3rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .footer-links a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.15s;
+    }
+
+    .footer-links a:hover {
+      color: var(--fg);
+    }
+
+    .footer-copy {
+      color: var(--fg-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-copy a {
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 7rem 1.5rem 4rem;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      section {
+        padding: 3rem 1.5rem;
+      }
+
+      .why-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-step {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .flow-meta {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .packs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .learning-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .create-pack-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .install {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        gap: 1.5rem;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="logo">
+        <span>Temper</span>
+      </a>
+      <div class="nav-links">
+        <a href="#loop">The Loop</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#why">Methodology</a>
+        <a href="#commands">Commands</a>
+        <a href="https://github.com/galando/temper" target="_blank">GitHub</a>
+        <a href="#install" class="btn btn-primary">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <h1>Your AI writes fast.<br><em>Temper makes it last.</em></h1>
+        <p>An intent-gated SDLC for AI-generated code. Every gate verdict is computed by a small auditable CLI from an evidence ledger &mdash; never asserted by a model &mdash; and a red gate physically blocks <code style="background:var(--bg);padding:0.1rem 0.4rem;border-radius:2px;">git commit</code>.</p>
+        <div class="hero-actions">
+          <a href="#install" class="btn btn-primary">Install &rarr;</a>
+          <a href="https://github.com/galando/temper" class="btn btn-secondary" target="_blank">View on GitHub</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="temper.png" alt="Temper Dashboard" style="width: 100%; border-radius: 6px; border: 1px solid var(--border);">
+      </div>
+    </div>
+  </header>
+
+  <section id="quick-install">
+    <div style="max-width: 520px; margin: 0 auto;">
+      <div class="install-card" style="background: var(--bg-alt); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem;">
+        <div class="code-block" style="position: relative; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 0.5rem;">
+          <pre style="padding: 1rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: var(--fg-muted); overflow-x: auto; margin: 0;">/plugin marketplace add galando/temper
+/plugin install temper</pre>
+          <button class="copy-btn" onclick="copyCode(this, '/plugin marketplace add galando/temper\n/plugin install temper')" style="position: absolute; top: 0.5rem; right: 0.5rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 3px; padding: 0.35rem 0.6rem; font-size: 0.7rem; font-family: 'IBM Plex Mono', monospace; color: var(--fg-muted); cursor: pointer;">Copy</button>
+        </div>
+        <p style="color: var(--fg-muted); font-size: 0.85rem; margin-top: 0.5rem;">That&rsquo;s the whole install. Your first <code style="background:var(--bg);padding:0.1rem 0.4rem;border-radius:2px;">/temper "&hellip;"</code> sets the project up &mdash; config, scaffold, and the commit gate.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="loop">
+    <div class="section-label">The Loop</div>
+    <h2 class="section-title">One pipeline, a human gate at every stage</h2>
+    <p class="section-desc">
+      <code style="background:var(--bg);padding:0.15rem 0.5rem;border-radius:3px;font-size:0.9em;">INTENT &rarr; PLAN &rarr; DESIGN? &rarr; BUILD &rarr; REVIEW &rarr; CHECK &rarr; COMMIT</code>
+    </p>
+
+    <div class="why-grid">
+      <div class="why-item">
+        <h4>Intent Gate First</h4>
+        <p>You approve the Problem and success criteria <strong>before any exploration or architecture spends tokens</strong>. A wrong intent multiplies into wrong everything &mdash; correcting it here costs words; after Plan it costs the plan.</p>
+      </div>
+      <div class="why-item">
+        <h4>Deterministic Gates</h4>
+        <p>Each stage&rsquo;s PASS/FAIL is computed by <code style="background:var(--bg);padding:0.1rem 0.4rem;border-radius:2px;">temper gate</code> from an evidence ledger of real commands and exit codes. A red gate blocks <code style="background:var(--bg);padding:0.1rem 0.4rem;border-radius:2px;">git commit</code> via a native pre-commit hook; a human override is recorded with their identity, never erased.</p>
+      </div>
+      <div class="why-item">
+        <h4>Scenarios Before Architecture</h4>
+        <p>BDD scenarios are derived from a <em>measured</em> blast radius, so every planned file traces to a behavior &mdash; the structural defense against over-engineering.</p>
+      </div>
+      <div class="why-item">
+        <h4>The Loop Closes Itself</h4>
+        <p><code style="background:var(--bg);padding:0.1rem 0.4rem;border-radius:2px;">temper bands</code> watches metric history with control bands (pure arithmetic, no model); a breach is drafted as the next intent and rides the same gates. Fixes write a committed lessons file every future investigation reads first.</p>
+      </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 1.5rem; color: var(--fg-muted); font-size: 0.9rem;">
+      Versioned quality packs (security, TDD, quality, performance&hellip;) enforce policy during build and review, with deterministic hook backstops.
+      Works with any CI &mdash; the automation surface is commands and exit codes, no platform files.
+      &nbsp;<a href="https://github.com/galando/temper/blob/main/docs/ai-native-sdlc.md" style="color: var(--accent);">Temper vs the AI-native SDLC playbook &rarr;</a>
+    </p>
+  </section>
+
+  <section id="evidence">
+    <div class="section-label">Evidence</div>
+    <h2 class="section-title">Does It Actually Catch Bugs?</h2>
+    <p class="section-desc">Architecture arguments are fine. Results are better. Three failure patterns the gates are built to catch &mdash; each one surfaces as a gate FAIL naming the defect.</p>
+
+    <div class="why-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="why-item" style="border-left: 3px solid var(--error); padding-left: 1rem;">
+        <h4 style="color: var(--error);">Missing Rate Limiting</h4>
+        <p>AI built password reset. All tests pass. The scenario coverage gate caught the gap: no test for rate limiting. Build wrote the test &rarr; failed &rarr; implemented it &rarr; passed.</p>
+      </div>
+      <div class="why-item" style="border-left: 3px solid var(--warning); padding-left: 1rem;">
+        <h4 style="color: var(--warning);">Over-Engineering</h4>
+        <p>AI planned 3 classes for a single validation rule. File-to-scenario traceability flagged it: one scenario, one function needed. Three files became zero.</p>
+      </div>
+      <div class="why-item" style="border-left: 3px solid var(--accent); padding-left: 1rem;">
+        <h4 style="color: var(--accent);">Wrong Problem Solved</h4>
+        <p>AI built the feature correctly &mdash; plus an admin-only endpoint nobody asked for. Untraced file flagged and removed before commit.</p>
+      </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 1.5rem; color: var(--fg-muted); font-size: 0.9rem;">
+      Claims here are measured, not asserted &mdash; including the unflattering ones: the v8 prompt
+      rewrite cut a Plan run&rsquo;s cost 48% and held quality, but did <em>not</em> make it faster, and the changelog says so.
+    </p>
+
+    <p style="text-align: center; margin-top: 1rem;">
+      <a href="https://github.com/galando/temper/tree/main/docs/evidence" style="color: var(--accent); font-weight: 500;">See all evidence &rarr;</a>
+    </p>
+  </section>
+
+  <section id="why">
+    <div class="section-label">Methodology</div>
+    <h2 class="section-title">IDD + BDD + TDD: Three Layers, One File</h2>
+    <p class="section-desc">Most AI tools only answer &ldquo;does the code work?&rdquo; Temper answers all three questions that matter.</p>
+
+    <div class="why-grid">
+      <div class="why-item">
+        <h4>IDD &mdash; Intent-Driven</h4>
+        <p><strong>Did we solve the problem?</strong> Success criteria with structured validation types, accepted by a human at the intent gate before anything is built.</p>
+      </div>
+      <div class="why-item">
+        <h4>BDD &mdash; Behavior-Driven</h4>
+        <p><strong>Does it do the right things?</strong> Scenarios derived before architecture. Every file traces to a behavior.</p>
+      </div>
+      <div class="why-item">
+        <h4>TDD &mdash; Test-Driven</h4>
+        <p><strong>Does the code work?</strong> Tests written from scenarios, RED &rarr; GREEN evidence the build gate requires. The coverage gate ensures nothing is missed.</p>
+      </div>
+      <div class="why-item">
+        <h4>One File: intent.md</h4>
+        <p>All three layers live in a single committed artifact &mdash; problem, scenarios, coverage checklist &mdash; and the chain of commits is the audit trail.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="commands">
+    <div class="section-label">Commands</div>
+    <h2 class="section-title">Three commands you&rsquo;ll actually type</h2>
+    <p class="section-desc"><code style="background:var(--bg);padding:0.1rem 0.4rem;border-radius:2px;">/temper</code> runs and routes everything else.</p>
+
+    <div class="commands">
+      <div class="command" style="background: var(--accent-soft); border-color: var(--accent);">
+        <span class="command-icon">&#128293;</span>
+        <div class="command-content">
+          <h4>/temper "add password reset"</h4>
+          <p style="color: var(--fg);">The whole pipeline, intent gate to commit &mdash; or arm autonomy at the plan gate and it runs unattended, parking before commit</p>
+        </div>
+      </div>
+      <div class="command">
+        <span class="command-icon">&#128295;</span>
+        <div class="command-content">
+          <h4>/temper:fix "500 on checkout"</h4>
+          <p>Root cause &rarr; failing test (write-protected) &rarr; minimal fix &rarr; validated</p>
+        </div>
+      </div>
+      <div class="command">
+        <span class="command-icon">&#128161;</span>
+        <div class="command-content">
+          <h4>/temper:intent "an idea"</h4>
+          <p>Capture an idea as a committed draft &mdash; from anyone &mdash; and build it later</p>
+        </div>
+      </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 1.5rem; color: var(--fg-muted); font-size: 0.9rem;">
+      Granular control: <code style="background:var(--bg);padding:0.1rem 0.3rem;border-radius:2px;">:plan</code>
+      <code style="background:var(--bg);padding:0.1rem 0.3rem;border-radius:2px;">:design</code>
+      <code style="background:var(--bg);padding:0.1rem 0.3rem;border-radius:2px;">:build</code>
+      <code style="background:var(--bg);padding:0.1rem 0.3rem;border-radius:2px;">:review</code>
+      <code style="background:var(--bg);padding:0.1rem 0.3rem;border-radius:2px;">:check</code>
+      <code style="background:var(--bg);padding:0.1rem 0.3rem;border-radius:2px;">:status</code>
+      <code style="background:var(--bg);padding:0.1rem 0.3rem;border-radius:2px;">:pack</code>
+      &nbsp;&mdash;&nbsp;<a href="https://github.com/galando/temper/blob/main/docs/commands.md" style="color: var(--accent);">full reference &rarr;</a>
+    </p>
+  </section>
+
+  <section id="install">
+    <div class="section-label">Install</div>
+    <h2 class="section-title">Two steps</h2>
+
+    <div style="max-width: 520px; margin: 0 auto;">
+      <div class="install-card">
+        <div class="code-block">
+          <pre>/plugin marketplace add galando/temper
+/plugin install temper</pre>
+          <button class="copy-btn" onclick="copyCode(this, '/plugin marketplace add galando/temper\n/plugin install temper')">Copy</button>
+        </div>
+        <p>Then just use it &mdash; the first <code style="background:var(--bg);padding:0.1rem 0.4rem;border-radius:2px;">/temper</code> in a project bootstraps config, scaffold, and the native commit gate. Auto-detects Spring Boot, React+TS, Node/Express, FastAPI, Go, and Rust. Optional MCP-powered analysis: <a href="https://github.com/galando/temper/blob/main/docs/recommended-setup.md" style="color: var(--accent);">Recommended Setup</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="https://github.com/galando/temper">GitHub</a>
+        <a href="https://github.com/galando/temper/blob/main/docs/getting-started.md">Docs</a>
+        <a href="https://github.com/galando/temper/issues">Issues</a>
+        <a href="https://github.com/galando/temper/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/galando/temper/blob/main/LICENSE">MIT License</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+      <p class="footer-copy">Made by <a href="https://github.com/galando">Gal Naor</a></p>
+    </div>
+  </footer>
+
+  <script>
+    function copyCode(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

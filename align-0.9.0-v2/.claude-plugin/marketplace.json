@@ -1,0 +1,29 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "align",
+  "description": "Single-plugin marketplace for /align — install via /plugin marketplace add ggrigo/align then /plugin install align@align.",
+  "owner": {
+    "name": "Georgios Grigoriadis",
+    "email": "ggrigo@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "align",
+      "description": "Personal evals for Claude Code and Cowork. Three skills: /align rates LLM claims (correct/wrong/almost/needs-nuance/can't-verify/skipped) in a local HTML form; /retro synthesizes the archive into failure-mode clusters + gated patches; /diagnose traces wrong claims back to the stale instruction that caused them.",
+      "author": {
+        "name": "Georgios Grigoriadis",
+        "email": "ggrigo@gmail.com"
+      },
+      "category": "development",
+      "source": "./",
+      "homepage": "https://github.com/ggrigo/align",
+      "tags": [
+        "evals",
+        "personal-evals",
+        "human-in-the-loop",
+        "criteria-drift",
+        "feedback-loop"
+      ]
+    }
+  ]
+}

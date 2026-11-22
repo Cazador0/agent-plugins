@@ -1,0 +1,13 @@
+# Python (hook scripts are stdlib-only; no build artifacts should be tracked)
+__pycache__/
+*.py[cod]
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Local Claude Code workspace config (per-developer; never part of the plugin)
+.claude/
+
+# Ringmaster runtime ledger (per-project working state — never part of the plugin)
+.ringmaster/

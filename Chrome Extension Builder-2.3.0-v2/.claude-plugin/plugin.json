@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "chrome-extension-builder",
+  "version": "2.3.0",
+  "description": "Plan, build, test, and improve Chrome Manifest V3 extensions with specialist skills, scoped project context, evidence reports, and an optional local Studio.",
+  "author": {
+    "name": "Khadin Akbar"
+  },
+  "license": "MIT",
+  "keywords": [
+    "chrome-extension-builder",
+    "chrome",
+    "browser-extension",
+    "manifest-v3",
+    "agent-skills",
+    "chrome-web-store",
+    "skills-only"
+  ],
+  "repository": "https://github.com/khadinakbarlabs/chrome-extension-builder-plugin",
+  "homepage": "https://github.com/khadinakbarlabs/chrome-extension-builder-plugin"
+}

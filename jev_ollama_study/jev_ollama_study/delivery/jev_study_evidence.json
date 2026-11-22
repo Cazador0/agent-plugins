@@ -1,0 +1,1576 @@
+{
+  "study_date": "2026-11-20",
+  "execution_host": "Linux x86_64",
+  "python": "3.12.14",
+  "scope": "Deterministic fixtures, source retrieval and read-only repository evidence. No target-Mac, authenticated Jev or cloud model inference ran.",
+  "requested_repositories": {
+    "Cazador0/harness2": {
+      "revision": "7ff93ad6bcd2db6a0ee87fd60b9c6af12a14e963",
+      "tracked_blobs": 161
+    },
+    "Cazador0/ollama": {
+      "revision": "ac273291f6a3504edb443144c81a31250aa60560",
+      "tracked_blobs": 1239
+    },
+    "Cazador0/zeus": {
+      "revision": null,
+      "lookup": "GitHub 404; installation and owner-scoped search returned no match."
+    }
+  },
+  "source_blobs_verified": [
+    {
+      "repository": "harness2",
+      "path": "HARNESS2_ASSESSMENT.md",
+      "git_blob": "7f73a4051046ddc2df21657ca562838d411d8ad8"
+    },
+    {
+      "repository": "harness2",
+      "path": "README.md",
+      "git_blob": "a5e91206948cd3d5bbed30c2a951923020e780d2"
+    },
+    {
+      "repository": "harness2",
+      "path": "docs/EXPERIMENTS.md",
+      "git_blob": "bd52e1506037d172a03c128427881d5342bbace7"
+    },
+    {
+      "repository": "harness2",
+      "path": "experiment/README.md",
+      "git_blob": "8baeb973b3c5a190f139a7e015f2f19a51cf44c3"
+    },
+    {
+      "repository": "harness2",
+      "path": "experiment/src/jev.ml",
+      "git_blob": "59207dd5afd0cfbb35a9e272f4859f5ea12b4018"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/__init__.py",
+      "git_blob": "e2bf767dbe010e23fd18e416ea21f438b1a1fc93"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/benchmarks/__init__.py",
+      "git_blob": "828e61ff724e26221ad6691622367de1c269b45e"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/benchmarks/golden_pr.py",
+      "git_blob": "bce651cc8418bb0bbf17301b5ab9afd06a7b8d49"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/benchmarks/jb_opencode_runner.py",
+      "git_blob": "1b35190d44c0b09c3efe01730a96e3887d94230a"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/benchmarks/jobbench.py",
+      "git_blob": "3d5e1720c8b85e055e121780d2f5fd8fc90f64a2"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/benchmarks/lab.py",
+      "git_blob": "77320b21ebe5777812927617157286d028eedf90"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/benchmarks/tasks.py",
+      "git_blob": "6fff81cdd53906703a6c88bb3f78f4e4c5ff235a"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/benchmarks/wb_render.py",
+      "git_blob": "3c5bee619d4dd1c42738ff4c8663aa1a211088d2"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/benchmarks/workbuddy.py",
+      "git_blob": "27a95b5c75798b31a880ea68c4858041242e1b93"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/__init__.py",
+      "git_blob": "3c22791bce99b5be50410877a25d0be02709a896"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/_common.py",
+      "git_blob": "06d413073885de370ab8936e13824a315d69e4f6"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/bridge.py",
+      "git_blob": "3e340bf89e74a3dbf79dca3756c6133294733832"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/check.py",
+      "git_blob": "638eaab5c60e46a0ea5c3fe3b02a4e649c9df65b"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/demo.py",
+      "git_blob": "2d957dba34890d76f5cf41cf5e31e4ebe79b6771"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/judge.py",
+      "git_blob": "6e8be6f0387fbdc10785521d543e488331f6ac79"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/report.py",
+      "git_blob": "8f80fc56efd3a3337184fc8d7e10d62f6665b1e5"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/run_sweep.py",
+      "git_blob": "0876f4e68f3b92a4cf9d6838223c00e2ef960d27"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/cli/setup.py",
+      "git_blob": "6c9afc352d7fa7ea36732bc5856042398eb6421c"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/config.py",
+      "git_blob": "59e0703d11f3904e63c526bb2d7ebaf3ce2bb53d"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/__init__.py",
+      "git_blob": "d59d80d5c6ccb02d7d224fce5435fe4d928125c8"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/context.py",
+      "git_blob": "72f2868b06c13e30c031cb91c0f04dcd80293ec9"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/judge.py",
+      "git_blob": "cf4e7b9fe2b603421fce6519808deb81bc3ec9c0"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/ledger.py",
+      "git_blob": "319a6697758d05294dab9f42e8f8700759d7e6f6"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/library.py",
+      "git_blob": "39e50684b4044e483a3c16a447958044d4b5e6de"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/manifest.py",
+      "git_blob": "da7492d24212fd600049cb133adc7d2de32c2af1"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/pareto.py",
+      "git_blob": "5377bbac4c3ca7a6c72ea20c2497fd89cddfd62a"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/prompts.py",
+      "git_blob": "9ccacf23b64ac15b06a1939f26224960f56d757c"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/proposer.py",
+      "git_blob": "4a235075cae72059fa701001f31bf4505cbbc3ba"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/recursion.py",
+      "git_blob": "dda6b98cd5af100b8941f33cbb079462299c5280"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/report.py",
+      "git_blob": "0742a36bd9fd57a0e06daf9fdcc90d711348c0ea"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/runmark.py",
+      "git_blob": "1de5794b40f043e40ecba66be08a65a5787ebbb1"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/sandbox.py",
+      "git_blob": "e6ad10e799a3736596d41c9d20d4e34369bfabaa"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/schedule.py",
+      "git_blob": "f91f450b1d01011982069f4b41e6e3a77abcc9cc"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/selection.py",
+      "git_blob": "2cf04f50e35fd82d7abaea279a83b4a7eb4c2193"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/spec.py",
+      "git_blob": "e58d14852490b2d4ae3aa6da1c1c796e3e961b48"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/core/tree.py",
+      "git_blob": "c9bf1341226aac448f6ec82038cb6d3896799412"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/demo.py",
+      "git_blob": "487de02d44941754d955ad8a4b0a9e0e6f841db5"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/install.py",
+      "git_blob": "e126bc42402164f3886e3d1a13c3a03ac3e6bc20"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/preflight.py",
+      "git_blob": "93651cde7318f60a401a05e88ce53a1405caac6f"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/substrate/__init__.py",
+      "git_blob": "3fa7f651352570390e081742a555549f74c40c9b"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/substrate/base.py",
+      "git_blob": "19ef1dac7c07e1788e1a99fbdd1e7b833da44a41"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/substrate/codex.py",
+      "git_blob": "fd34eacdf4a7b6991ba75e6ed34df5dd87f4e5e0"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/substrate/opencode.py",
+      "git_blob": "ad0a2ea4d59bda362838c76912e43b6f7c333254"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/substrate/tools/__init__.py",
+      "git_blob": "22e37872d22aea45aaae4b368f43ee85d3fbaf39"
+    },
+    {
+      "repository": "harness2",
+      "path": "harness2/substrate/tools/file_editor.py",
+      "git_blob": "4f26515f674ca6b8a4b560000d56b2c9d47e386e"
+    },
+    {
+      "repository": "harness2",
+      "path": "pyproject.toml",
+      "git_blob": "d5892bea7cfd1d2a6d509b057a9cb6a66d6901ae"
+    },
+    {
+      "repository": "harness2",
+      "path": "tests/test_workflow.py",
+      "git_blob": "2b7ebeb1816346f606922816a6f3609c64e8f8cc"
+    },
+    {
+      "repository": "ollama",
+      "path": ".agents/memory/.gitignore",
+      "git_blob": "b21044c35cbda2d7b44c47fd574a1d913d9331c6"
+    },
+    {
+      "repository": "ollama",
+      "path": ".agents/memory/README.md",
+      "git_blob": "42e691af9c031d404a5a718627cedf8ede7f5051"
+    },
+    {
+      "repository": "ollama",
+      "path": ".agents/memory/agent_memory.py",
+      "git_blob": "e396a05df476fc07f8c54b369949ecdd774f979e"
+    },
+    {
+      "repository": "ollama",
+      "path": ".agents/memory/test_agent_memory.py",
+      "git_blob": "fc8913a847371c07db6928a5d02ef77dd58e072f"
+    },
+    {
+      "repository": "ollama",
+      "path": "AGENTS.md",
+      "git_blob": "0656d6aa2c0e508c46bbb7e0d29f9b4d467355a6"
+    },
+    {
+      "repository": "ollama",
+      "path": "cmd/bench/README.md",
+      "git_blob": "32d9572b6da0f1866f3f7b2b88c273848b011bfe"
+    },
+    {
+      "repository": "ollama",
+      "path": "docs/context-length.mdx",
+      "git_blob": "abc2133b892857952066515d746b68b4bf53ad94"
+    },
+    {
+      "repository": "ollama",
+      "path": "docs/troubleshooting.mdx",
+      "git_blob": "72a34f2cba545bd78159991255b6af89c23e1f84"
+    },
+    {
+      "repository": "ollama",
+      "path": "server/inference_request_log.go",
+      "git_blob": "0b382e577d451671fba8a5e997226e61dfc4792b"
+    },
+    {
+      "repository": "ollama",
+      "path": "server/routes_request_log_test.go",
+      "git_blob": "c3148847eb7265c957b1b922c9a7a5a7f5cbdd24"
+    }
+  ],
+  "test_receipts": [
+    {
+      "suite": "Existing Jev controller",
+      "source": "prior user-provided release",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "exit_code": 0,
+      "test_wall_seconds": 3.415,
+      "tail": [
+        "----------------------------------------------------------------------",
+        "Ran 80 tests in 3.229s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "suite": "Ollama session memory",
+      "source": "ac273291f6a3504edb443144c81a31250aa60560",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "-q"
+      ],
+      "exit_code": 0,
+      "test_wall_seconds": 2.24,
+      "tail": [
+        "----------------------------------------------------------------------",
+        "Ran 13 tests in 2.171s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "suite": "Harness2 workflow suite",
+      "source": "7ff93ad6bcd2db6a0ee87fd60b9c6af12a14e963",
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_workflow.py",
+        "-q"
+      ],
+      "exit_code": 0,
+      "test_wall_seconds": 4.761,
+      "tail": [
+        "  [accounting] 2/2 skipped      ledger-2",
+        "----------------------------------------------------------------------",
+        "Ran 5 tests in 4.635s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "suite": "Companion wire and validation fixtures",
+      "source": "local loopback mock / independent response handler",
+      "argv": [
+        "python3",
+        "work/check_wire.py",
+        "-q"
+      ],
+      "exit_code": 0,
+      "test_wall_seconds": 1.328,
+      "tail": [
+        "----------------------------------------------------------------------",
+        "Ran 8 tests in 1.206s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "suite": "Companion self-test",
+      "source": "no network",
+      "argv": [
+        "python3",
+        "delivery/jev_ollama_eval.py",
+        "self-test"
+      ],
+      "exit_code": 0,
+      "test_wall_seconds": 0.061,
+      "tail": [
+        "    \"typed_Jev_mock\",",
+        "    \"known_calibration\"",
+        "  ],",
+        "  \"provider_calls\": 0",
+        "}"
+      ]
+    },
+    {
+      "suite": "Draft criteria structure",
+      "source": "no network",
+      "argv": [
+        "python3",
+        "delivery/jev_ollama_eval.py",
+        "criteria-check",
+        "delivery/jev_success_criteria.json"
+      ],
+      "exit_code": 0,
+      "test_wall_seconds": 0.066,
+      "tail": [
+        "    \"SC-004\"",
+        "  ],",
+        "  \"disposition\": \"proposed\",",
+        "  \"external_calls\": 0",
+        "}"
+      ]
+    }
+  ],
+  "new_client_self_test": {
+    "passed": [
+      "portable/revise",
+      "portable/withhold",
+      "portable/recover",
+      "native/revise",
+      "native/withhold",
+      "native/recover",
+      "reject_missing_lookup",
+      "typed_Jev_mock",
+      "known_calibration"
+    ],
+    "provider_calls": 0
+  },
+  "draft_structure": {
+    "draft_sha256": "ad1a0b62134a148bcce15fba2e78263cb74f32d122ca8f202fb2f2c19b7e6fe8",
+    "structural_checks": "pass",
+    "criterion_ids": [
+      "SC-001",
+      "SC-002",
+      "SC-003",
+      "SC-004"
+    ],
+    "disposition": "proposed",
+    "external_calls": 0
+  },
+  "controller_demo": {
+    "demo_only": true,
+    "provider_calls": 0,
+    "unconfirmed_outcomes_blocked": true,
+    "actual_broken_code_rejected": true,
+    "implementation_checks_passed": true,
+    "independent_review_checks_passed": true,
+    "engineering_complete": true,
+    "handoff_packet_bytes": 7138,
+    "outcome_achievement": "not_evaluated",
+    "audit_chain_consistent": true
+  },
+  "harness_demo": {
+    "domain": "accounting",
+    "n_tasks": 2,
+    "seed": null,
+    "done": 2,
+    "failed": 0,
+    "tasks": [
+      {
+        "task": "ledger-1",
+        "status": "ok",
+        "library_entries_before": {
+          "agg": 0,
+          "seq": 0
+        }
+      },
+      {
+        "task": "ledger-2",
+        "status": "ok",
+        "library_entries_before": {
+          "agg": 1,
+          "seq": 1
+        }
+      }
+    ],
+    "execution_count": 28,
+    "editor_calls": 32
+  },
+  "harness_ledgers": [
+    {
+      "task": "ledger-1",
+      "mode": "agg",
+      "k": 2,
+      "R": 8,
+      "P": 6,
+      "session_attempts": 6,
+      "fallbacks": []
+    },
+    {
+      "task": "ledger-1",
+      "mode": "seq",
+      "k": 2,
+      "R": 8,
+      "P": 6,
+      "session_attempts": 6,
+      "fallbacks": []
+    },
+    {
+      "task": "ledger-2",
+      "mode": "agg",
+      "k": 2,
+      "R": 8,
+      "P": 6,
+      "session_attempts": 6,
+      "fallbacks": []
+    },
+    {
+      "task": "ledger-2",
+      "mode": "seq",
+      "k": 2,
+      "R": 8,
+      "P": 6,
+      "session_attempts": 6,
+      "fallbacks": []
+    }
+  ],
+  "observed_rollout": {
+    "fixture_only": true,
+    "source_rows": [
+      "amount",
+      "100.25",
+      "-20.10",
+      "5.00"
+    ],
+    "baseline": [
+      "[ACTION] Run scripts/summarize.py on ledger.csv",
+      "[OBSERVATION]",
+      "Total: 105.25"
+    ],
+    "candidate": [
+      "[ACTION] Run scripts/summarize.py on ledger.csv",
+      "[OBSERVATION]",
+      "Total: 85.15"
+    ]
+  },
+  "observed_journal": {
+    "session": "20261120-173137-study-fb8e2b",
+    "fixture_only": true,
+    "source": ".agents/memory/agent_memory.py",
+    "events": [
+      {
+        "seq": 1,
+        "ts": "2026-11-20T17:31:37-06:00",
+        "kind": "start",
+        "text": "Synthetic review of a corrected limit"
+      },
+      {
+        "seq": 2,
+        "ts": "2026-11-20T17:31:37-06:00",
+        "kind": "decision",
+        "text": "Adopt revision B limit 6.",
+        "why": "Source B supersedes A.",
+        "refs": [
+          "B"
+        ]
+      },
+      {
+        "seq": 3,
+        "ts": "2026-11-20T17:31:37-06:00",
+        "kind": "next",
+        "text": "Independently check source B"
+      },
+      {
+        "seq": 4,
+        "ts": "2026-11-20T17:31:37-06:00",
+        "kind": "handoff",
+        "text": "Review the current revision"
+      }
+    ]
+  },
+  "retrieval": {
+    "corpus_sha256": "404a9885e41865d016efff45c9177f02310f2fe1c11f6a014678a788a7ec86c7",
+    "python_files": 45,
+    "budget_lexemes": 1024,
+    "max_chunks": 3,
+    "suite_sha256": "81dd432fdf1300923667d09929afd106f8f196ce7cd41605702d175558d8c1d3",
+    "summary": [
+      {
+        "arm": "symbol_256",
+        "split": "development",
+        "cases": 6,
+        "first_hits": 5,
+        "packet_hits": 6,
+        "median_packet_lexemes": 571.5
+      },
+      {
+        "arm": "symbol_256",
+        "split": "reserved",
+        "cases": 6,
+        "first_hits": 1,
+        "packet_hits": 2,
+        "median_packet_lexemes": 483.5
+      },
+      {
+        "arm": "fixed_256",
+        "split": "development",
+        "cases": 6,
+        "first_hits": 2,
+        "packet_hits": 4,
+        "median_packet_lexemes": 704.0
+      },
+      {
+        "arm": "fixed_256",
+        "split": "reserved",
+        "cases": 6,
+        "first_hits": 0,
+        "packet_hits": 1,
+        "median_packet_lexemes": 768.0
+      },
+      {
+        "arm": "fixed_512",
+        "split": "development",
+        "cases": 6,
+        "first_hits": 4,
+        "packet_hits": 4,
+        "median_packet_lexemes": 971.0
+      },
+      {
+        "arm": "fixed_512",
+        "split": "reserved",
+        "cases": 6,
+        "first_hits": 1,
+        "packet_hits": 1,
+        "median_packet_lexemes": 1019.0
+      }
+    ],
+    "queries": [
+      {
+        "arm": "symbol_256",
+        "split": "development",
+        "question": "How many executor rollouts does k buy, including the shared base?",
+        "required_source": "core/ledger.py#26-28",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 488,
+        "sources": [
+          [
+            "core/ledger.py",
+            26,
+            28
+          ],
+          [
+            "core/recursion.py",
+            408,
+            440
+          ],
+          [
+            "core/recursion.py",
+            375,
+            412
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "development",
+        "question": "How are candidate labels anonymized repeatably for the same task and mode?",
+        "required_source": "core/selection.py#71-76",
+        "top1": false,
+        "packet_hit": true,
+        "packet_lexemes": 545,
+        "sources": [
+          [
+            "core/ledger.py",
+            103,
+            113
+          ],
+          [
+            "core/schedule.py",
+            617,
+            646
+          ],
+          [
+            "core/selection.py",
+            71,
+            76
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "development",
+        "question": "Which paths trigger refusal when an answer key would enter the context?",
+        "required_source": "core/context.py#404-416",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 598,
+        "sources": [
+          [
+            "core/context.py",
+            399,
+            422
+          ],
+          [
+            "core/context.py",
+            415,
+            451
+          ],
+          [
+            "core/context.py",
+            473,
+            490
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "development",
+        "question": "How does the cost multiplier behave when the baseline cost is zero?",
+        "required_source": "core/pareto.py#126-132",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 603,
+        "sources": [
+          [
+            "core/pareto.py",
+            122,
+            149
+          ],
+          [
+            "core/pareto.py",
+            200,
+            210
+          ],
+          [
+            "core/pareto.py",
+            186,
+            202
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "development",
+        "question": "What restrictions keep a run tag from looking like a seed segment?",
+        "required_source": "core/schedule.py#58-69",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 394,
+        "sources": [
+          [
+            "core/schedule.py",
+            58,
+            71
+          ],
+          [
+            "core/schedule.py",
+            95,
+            96
+          ],
+          [
+            "cli/_common.py",
+            75,
+            88
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "development",
+        "question": "What does a file edit do when the same target text occurs twice?",
+        "required_source": "substrate/tools/file_editor.py#118-122",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 608,
+        "sources": [
+          [
+            "substrate/tools/file_editor.py",
+            115,
+            141
+          ],
+          [
+            "substrate/tools/file_editor.py",
+            133,
+            153
+          ],
+          [
+            "substrate/tools/file_editor.py",
+            61,
+            91
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "reserved",
+        "question": "How can the ledger detect duplicate labels even if the number of stages matches?",
+        "required_source": "core/ledger.py#90-100",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 241,
+        "sources": [
+          [
+            "core/recursion.py",
+            254,
+            257
+          ],
+          [
+            "core/ledger.py",
+            103,
+            113
+          ],
+          [
+            "core/ledger.py",
+            36,
+            40
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "reserved",
+        "question": "Which artifact is kept when candidate selection fails?",
+        "required_source": "core/selection.py#237-248",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 649,
+        "sources": [
+          [
+            "core/selection.py",
+            151,
+            166
+          ],
+          [
+            "benchmarks/workbuddy.py",
+            237,
+            260
+          ],
+          [
+            "core/selection.py",
+            360,
+            390
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "reserved",
+        "question": "How many improvement sessions cover invention, domain adaptation and composition?",
+        "required_source": "core/ledger.py#31-33",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 661,
+        "sources": [
+          [
+            "core/schedule.py",
+            144,
+            163
+          ],
+          [
+            "core/schedule.py",
+            130,
+            150
+          ],
+          [
+            "core/schedule.py",
+            430,
+            455
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "reserved",
+        "question": "How are answer-key files omitted as the task source is copied?",
+        "required_source": "core/context.py#199-210",
+        "top1": false,
+        "packet_hit": true,
+        "packet_lexemes": 364,
+        "sources": [
+          [
+            "benchmarks/workbuddy.py",
+            711,
+            714
+          ],
+          [
+            "core/spec.py",
+            216,
+            217
+          ],
+          [
+            "core/context.py",
+            191,
+            212
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "reserved",
+        "question": "How does the editor keep an invalid Python change from replacing the original?",
+        "required_source": "substrate/tools/file_editor.py#127-135",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 125,
+        "sources": [
+          [
+            "core/prompts.py",
+            998,
+            1008
+          ],
+          [
+            "substrate/tools/file_editor.py",
+            57,
+            60
+          ],
+          [
+            "substrate/tools/file_editor.py",
+            31,
+            32
+          ]
+        ]
+      },
+      {
+        "arm": "symbol_256",
+        "split": "reserved",
+        "question": "What is the marginal cost per accuracy point when score gain is nonpositive?",
+        "required_source": "core/pareto.py#138-142",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 603,
+        "sources": [
+          [
+            "core/pareto.py",
+            122,
+            149
+          ],
+          [
+            "core/pareto.py",
+            200,
+            210
+          ],
+          [
+            "core/pareto.py",
+            186,
+            202
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "development",
+        "question": "How many executor rollouts does k buy, including the shared base?",
+        "required_source": "core/ledger.py#26-28",
+        "top1": false,
+        "packet_hit": true,
+        "packet_lexemes": 704,
+        "sources": [
+          [
+            "core/recursion.py",
+            408,
+            440
+          ],
+          [
+            "core/recursion.py",
+            431,
+            468
+          ],
+          [
+            "core/ledger.py",
+            1,
+            32
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "development",
+        "question": "How are candidate labels anonymized repeatably for the same task and mode?",
+        "required_source": "core/selection.py#71-76",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 693,
+        "sources": [
+          [
+            "core/ledger.py",
+            94,
+            113
+          ],
+          [
+            "core/ledger.py",
+            105,
+            132
+          ],
+          [
+            "core/schedule.py",
+            612,
+            632
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "development",
+        "question": "Which paths trigger refusal when an answer key would enter the context?",
+        "required_source": "core/context.py#404-416",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 704,
+        "sources": [
+          [
+            "core/context.py",
+            400,
+            425
+          ],
+          [
+            "core/context.py",
+            454,
+            479
+          ],
+          [
+            "core/context.py",
+            473,
+            497
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "development",
+        "question": "How does the cost multiplier behave when the baseline cost is zero?",
+        "required_source": "core/pareto.py#126-132",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 598,
+        "sources": [
+          [
+            "core/pareto.py",
+            99,
+            138
+          ],
+          [
+            "core/pareto.py",
+            129,
+            163
+          ],
+          [
+            "core/pareto.py",
+            201,
+            210
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "development",
+        "question": "What restrictions keep a run tag from looking like a seed segment?",
+        "required_source": "core/schedule.py#58-69",
+        "top1": false,
+        "packet_hit": true,
+        "packet_lexemes": 704,
+        "sources": [
+          [
+            "core/schedule.py",
+            64,
+            95
+          ],
+          [
+            "core/schedule.py",
+            48,
+            67
+          ],
+          [
+            "cli/_common.py",
+            64,
+            91
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "development",
+        "question": "What does a file edit do when the same target text occurs twice?",
+        "required_source": "substrate/tools/file_editor.py#118-122",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 768,
+        "sources": [
+          [
+            "substrate/tools/file_editor.py",
+            118,
+            143
+          ],
+          [
+            "substrate/tools/file_editor.py",
+            64,
+            91
+          ],
+          [
+            "core/prompts.py",
+            860,
+            883
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "reserved",
+        "question": "How can the ledger detect duplicate labels even if the number of stages matches?",
+        "required_source": "core/ledger.py#90-100",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 693,
+        "sources": [
+          [
+            "core/ledger.py",
+            94,
+            113
+          ],
+          [
+            "core/ledger.py",
+            105,
+            132
+          ],
+          [
+            "core/recursion.py",
+            231,
+            271
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "reserved",
+        "question": "Which artifact is kept when candidate selection fails?",
+        "required_source": "core/selection.py#237-248",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 768,
+        "sources": [
+          [
+            "core/selection.py",
+            371,
+            395
+          ],
+          [
+            "benchmarks/workbuddy.py",
+            228,
+            250
+          ],
+          [
+            "core/selection.py",
+            139,
+            165
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "reserved",
+        "question": "How many improvement sessions cover invention, domain adaptation and composition?",
+        "required_source": "core/ledger.py#31-33",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 768,
+        "sources": [
+          [
+            "core/schedule.py",
+            431,
+            459
+          ],
+          [
+            "core/schedule.py",
+            138,
+            161
+          ],
+          [
+            "core/prompts.py",
+            677,
+            700
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "reserved",
+        "question": "How are answer-key files omitted as the task source is copied?",
+        "required_source": "core/context.py#199-210",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 768,
+        "sources": [
+          [
+            "core/context.py",
+            171,
+            201
+          ],
+          [
+            "demo.py",
+            114,
+            136
+          ],
+          [
+            "benchmarks/workbuddy.py",
+            700,
+            717
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "reserved",
+        "question": "How does the editor keep an invalid Python change from replacing the original?",
+        "required_source": "substrate/tools/file_editor.py#127-135",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 768,
+        "sources": [
+          [
+            "core/prompts.py",
+            840,
+            863
+          ],
+          [
+            "substrate/tools/file_editor.py",
+            64,
+            91
+          ],
+          [
+            "core/prompts.py",
+            181,
+            203
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_256",
+        "split": "reserved",
+        "question": "What is the marginal cost per accuracy point when score gain is nonpositive?",
+        "required_source": "core/pareto.py#138-142",
+        "top1": false,
+        "packet_hit": true,
+        "packet_lexemes": 598,
+        "sources": [
+          [
+            "core/pareto.py",
+            99,
+            138
+          ],
+          [
+            "core/pareto.py",
+            201,
+            210
+          ],
+          [
+            "core/pareto.py",
+            129,
+            163
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "development",
+        "question": "How many executor rollouts does k buy, including the shared base?",
+        "required_source": "core/ledger.py#26-28",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 1024,
+        "sources": [
+          [
+            "core/recursion.py",
+            414,
+            478
+          ],
+          [
+            "core/prompts.py",
+            941,
+            993
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "development",
+        "question": "How are candidate labels anonymized repeatably for the same task and mode?",
+        "required_source": "core/selection.py#71-76",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 953,
+        "sources": [
+          [
+            "core/ledger.py",
+            103,
+            132
+          ],
+          [
+            "core/report.py",
+            179,
+            195
+          ],
+          [
+            "core/context.py",
+            271,
+            313
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "development",
+        "question": "Which paths trigger refusal when an answer key would enter the context?",
+        "required_source": "core/context.py#404-416",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 960,
+        "sources": [
+          [
+            "core/context.py",
+            381,
+            438
+          ],
+          [
+            "core/context.py",
+            425,
+            493
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "development",
+        "question": "How does the cost multiplier behave when the baseline cost is zero?",
+        "required_source": "core/pareto.py#126-132",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 982,
+        "sources": [
+          [
+            "core/pareto.py",
+            122,
+            181
+          ],
+          [
+            "core/pareto.py",
+            204,
+            210
+          ],
+          [
+            "core/pareto.py",
+            176,
+            207
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "development",
+        "question": "What restrictions keep a run tag from looking like a seed segment?",
+        "required_source": "core/schedule.py#58-69",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 1024,
+        "sources": [
+          [
+            "core/schedule.py",
+            51,
+            105
+          ],
+          [
+            "cli/_common.py",
+            53,
+            98
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "development",
+        "question": "What does a file edit do when the same target text occurs twice?",
+        "required_source": "substrate/tools/file_editor.py#118-122",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 933,
+        "sources": [
+          [
+            "substrate/tools/file_editor.py",
+            109,
+            171
+          ],
+          [
+            "substrate/tools/file_editor.py",
+            163,
+            184
+          ],
+          [
+            "core/prompts.py",
+            1144,
+            1163
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "reserved",
+        "question": "How can the ledger detect duplicate labels even if the number of stages matches?",
+        "required_source": "core/ledger.py#90-100",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 1014,
+        "sources": [
+          [
+            "core/ledger.py",
+            103,
+            132
+          ],
+          [
+            "core/recursion.py",
+            242,
+            315
+          ],
+          [
+            "benchmarks/tasks.py",
+            77,
+            88
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "reserved",
+        "question": "Which artifact is kept when candidate selection fails?",
+        "required_source": "core/selection.py#237-248",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 802,
+        "sources": [
+          [
+            "core/report.py",
+            179,
+            195
+          ],
+          [
+            "core/prompts.py",
+            1061,
+            1087
+          ],
+          [
+            "core/context.py",
+            534,
+            546
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "reserved",
+        "question": "How many improvement sessions cover invention, domain adaptation and composition?",
+        "required_source": "core/ledger.py#31-33",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 1024,
+        "sources": [
+          [
+            "benchmarks/workbuddy.py",
+            348,
+            408
+          ],
+          [
+            "core/schedule.py",
+            138,
+            185
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "reserved",
+        "question": "How are answer-key files omitted as the task source is copied?",
+        "required_source": "core/context.py#199-210",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 1024,
+        "sources": [
+          [
+            "core/context.py",
+            154,
+            206
+          ],
+          [
+            "demo.py",
+            92,
+            136
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "reserved",
+        "question": "How does the editor keep an invalid Python change from replacing the original?",
+        "required_source": "substrate/tools/file_editor.py#127-135",
+        "top1": false,
+        "packet_hit": false,
+        "packet_lexemes": 1024,
+        "sources": [
+          [
+            "core/prompts.py",
+            840,
+            888
+          ],
+          [
+            "substrate/tools/file_editor.py",
+            71,
+            118
+          ]
+        ]
+      },
+      {
+        "arm": "fixed_512",
+        "split": "reserved",
+        "question": "What is the marginal cost per accuracy point when score gain is nonpositive?",
+        "required_source": "core/pareto.py#138-142",
+        "top1": true,
+        "packet_hit": true,
+        "packet_lexemes": 960,
+        "sources": [
+          [
+            "core/pareto.py",
+            122,
+            181
+          ],
+          [
+            "core/pareto.py",
+            56,
+            129
+          ]
+        ]
+      }
+    ]
+  },
+  "prior_artifact_sha256": {
+    "ollama-benchmark-kit.zip": "28cdf479eda51d3e6edfa1927b9ca4899f3231bbe3e206f7b0fd4c8d277b1fc6",
+    "jev-agent-harness.zip": "2d68a986ce7475e1e9b74a64da498ce2b07ae590dfe2112efd71f1bb01ee2c40"
+  },
+  "companion_sha256": {
+    "jev_ollama_eval.py": "24d30e6ee2f5b242929b865ed9005f639d6f54dd2f831b0cec23d7532e2b0ad0",
+    "jev_success_criteria.json": "d8bd6e66129f157c673f5153274e69323d82e7694c18b8c93cbb25caa7708d45"
+  }
+}

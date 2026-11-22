@@ -1,0 +1,30 @@
+# hone
+
+> A taste toolkit for app UIs, shipped as a Claude Code plugin and installable
+> on the other harnesses in the README matrix. /hone:design locks a design
+> system and voice pack
+> before you build; /hone:audit inventories, screenshots, and judges every
+> screen of the running app against that pack and writes a file-pinned fix spec.
+
+## Docs
+
+- [README](README.md): what hone is, install matrix for every harness
+- [Real examples](docs/EXAMPLES.md): one prompt run three ways — baseline, pack-built, audited — with the audit numbers
+- [How hone compares](docs/COMPARE.md): the category's four jobs and where hone sits, dated claims per tool
+- [Changelog](CHANGELOG.md): release history
+
+## Skills
+
+- [audit](skills/audit/SKILL.md): the screen-by-screen judge — coverage matrix, capture, rubric, fix spec
+- [design](skills/design/SKILL.md): idea → named directions in real HTML/CSS → locked taste pack
+- [help](skills/help/SKILL.md): the pipeline map and command reference
+
+## Reference corpus
+
+- [Archetype playbook index](skills/audit/references/archetypes/INDEX.md): 15 screen-archetype playbooks both skills load by tag
+- [Judging rubric](skills/audit/references/rubric.md): severity anchors and per-area criteria
+- [Copy system](skills/audit/references/copy/copy-system.md): voice-spec template, judge rubric, blacklist
+- [Capture playbook](skills/audit/references/capture-playbook.md): drivers, stabilization, axe recipes
+- [Spec template](skills/audit/references/spec-template.md): the fix-spec format audits write
+- [Example taste pack](skills/design/references/example/DESIGN-SYSTEM.md): the gold-standard density target
+- [Evals](evals/README.md): the three-tier harness that keeps the skills honest

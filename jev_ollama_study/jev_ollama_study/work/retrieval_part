@@ -1,0 +1,87 @@
+# The pinned package is identified by relative paths and their exact SHA-256 byte hashes.
+SOURCE_PROBES = [
+    ("development","core/ledger.py",26,28,"How many executor rollouts does k buy, including the shared base?"),
+    ("development","core/selection.py",71,76,"How are candidate labels anonymized repeatably for the same task and mode?"),
+    ("development","core/context.py",404,416,"Which paths trigger refusal when an answer key would enter the context?"),
+    ("development","core/pareto.py",126,132,"How does the cost multiplier behave when the baseline cost is zero?"),
+    ("development","core/schedule.py",58,69,"What restrictions keep a run tag from looking like a seed segment?"),
+    ("development","substrate/tools/file_editor.py",118,122,"What does a file edit do when the same target text occurs twice?"),
+    ("reserved","core/ledger.py",90,100,"How can the ledger detect duplicate labels even if the number of stages matches?"),
+    ("reserved","core/selection.py",237,248,"Which artifact is kept when candidate selection fails?"),
+    ("reserved","core/ledger.py",31,33,"How many improvement sessions cover invention, domain adaptation and composition?"),
+    ("reserved","core/context.py",199,210,"How are answer-key files omitted as the task source is copied?"),
+    ("reserved","substrate/tools/file_editor.py",127,135,"How does the editor keep an invalid Python change from replacing the original?"),
+    ("reserved","core/pareto.py",138,142,"What is the marginal cost per accuracy point when score gain is nonpositive?"),
+]
+CORPUS_PIN = "REPLACE_CORPUS_PIN"
+LEXEME = re.compile(r"[A-Za-z0-9]+|_|[^\w\s]")
+WORD = re.compile(r"[a-z][a-z0-9]*")
+STOP = set("what when where which does how can the an and of to a from is for in as it are by if".split())
+
+
+def retrieval_probe(repo):
+    import ast
+    from collections import Counter
+    package = Path(repo) / "harness2"
+    paths = sorted(package.rglob("*.py"))
+    hashes = {p.relative_to(package).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    if fingerprint(hashes) != CORPUS_PIN:
+        raise StudyError("retrieval_requires_the_pinned_Harness2_package")
+    chunks = {arm: [] for arm in ("symbol_256", "fixed_256", "fixed_512")}
+    corpus, docfreq = {}, Counter()
+    for path in paths:
+        name, body = path.relative_to(package).as_posix(), path.read_text(encoding="utf-8")
+        lex = [(m.group(), line) for line, text in enumerate(body.splitlines(), 1) for m in LEXEME.finditer(text)]
+        corpus[name] = lex
+        docfreq.update(set(WORD.findall((name + " " + body).lower())))
+        starts = {node.lineno for node in ast.walk(ast.parse(body)) if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))}
+        cuts = [0] + [i for i, (_, ln) in enumerate(lex) if i and ln in starts and ln != lex[i-1][1]] + [len(lex)]
+        for arm, width in (("symbol_256",256),("fixed_256",256),("fixed_512",512)):
+            bounds = cuts if arm == "symbol_256" else [0,len(lex)]
+            for a,b in zip(bounds, bounds[1:]):
+                for lo in range(a,b,width-64):
+                    hi = min(lo+width,b)
+                    words = " ".join([name] + [tok for tok,_ in lex[lo:hi]]).lower()
+                    chunks[arm].append((name,lo,hi,Counter(WORD.findall(words))))
+                    if hi == b:
+                        break
+    results = []
+    for arm, docs in chunks.items():
+        for split,path,first,last,q in SOURCE_PROBES:
+            terms = set(WORD.findall(q.lower())) - STOP
+            scores = []
+            for name,lo,hi,bag in docs:
+                score = sum(math.log((1 + len(paths)) / (1 + docfreq[t])) * (1 + math.log(bag[t]))
+                            for t in terms if bag[t]) / math.sqrt(max(1,hi-lo))
+                if score > 0:
+                    scores.append((-score,name,lo,hi))
+            selected, units, seen = [], 0, set()
+            for _,name,lo,hi in sorted(scores):
+                positions = {(name,i) for i in range(lo,hi)}
+                extra = len(positions-seen)
+                if not extra or units + extra > 1024:
+                    continue
+                selected.append((name,lo,hi))
+                seen.update(positions)
+                units += extra
+                if len(selected) == 3:
+                    break
+            target = {i for i,(_,ln) in enumerate(corpus[path]) if first <= ln <= last}
+            if not target:
+                raise StudyError("missing_retrieval_ground_truth")
+            top = selected[0] if selected else None
+            first_hit = bool(top and top[0] == path and min(target) >= top[1] and max(target) < top[2])
+            results.append({"arm":arm,"split":split,"question":q,"required_source":f"{path}#{first}-{last}",
+                            "top1":first_hit,"packet_hit":all((path,i) in seen for i in target),
+                            "packet_lexemes":units,"sources":[[n,corpus[n][a][1],corpus[n][b-1][1]] for n,a,b in selected]})
+    aggregate=[]
+    for arm in chunks:
+        for split in ("development","reserved"):
+            rows=[r for r in results if r["arm"]==arm and r["split"]==split]
+            aggregate.append({"arm":arm,"split":split,"cases":len(rows),"first_hits":sum(r["top1"] for r in rows),
+                              "packet_hits":sum(r["packet_hit"] for r in rows),
+                              "median_packet_lexemes":statistics.median(r["packet_lexemes"] for r in rows)})
+    return {"corpus_sha256":CORPUS_PIN,"python_files":len(paths),"budget_lexemes":1024,"max_chunks":3,
+            "suite_sha256":fingerprint(SOURCE_PROBES),"summary":aggregate,"queries":results}
+
+
