@@ -67,6 +67,23 @@ Each plugin retains its own author metadata and license. The root `LICENSE` (MIT
 to this catalog's own files only. Several plugins bundle large media (PDFs, GIFs, MP4)
 and evaluation fixtures.
 
+## Git LFS
+
+Large media files (PDFs, GIFs, PNGs and MP4 demo assets above ~1 MB) live in
+[Git LFS](https://git-lfs.com/); Git history holds only small pointer files. Install Git
+LFS before cloning so those assets arrive as real files:
+
+```sh
+brew install git-lfs && git lfs install
+git clone https://github.com/Cazador0/agent-plugins.git
+```
+
+Already cloned without Git LFS? Run `git lfs pull` inside the repo to replace the pointer
+files with their real content. `git lfs ls-files` lists the 78 tracked paths (73 distinct
+objects, ~261 MB).
+
+The LFS migration rewrote Git history, so commits created before it have new SHAs.
+
 ## Local setup notes
 
 - `.DS_Store`, the hook log, and `.simple-workflow/` / `.skipper/` scratch are ignored
