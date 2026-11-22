@@ -87,6 +87,7 @@ These are gates, not preferences. A change that violates one is not done.
 - [ ] Read this file; noted plugin-local instructions where relevant.
 - [ ] Change is small and reversible, or has an approved spec + ADR.
 - [ ] `make verify` passes.
+- [ ] `make check` passes (LFS coverage, duplicate dirs, manifest parse, ignore hygiene).
 - [ ] No untracked `>1 MB` blob, no `.DS_Store`, no secrets, no force-push.
 - [ ] A handoff / decision artifact records what changed and what remains open.
 

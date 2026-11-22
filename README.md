@@ -117,6 +117,13 @@ is the recovered record of the original Zed/Ollama inference decision. The archi
 reference for the wider ecosystem is
 [`docs/future_technology_stack_profile.md`](docs/future_technology_stack_profile.md).
 
+`make check` (see [`scripts/check.py`](scripts/check.py)) enforces the hard invariants —
+LFS coverage for every large blob, no duplicate plugin revisions beyond the four documented
+pairs, parseable `plugin.json` / `.mcp.json` / `marketplace.json` manifests, and ignore hygiene.
+It needs no Git LFS objects, so the [`check` workflow](.github/workflows/check.yml) runs it on
+every push and PR; the [`verify` workflow](.github/workflows/verify.yml) separately validates
+the LFS bootstrap when the relevant files change.
+
 ## Local setup notes
 
 - `.DS_Store`, the hook log, and `.simple-workflow/` / `.skipper/` scratch are ignored

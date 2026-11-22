@@ -12,3 +12,11 @@
 
 # local hook scratch
 .claude-designlog-hooks.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# session transcript exports (local-only; keep out of source tree)
+aaThreadHistory/
+hy4-agent-plugin-thread-history-*.md
