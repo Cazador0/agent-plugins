@@ -15,9 +15,12 @@ The root [`AGENTS.md`](../../AGENTS.md) defines when an ADR is required.
 
 ## Records
 
-| ADR | Date | Status | Decision |
-| --- | --- | --- | --- |
-| [001](001-zed-ollama-agent-integration.md) | 2026-11-22 | Accepted | Exclusively pin Zed Agent registry and inference to Ollama; purge external ACP agent servers. |
+| ADR                                             | Date       | Status   | Decision                                                                                      |
+| ----------------------------------------------- | ---------- | -------- | --------------------------------------------------------------------------------------------- |
+| [001](001-zed-ollama-agent-integration.md)      | 2026-11-22 | Accepted | Exclusively pin Zed Agent registry and inference to Ollama; purge external ACP agent servers. |
+| [002](002-authority-and-source-of-truth.md)     | 2026-11-22 | Proposed | Establish authority and source-of-truth precedence for conflicting requirements.              |
+| [003](003-execution-ownership-and-lifecycle.md) | 2026-11-22 | Proposed | Assign durable execution ownership and action lifecycle semantics.                            |
+| [004](004-host-ownership-and-state-topology.md) | 2026-11-22 | Proposed | Define host ownership and writable-state topology across laptop and desktop.                  |
 
 ## Note on ADR-001
 
