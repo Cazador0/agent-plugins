@@ -1,0 +1,48 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.gitattributes'
+      - 'Makefile'
+      - 'bootstrap.sh'
+      - '.github/workflows/verify.yml'
+  pull_request:
+    paths:
+      - '.gitattributes'
+      - 'Makefile'
+      - 'bootstrap.sh'
+      - '.github/workflows/verify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bootstrap:
+    name: make setup resolves all LFS pointers
+    runs-on: ubuntu-latest
+    steps:
+      # Deliberately no `lfs: true`: the checkout leaves pointer stubs so the
+      # bootstrap has to install Git LFS and pull the media itself. The path
+      # filters keep the ~261 MB pull off routine plugin commits (LFS quota on
+      # a private repo); workflow_dispatch always runs the full check.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true  # GITHUB_TOKEN authenticates the LFS pull
+
+      - name: Bootstrap (install Git LFS, pull media, verify)
+        run: make setup
+
+      - name: Verify no pointer stubs remain
+        run: make verify
+
+      - name: Lint bootstrap script and list targets
+        run: |
+          bash -n bootstrap.sh
+          make help

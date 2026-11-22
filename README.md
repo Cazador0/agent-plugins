@@ -89,6 +89,10 @@ make setup
 It is idempotent, so re-running it is safe. Other targets: `make pull` (refresh media),
 `make verify` (fail if any tracked LFS file is still a pointer), `make help`.
 
+On GitHub, the [`verify` workflow](.github/workflows/verify.yml) replays `make setup` on a
+fresh checkout (with LFS smudging deliberately disabled) and fails the build if any pointer
+stub survives, so LFS regressions are caught before they land.
+
 Prefer the manual route?
 
 ```sh
