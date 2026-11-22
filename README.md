@@ -70,19 +70,35 @@ and evaluation fixtures.
 ## Git LFS
 
 Large media files (PDFs, GIFs, PNGs and MP4 demo assets above ~1 MB) live in
-[Git LFS](https://git-lfs.com/); Git history holds only small pointer files. Install Git
-LFS before cloning so those assets arrive as real files:
+[Git LFS](https://git-lfs.com/); Git history holds only small pointer files. After cloning,
+run the bootstrap once:
 
 ```sh
-brew install git-lfs && git lfs install
-git clone https://github.com/Cazador0/agent-plugins.git
+make setup
 ```
 
-Already cloned without Git LFS? Run `git lfs pull` inside the repo to replace the pointer
-files with their real content. `git lfs ls-files` lists the 78 tracked paths (73 distinct
-objects, ~261 MB).
+`make setup` runs [`bootstrap.sh`](bootstrap.sh), which:
 
-The LFS migration rewrote Git history, so commits created before it have new SHAs.
+- installs Git LFS automatically if it is missing — Homebrew on macOS,
+  `apt` / `dnf` / `yum` / `pacman` / `apk` / `zypper` on Linux, `winget` / `choco`
+  on Windows;
+- runs `git lfs install` to configure filters and the pre-push hook;
+- runs `git lfs pull` to replace pointer files with real media;
+- verifies that no pointer stubs remain.
+
+It is idempotent, so re-running it is safe. Other targets: `make pull` (refresh media),
+`make verify` (fail if any tracked LFS file is still a pointer), `make help`.
+
+Prefer the manual route?
+
+```sh
+brew install git-lfs && git lfs install     # macOS
+git clone https://github.com/Cazador0/agent-plugins.git
+git lfs pull                                # if cloned before installing LFS
+```
+
+`git lfs ls-files` lists the 78 tracked paths (73 distinct objects, ~261 MB). The LFS
+migration rewrote Git history, so commits created before it have new SHAs.
 
 ## Local setup notes
 
