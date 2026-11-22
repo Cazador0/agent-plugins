@@ -10,6 +10,31 @@
 
 ---
 
+## Current-state addendum (2026-11-22 — overrides the snapshot below)
+
+This handoff was written while PR #2 and PR #3 were open. **Both are now merged.**
+Sections 0–1 below are a historical snapshot; run `git status --short --branch` and
+`gh pr list --state all` and trust their output over any values in those sections.
+
+Verified true at the time of this addendum:
+
+| Check          | Actual current value                                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| PR #2          | MERGED (commit `c78fd453b`)                                                                                                       |
+| PR #3          | MERGED (commit `495db383b`)                                                                                                       |
+| Current branch | `main`, clean, tracking `origin/main`                                                                                             |
+| Other branches | none (`unified/make-check-invariants`, `accept/agentic-decisions`, `proposal/agentic-architecture-review` all deleted and pruned) |
+| Open PRs       | none                                                                                                                              |
+| Skill          | `.agents/skills/agent-handoff/` present on `main`                                                                                 |
+| Gates          | `make check` PASS, `make verify` PASS                                                                                             |
+
+The merged PRs delivered docs and a skill only. **ADR-002/003/004 remain Proposed**,
+no runtime code exists, and the blocking questions in section 5 still stand. The
+append-only source of truth for cross-session state is
+`.agents/skills/agent-handoff/memory/session-log.md`.
+
+---
+
 ## 0. TL;DR for the next agent
 
 - **Goal of the next session:** implement the first vertical slice of the Agentic Tech

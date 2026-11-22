@@ -44,3 +44,11 @@ Append-only. Newest at the bottom. Format per entry:
 - Decisions: user requested a reusable create-skill-based handoff skill and fully explicit next-agent instructions. ADR-002/003/004 remain pinned as Proposed.
 - Open: PR #2 review; ADR alternatives still unchosen; runtime/ does not exist.
 - Notes: intermittent "parent directory doesn't exist" write errors occurred on this iCloud-backed working tree; re-checking paths and retrying resolved them. No data loss.
+
+## 2026-11-22 — main — 495db383b
+
+- Changed: `.agents/skills/agent-handoff/memory/session-log.md` (this entry) and a current-state addendum at the top of `docs/handoffs/2026-11-22-agentic-architecture-handoff.md` fixing the stale PR/branch snapshot. All 19 skill/handoff files from the previous entry landed on `main` via PR #3 (merged by the user).
+- Verified: `make check` PASS (61,045 tracked files, 1,677 manifests), `make verify` PASS (78 LFS files), both after fast-forwarding `main` to `495db383b`.
+- Decisions: user approved merging PR #3; it was already MERGED when checked, so reconciliation + cleanup were performed instead of a duplicate merge.
+- Open: ADR-002/003/004 remain Proposed; duplicate-revision debt (Bright Data, Figma, Qdrant, Product Tracking); registry.json/scaffold/eval-corpus not started; no runtime/ directory yet.
+- Notes: PR #1, #2, #3 all merged. Local branches `unified/make-check-invariants`, `accept/agentic-decisions`, `proposal/agentic-architecture-review` deleted; `git fetch --prune` removed their origin tracking refs. Only `main` + `origin/main` remain, clean. The handoff at `docs/handoffs/2026-11-22-agentic-architecture-handoff.md` is the canonical resume point; its top addendum records that PR #2/#3 are merged and directs the reader to trust `git status` / `gh pr list` and this log for current PR state.
