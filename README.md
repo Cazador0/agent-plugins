@@ -1,2 +1,75 @@
 # agent-plugins
+
 This repo servers agnostic Agent Sessions to be able to use software as a toolkit and factory.
+
+A catalog of third-party agent plugins — Claude Code plugins plus variants for Codex,
+Cursor, and other agent runtimes — collected so software can be used as a toolkit and
+factory. This repository is an **index**: every top-level directory is one self-contained
+plugin, and there is no root-level build or install step.
+
+## Layout
+
+```text
+agent-plugins/
+├── <Plugin Name>-<version>-vN/      one directory per plugin (753 of them)
+│   ├── .claude-plugin/plugin.json   plugin manifest: name, version, author, ...
+│   ├── skills/                      SKILL.md skill definitions
+│   ├── agents/                      sub-agent definitions
+│   ├── commands/                     slash commands
+│   ├── hooks/                        event hooks
+│   ├── assets/ · docs/ · scripts/ · tests/ · evals/ · templates/
+│   ├── .mcp.json                     MCP server config
+│   └── README.md / LICENSE / CHANGELOG.md
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+Structure is not uniform — each upstream project ships only what it needs. A directory
+may also contain `.codex-plugin/`, `.cursor-plugin/`, `.github/`, `marketplace.json`,
+or `references/`.
+
+| Item | Count |
+| --- | ---: |
+| Top-level plugin directories | 753 |
+| `.claude-plugin/` manifest directories | 746 |
+| `plugin.json` files | 1,037 |
+| `SKILL.md` files | 6,865 |
+| `skills/` directories | 718 |
+| `marketplace.json` files | 468 |
+| `.mcp.json` files | 172 |
+| `README.md` files (including nested) | 2,114 |
+| Tracked files | ~61,000 |
+
+## Naming convention
+
+Most directories use `<Name>-<semver>-vN`, for example `Better Stack-1.3.3-v4` or
+`Career Desk-0.1.1-v1`:
+
+- `semver` — the upstream plugin version.
+- `-vN` — the catalog revision; a higher `vN` is a newer snapshot of the same plugin.
+
+707 directories follow the full `semver-vN` pattern and 746 carry a `-vN` suffix; the
+remaining 7 have no version suffix. Multiple revisions of one plugin can coexist side by
+side (e.g. `Bright Data-1.8.0-v3` and `Bright Data-1.9.0-v43`), so use the `-vN` suffix
+to tell them apart. Naming is inherited from the source collection and is not enforced
+across the catalog.
+
+## Using a plugin
+
+Choose one plugin directory and follow its own `README.md` and
+`.claude-plugin/plugin.json`, which describe the skills, agents, commands, hooks, and MCP
+servers it provides. For Claude Code, a directory with a valid `plugin.json` is a plugin
+that can be registered in a marketplace and installed individually; consult that
+plugin's README for the exact instructions.
+
+Each plugin retains its own author metadata and license. The root `LICENSE` (MIT) applies
+to this catalog's own files only. Several plugins bundle large media (PDFs, GIFs, MP4)
+and evaluation fixtures.
+
+## Local setup notes
+
+- `.DS_Store`, the hook log, and `.simple-workflow/` / `.skipper/` scratch are ignored
+  via `.gitignore`.
+- The `.10x/` planning tree was removed from version control; it was local working
+  material.
