@@ -1,0 +1,29 @@
+name: check
+
+# Repo invariants need NO Git LFS objects: blob sizes come from the committed
+# tree and all parsed manifests are plain text. So this runs on every push / PR
+# with `lfs: false`, avoiding the metered ~261 MB pull that verify.yml does.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  invariants:
+    name: make check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: false
+
+      - name: Validate repo invariants
+        run: make check
