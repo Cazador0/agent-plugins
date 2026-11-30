@@ -968,7 +968,7 @@ Direct files: 7 · Recursive files: 61045 · Recursive code files: 12309
 
 | File | Language | Lines | Bytes | Summary |
 |---|---|---:|---:|---|
-| [`.gitattributes`](.gitattributes) | Other | 78 | 7448 |  |
+| [`.gitattributes`](.gitattributes) | Other | 80 | 7555 |  |
 | [`.gitignore`](.gitignore) | Other | 22 | 476 |  |
 | [`AGENTS.md`](AGENTS.md) | Markdown | 99 | 6051 | AGENTS.md — agent-plugins repository constitution |
 | [`LICENSE`](LICENSE) | Text | 21 | 1065 |  |
