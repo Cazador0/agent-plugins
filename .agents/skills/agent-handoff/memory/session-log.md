@@ -52,3 +52,11 @@ Append-only. Newest at the bottom. Format per entry:
 - Decisions: user approved merging PR #3; it was already MERGED when checked, so reconciliation + cleanup were performed instead of a duplicate merge.
 - Open: ADR-002/003/004 remain Proposed; duplicate-revision debt (Bright Data, Figma, Qdrant, Product Tracking); registry.json/scaffold/eval-corpus not started; no runtime/ directory yet.
 - Notes: PR #1, #2, #3 all merged. Local branches `unified/make-check-invariants`, `accept/agentic-decisions`, `proposal/agentic-architecture-review` deleted; `git fetch --prune` removed their origin tracking refs. Only `main` + `origin/main` remain, clean. The handoff at `docs/handoffs/2026-11-22-agentic-architecture-handoff.md` is the canonical resume point; its top addendum records that PR #2/#3 are merged and directs the reader to trust `git status` / `gh pr list` and this log for current PR state.
+
+## 2026-11-30 — chore/antigravity-env-setup — (base 3d4ca4e7e)
+
+- Changed: created `.agents/environment.json` and appended this entry in `.agents/skills/agent-handoff/memory/session-log.md`.
+- Verified: back-to-back `.agents/environment.json` runs exit `0`; `make setup`, `make verify` (`Verified: all 78 LFS files have real content.`), and `make check` (`61046 tracked files, 0 violation(s)`) all PASS.
+- Decisions: user requested repo-scoped `.agents/environment.json` across the project repositories and triggering all applicable PRs.
+- Open: PR #4 (`chore/antigravity-env-setup`); ADR-002/003/004 remain Proposed.
+- Notes: `.agents/environment.json` installs `git-lfs` and runs `make check` automatically on Antigravity VM boot while leaving `make setup` explicit to respect metered private GitHub LFS bandwidth (AGENTS.md invariant 4).
