@@ -76,3 +76,5 @@
 /war-room-0.5.0-v1/assets/banner.png filter=lfs diff=lfs merge=lfs -text
 /wizard-1.0.0-v1/assets/demo.gif filter=lfs diff=lfs merge=lfs -text
 /worktree-workspace-0.1.0-v1/assets/demo.gif filter=lfs diff=lfs merge=lfs -text
+/WIKI_INDEX.md filter=lfs diff=lfs merge=lfs -text
+/wiki_manifest.json filter=lfs diff=lfs merge=lfs -text
